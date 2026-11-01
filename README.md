@@ -20,6 +20,23 @@ quiet-build tools/test.sh
 
 On a host without quiet-build, run those scripts directly. The bootstrap fetches the exact Omega source commit recorded in docs/PROVENANCE.md. Access to the upstream repository is required. An existing checkout can supply it through OMEGA_SOURCE; it is read only. No compiler binary is stored in this repository. If you already have the qualified seed, OMEGA_SEED can name it; its fingerprint is enforced.
 
+The `Portable bridge behavior` workflow runs the existing baseline suite,
+`tests/seeded.py`, `tests/seeded_float.py`, and `tests/freest.py` on disposable
+Linux AArch64 runners. It source-bootstraps the baseline, checks the exact
+seeded compiler hash, and exercises the pinned CUDApp revision/epoch roots.
+This is executable behavior and refusal coverage, not CodeQL or device
+qualification. Native x86 compiled-C consumer coverage is separate in CUDApp's
+`Ampere native x86 host` workflow; the failing native Omega compiler923 is
+not a dependency of either route.
+
+The scalar profile admits unsigned shifts only when the count is a literal
+or resolved scalar constant below the operand's width. Dynamic, negative,
+boolean, signed-operand and out-of-width shifts remain refused across the
+whole unit, including unused helpers. Count validation precedes emission;
+the generated C uses unsigned operations, masking left-shift results to
+the source width. `tests/freest.py` compares accepted shifts against the
+pinned seed and challenges the result with a wrong-direction mutant.
+
 Convert and run an example:
 
 ```sh
@@ -66,7 +83,7 @@ The existing pinned `OMEGA_NATIVE_OMC` remains required to build the generator.
 The separately pinned `OMEGA_NATIVE_X86_OMC` compiles both OM-1 and OM-2 inputs;
 its target directive is not added to the source identity. Pins and the exact
 generator contract are in [native call ABI](docs/NATIVE-ABI.md#target-selection-and-compiler-custody).
-`--freestanding` remains AArch64-only and refuses x86. Cross-building a library
+`--freestanding` also accepts `--target x86linux` (omega-mv#940). Cross-building a library
 does not execute its callers. QEMU results are emulator evidence, not native
 x86-64 qualification; native execution is NOT_RUN until exercised on an x86-64
 host. The historical AArch64 evidence does not qualify this x86 integration.
@@ -76,8 +93,8 @@ QEMU 10.0.14 oracle and guest Python setup documented in
 QEMU 8.2.2 has observed signal and `/proc/self/maps` limitations for these
 callers. At the current x86 compiler pin, the full suite plus mismatched-pin and
 failed/missing-toolchain controls passed EMULATED; see
-[the pinned receipts](evidence/native-x86-62775d2a.json). Earlier
-pins' receipts remain in `evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Physical x86
+[the pinned receipts](evidence/native-x86-be8c5130.json). Earlier
+pins' receipts remain in `evidence/native-x86-62775d2a.json`, `evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Physical x86
 execution remains NOT_RUN.
 ## Human-Directed Agentic Engineering
 
