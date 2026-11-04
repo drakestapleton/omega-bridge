@@ -95,6 +95,26 @@ unpatched QEMU 10.0.14. Do not alter callers or weaken signal/thread controls
 to accommodate the older emulator. The complete integrated suite and its
 failed/missing-toolchain controls subsequently passed under 10.0.14 (EMULATED).
 
+The suite now checks the emulator before any caller runs. It prints
+`INFO qemu executable=`, `INFO qemu sha256=` and `INFO qemu version=` for the
+resolved `QEMU_X86_64`, then cross-builds `tests/native/x86/qemu_probe.c` and runs
+it in two modes through the same `-L`/`-E` guest command as the callers:
+
+- `maps` reads `/proc/self/maps`, as glibc does during Rust and Go thread startup.
+  QEMU 8.2.2 crashes internally (`QEMU internal SIGSEGV {code=MAPERR, addr=0x20}`).
+- `sigframe` takes SIGALRM while RSP is on a stack laid out like the owned Omega
+  stack and records RSP at handler entry in an assembly handler. The SysV ABI
+  requires RSP+8 to be 16-byte aligned there. QEMU 8.2.2 enters handlers 8 bytes
+  off, so the C caller's reentry handler faults on the `movaps` stack stores in
+  `omega2_vlen` (#GP, reported as signal 11).
+
+A mode that does not print exactly `QEMU-PROBE <mode> ok` and exit 0 prints
+`NOT_RUN QEMU-ORACLE-UNUSABLE <mode>: …`, and the aggregate ends
+`NATIVE-X86 NOT_RUN (not run: … qemu-oracle …)` with exit 1. The emulator is judged
+by behavior, not by a version list. Set `OMEGA_NATIVE_X86_BAD_QEMU` to a known-bad
+emulator to make `test_build_failures.py` require that refusal; unset, that
+control prints NOT_RUN.
+
 The replacement oracle comes from
 <https://download.qemu.org/qemu-10.0.14.tar.xz>, archive SHA256
 `c7230968906fdb5540d803e2af1f515e77590a414f2a4dbd3ec9ada3c47083d0`.
