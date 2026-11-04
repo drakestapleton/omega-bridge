@@ -171,14 +171,15 @@ is refused (exit 110, no output). The default AArch64 C file:
 - gives the code a read-only 32-entry runtime table whose trap entry restores the caller's stack pointer from x19
   and returns the trap code from the exported function (no setjmp/longjmp, nothing crosses the caller's
   frame) and whose other entries refuse with status 34, since function-mode units of this ABI use none
-  of them. The contract for a unit's code is what the trampoline guarantees: it may write x0..x18,
+  of them. The contract for a unit's code is what the trampoline guarantees: it may write x0..x17,
   x20..x28, v0..v31 and the flags (x20..x28 and d8..d15 are restored on a return and on a trap); it must
-  not write x19 or x29 and must keep sp balanced. OSC-1 (OM-1) allocates x0..x6, x8..x15 and x17, with x7
+  not write x18 (the platform register, which the trampoline does not save), x19 or x29 and must keep sp
+  balanced. The hosted and the freestanding trampolines give the same contract. OSC-1 (OM-1) allocates x0..x6, x8..x15 and x17, with x7
   the runtime table and x16 scratch; an OM-2 omc with loop-constant hoisting (omega-mv
   perf/omc-loop-checks) also keeps loop constants in x20..x26, and its int/float conversions can write
-  d8..d15. tests/native/v2 decodes `hoist`'s code (x20..x26 and d8..d15 written, x19 and x29 never named
-  in any unit) and calls the trampoline directly with a hand-assembled unit that writes x20..x29 and
-  d8..d15, with one mutant per restore pair;
+  d8..d15. tests/native/v2 decodes `hoist`'s code (x20..x26 and d8..d15 written, x18, x19 and x29 never
+  named in any unit) and calls both trampolines directly with a hand-assembled unit that writes x20..x29
+  and d8..d15, with one mutant per restore pair in each;
 - reaches each unit through a two-instruction stub (`bti c`, branch) so the code runs under branch
   target identification (BTI) without changing the compiler's bytes;
 - exports, per unit, `uint32_t omega_<name>(uint64_t *result, ...)`.
