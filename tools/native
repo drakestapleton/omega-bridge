@@ -34,7 +34,7 @@
 # --freestanding accepts only pure integer-scalar OM-1 units and installs omega_native.{c,h,o}
 # plus work/. The object has no undefined symbols except the GPU_FS_LINK libc-string allowlist.
 # Calls use the caller's stack; traps return status without TLS, heap or a hosted runtime.
-# Freestanding x86 output is not supported and is refused before creating OUTDIR.
+# Freestanding x86 output uses the same contract with a SysV adapter (owned-stack floor 0, as on AArch64).
 # --host lets OM-2 units use the file and identity host words (fclose fopen fstat stat lstat getuid
 # geteuid getgid getegid; docs/NATIVE-ABI.md, host words); every other host word, and any host word
 # in an OM-1 unit, is still refused. An OM-2 unit's identity then ends with host=<the words it uses>.
@@ -66,7 +66,6 @@ done
 case "$TARGET" in
   aarch64linux) ;;
   x86linux)
-    [ "$CMODE" != freest ] || { echo "tools/native: --freestanding is supported only for aarch64linux; nothing installed" >&2; exit 110; }
     X86_OMC=${OMEGA_NATIVE_X86_OMC:?set OMEGA_NATIVE_X86_OMC to the pinned x86 Linux compiler (sha256 $X86_PIN)}
     got=$(sha256sum < "$X86_OMC" | cut -d' ' -f1)
     [ "$got" = "$X86_PIN" ] || { echo "tools/native: x86 omc sha256 $got, pinned $X86_PIN" >&2; exit 1; } ;;

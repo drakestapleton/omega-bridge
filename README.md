@@ -20,6 +20,23 @@ quiet-build tools/test.sh
 
 On a host without quiet-build, run those scripts directly. The bootstrap fetches the exact Omega source commit recorded in docs/PROVENANCE.md. Access to the upstream repository is required. An existing checkout can supply it through OMEGA_SOURCE; it is read only. No compiler binary is stored in this repository. If you already have the qualified seed, OMEGA_SEED can name it; its fingerprint is enforced.
 
+The `Portable bridge behavior` workflow runs the existing baseline suite,
+`tests/seeded.py`, `tests/seeded_float.py`, and `tests/freest.py` on disposable
+Linux AArch64 runners. It source-bootstraps the baseline, checks the exact
+seeded compiler hash, and exercises the pinned CUDApp revision/epoch roots.
+This is executable behavior and refusal coverage, not CodeQL or device
+qualification. Native x86 compiled-C consumer coverage is separate in CUDApp's
+`Ampere native x86 host` workflow; the failing native Omega compiler923 is
+not a dependency of either route.
+
+The scalar profile admits unsigned shifts only when the count is a literal
+or resolved scalar constant below the operand's width. Dynamic, negative,
+boolean, signed-operand and out-of-width shifts remain refused across the
+whole unit, including unused helpers. Count validation precedes emission;
+the generated C uses unsigned operations, masking left-shift results to
+the source width. `tests/freest.py` compares accepted shifts against the
+pinned seed and challenges the result with a wrong-direction mutant.
+
 Convert and run an example:
 
 ```sh
@@ -40,6 +57,8 @@ quiet-build python3 tests/attachments.py
 
 See [supported features and limits](docs/CAPABILITIES.md), [caller ABI and ownership](docs/ABI.md), [design and study decisions](docs/DESIGN.md), and [provenance](docs/PROVENANCE.md). Text constants, floats, heap operations and other target languages are explicitly unsupported by the C/Python converters. GPU interoperability is a separate, opt-in adapter boundary (it converts no host program): see [GPU adapter](docs/GPU-ADAPTER.md) and the [support matrix](docs/GPU-SUPPORT-MATRIX.md). Python/C input conversion is not implemented. The Python test harness is infrastructure; all conversion logic and both runtime emitters are in [src/toc.om](src/toc.om).
 
+DeepInfer (deepseek-ai/DeepInfer) is a proposed translation and attachment target; its inventory, measured import coverage and extension plan are in [DeepInfer as a bridge target](docs/DEEPINFER.md).
+
 Call compiled Omega in place from six languages (the native call adapter, a separate claim from conversion: it runs Omega's own machine code, it does not turn Omega into another language):
 
 ```sh
@@ -47,6 +66,8 @@ OMEGA_NATIVE_OMC=<seeded omc> tools/native build/native tests/native/madd.om
 ```
 
 That writes `libomega_native.so` and, from the same Omega signatures, `omega_native.h` (C and C++), `omega_native.py`, `omega_native.rs`, `omega_native.zig` and `omega_native.go`; a program includes or imports its file and calls `omega_madd`, nothing is declared by hand. One generator, [src/native.om](src/native.om), writes all six. Contract, limits and the qualification run: [native call ABI](docs/NATIVE-ABI.md).
+
+A worked integration: [examples/deepinfer](examples/deepinfer/README.md) replaces DeepInfer's `FlopsEstimator` pair-count helpers with an OM-2 unit called through these bindings, differential-tested against the pinned upstream code.
 
 `f32` and `ushort` array kinds (4-byte and 2-byte elements) are qualified by `OMEGA_NATIVE_OMC=<seeded omc> sh tests/native/kinds.sh`. The contract is in [native call ABI](docs/NATIVE-ABI.md).
 
@@ -66,7 +87,7 @@ The existing pinned `OMEGA_NATIVE_OMC` remains required to build the generator.
 The separately pinned `OMEGA_NATIVE_X86_OMC` compiles both OM-1 and OM-2 inputs;
 its target directive is not added to the source identity. Pins and the exact
 generator contract are in [native call ABI](docs/NATIVE-ABI.md#target-selection-and-compiler-custody).
-`--freestanding` remains AArch64-only and refuses x86. Cross-building a library
+`--freestanding` also accepts `--target x86linux` (omega-mv#940). Cross-building a library
 does not execute its callers. QEMU results are emulator evidence, not native
 x86-64 qualification; native execution is NOT_RUN until exercised on an x86-64
 host. The historical AArch64 evidence does not qualify this x86 integration.
