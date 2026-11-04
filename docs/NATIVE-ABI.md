@@ -20,10 +20,11 @@ units and supplies their compiler identity, as before.
 
 For `--target x86linux`, `OMEGA_NATIVE_X86_OMC` compiles **both** OM-1 and OM-2
 units and must have sha256
-`62775d2a391cfef7cde64e387655caa9809a267093112910ec76bfa568f3712b`.
+`be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a`, the
+committed `seed/out/omc` of omega-mv main
+`474197e4fa0207e0e2fb3c0494594a975f5031fa` (last changed by omega-mv #994).
 Its compiler source sha256 is
-`96d51b63c8f451661ac715395078e04f39195e50c9e8fe37746cda121e4d7a1e`,
-at omega-mv `7ab5fdd067884fd3044155084b39163da1be5c8a` on pending compiler draft #923.
+`d4b4b89d8a58cc90d30d15a525b417e4b31e5bfe5288d21d665f1c7958a330f6`.
 This is a separate candidate compiler pin, not a replacement for the generator's
 baseline pin. `OMEGA_NATIVE_OMC2` is not used for this target. Each compiler
 input is `target x86linux\n` followed by the snapshotted source. The directive
@@ -44,19 +45,23 @@ tools/native --target x86linux build/native-x86 \
   tests/native/madd.om tests/native/v2/vec.om
 ```
 
-The x86 target is hosted Linux x86-64 SysV output. `--freestanding` remains
-AArch64-only: combining it with `--target x86linux` refuses with exit 110 before
+The x86 target is hosted Linux x86-64 SysV output. With `--freestanding` it emits
+the same pure-scalar binding with a SysV adapter that runs on the caller's stack,
+keeps the trap anchor in R12 and sets the owned-stack floor R15 to 0 (no bound
+check, as in the AArch64 freestanding binding). x86 code bytes are packed as
+little-endian `.quad` words plus a `.byte` tail; the assembled bytes are the
+compiler's bytes. Before omega-mv#940 the combination refused with exit 110 before
 creating OUTDIR. An unknown target or malformed option exits 2. A mismatched
 compiler digest refuses before generating or installing outputs.
 
 **Evidence boundary:** the x86 integration is IMPLEMENTED and EXERCISED under
 QEMU 10.0.14, not qualified by the historical AArch64 receipts below. At the
 current x86 compiler pin, see
-[`evidence/native-x86-62775d2a.json`](../evidence/native-x86-62775d2a.json)
+[`evidence/native-x86-be8c5130.json`](../evidence/native-x86-be8c5130.json)
 and its command receipts; earlier pins' receipts remain in
-`evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Native physical x86-64 execution remains **NOT_RUN**.
-No GPU execution is part of this target. The compiler dependency is draft PR
-#923. The full compiler differential is recorded separately; this bridge
+`evidence/native-x86-62775d2a.json`, `evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Native physical x86-64 execution remains **NOT_RUN**.
+No GPU execution is part of this target. The compiler is merged on omega-mv
+main. The full compiler differential is recorded separately; this bridge
 receipt does not qualify the compiler.
 
 ### x86 emulator runner and QEMU oracle
@@ -121,8 +126,14 @@ existing ABI-v2 pointer/status-32, signal-reentry/status-33, stale-identity and
 thread controls, private-symbol/TLS isolation, and boundary/API mutants. Added
 controls cover nested traps, bad-runtime/status-34 recovery, SysV saved-register
 sentinels, and the fixed owned-stack floor after out-buffer allocation.
-All 150 baseline/output comparisons with `0c4cb9ff` passed byte-for-byte,
-including unchanged AArch64 freestanding refusals. The receipts retain the
+At the 62775d2a pin all 150 baseline/output comparisons with `0c4cb9ff` passed
+byte-for-byte, including unchanged AArch64 freestanding refusals. #26 (`f637021`)
+then changed AArch64 output on purpose (f32 and ushort array kinds, the Python
+header), so the parity baseline is now the generator at `f637021`, the last
+accepted AArch64 contract; later `src/native.om` changes keep AArch64 output
+byte-identical to it (the x86 suite's `aarch64_parity` check). The generator at
+`f637021^` still matches `0c4cb9ff` on every pre-#26 fixture and output, so the
+chain back to the pre-x86 generator is unbroken. The receipts retain the
 earlier failing emulator run rather than rewriting it as a pass.
 
 ## What Omega produces
@@ -199,13 +210,16 @@ remains distinct; public `omega_`/`omega2_` exports and compiler machine bytes a
 `nm` visibility and exact public exports, exercises traps and concurrent threads, and
 requires a `.globl ombr_enter` emitter mutant to fail linking.
 
-The emitter has finite pools of 4194304 input bytes and 16777216 output bytes for
-the complete framed unit set and one generated output. Input must be strictly smaller
-than its pool (maximum 4194303 bytes); output may fill its pool exactly. Exhausting
+The emitter has finite pools of 16777216 input bytes and 33554432 output bytes (two
+16777216-byte pools, the per-pool maximum) for the complete framed unit set and one
+generated output. Input must be strictly smaller than its pool (maximum 16777215
+bytes); output may fill its pools exactly. Exhausting
 a pool traps with resource status 6 (process exit 106), before any generated output
 is written. This does not relax individual compiler, source-language, slot or unit-count limits.
-`tests/native/test_capacity.py` compiles a matching 16-unit frame exceeding the former
-1048576-byte input and 4194304-byte output pools, builds and calls both endpoint units,
+`tests/native/test_capacity.py` compiles a matching 64-unit frame exceeding the former
+4194304-byte input and 16777216-byte output pools, builds and calls both endpoint units
+(`cap00`, and `cap63`, whose generated code lies past byte 16777216 and is therefore read
+from the second output pool `outc`) plus `cap15`,
 restores each old pool size as a failing mutant, and checks both current overflow
 boundaries. Its oversized output control is a hostile framing-only resource probe,
 not compiler-custody or behavioral evidence for the deliberately mismatched code.
@@ -213,8 +227,16 @@ not compiler-custody or behavioral evidence for the deliberately mismatched code
 Names must be C identifiers, a parameter name may not end in `_len` (the binding names a length
 `o_<name>_len`), and each unit name appears once; anything else is refused before any C is written.
 
-Supported signatures: up to 6 parameters, each `ulong`, `long`, or `edit`/`view` of `ulong` or `uchar`
-with a fixed length; result `ulong`, `long` or `void`. A unit may hold several functions: the seeded
+Supported signatures: up to 6 parameters, each `ulong`, `long`, or `edit`/`view` of `ulong`, `uchar`,
+`f32` or `ushort` with a fixed length; result `ulong`, `long` or `void`. An `f32` array is packed
+binary32 (4-byte elements, 4-byte alignment) and a `ushort` array is packed 16-bit words (2-byte
+elements, 2-byte alignment), for example binary16 bits that the Omega code converts itself. C and C++
+declarations stay `void *` / `const void *`; the generated library checks the element size, alignment,
+length and overlap. Python ctypes uses `c_float` and `c_uint16`. Rust and Zig declarations type these
+arrays as byte pointers (`*mut u8` / `*const u8`, Zig `?[*]u8`); Go stays `unsafe.Pointer`.
+`OMEGA_NATIVE_OMC=<seed omc> sh tests/native/kinds.sh` binds `fsum.om` and `halve.om`, compares every
+lane to a C `_Float16` oracle, refuses misaligned, wrong-length, overlapping and null arrays (status
+32), and requires a mutant that changes fsum's `add` to `sub` to fail. A unit may hold several functions: the seeded
 compiler enters function-mode code at the unit's last function (the leading entry branches to it), so the
 binding exports that one and the earlier functions stay private helpers, called directly inside the
 embedded code, with any Omega types. Only the last function's signature must be supported

@@ -1,8 +1,14 @@
 # Omega Bridge
 
-An Omega-written compiler that emits executable C and Python from a checked, bounded Omega subset. Existing C and Python applications can also call generated library functions, and compiled Omega functions can be called in place from C, C++, Python, Rust, Zig and Go through the native call adapter. Apache-2.0 WITH LLVM-exception.
+Omega's compatibility gateway. `src/toc.om` is an Omega program that converts a checked, bounded Omega subset into executable C and Python; `src/native.om` generates bindings so existing C, C++, Python, Rust, Zig and Go code calls compiled Omega; `src/gpu_adapter.om` negotiates and admits GPU artifacts and runs no kernel. Apache-2.0 WITH LLVM-exception.
 
-The source-only compiler bootstrap currently requires Linux AArch64. Generated C uses GNU C11 and POSIX; generated Python uses Python 3. This branch has local differential tests and caller demos; independent review remains required before release. No universal conversion or performance improvement is claimed.
+Ownership rule ([ARCH-0042](https://github.com/aien-dev/aien-architecture-mv/pull/342), Accepted (Drake, 2026-10-30)): Omega owns computation, CUDA++ owns GPU execution, Omega Bridge owns compatibility.
+
+- **Omega Bridge (this repository)** owns compatibility: conversion to C and Python, native-call bindings, framework attachments (MAX conformance; PyTorch and GGML pending (#23/#30, ggml-omega#1/#2)) and GPU artifact negotiation. It exists so existing ecosystems can adopt Omega without rewriting; it makes them optional and does not constrain Omega to them.
+- **[Omega](https://github.com/aien-dev/omega-mv)** owns computation: the language and its semantics, the seeded compiler and its pin. This repository builds with that compiler; it is not a second Omega compiler. Today `tools/bootstrap.sh` replays the seed itself and `src/toc.om` keeps its own front end; both stay as they are, and new compiler work goes to Omega ([omega-mv#870](https://github.com/aien-dev/omega-mv/issues/870), [omega-mv#871](https://github.com/aien-dev/omega-mv/issues/871)).
+- **[CUDA++](https://github.com/aien-dev/CUDApp)** owns GPU execution: encoder, GPU code generation, cubin writer, artifact admission, driver client and runtime. Omega device runs here go through CUDA++ (`conformance/build.sh` links `conformance/omega_runner.c` against its `libomega_gpu.a`; `tools/run-device-window.sh` calls its `cubin_probe`).
+
+The source-only bootstrap of the pinned Omega compiler currently requires Linux AArch64. Generated C uses GNU C11 and POSIX; generated Python uses Python 3. This branch has local differential tests and caller demos; independent review remains required before release. No universal conversion or performance improvement is claimed.
 
 Build from exact pinned source:
 
@@ -13,6 +19,23 @@ quiet-build tools/test.sh
 ```
 
 On a host without quiet-build, run those scripts directly. The bootstrap fetches the exact Omega source commit recorded in docs/PROVENANCE.md. Access to the upstream repository is required. An existing checkout can supply it through OMEGA_SOURCE; it is read only. No compiler binary is stored in this repository. If you already have the qualified seed, OMEGA_SEED can name it; its fingerprint is enforced.
+
+The `Portable bridge behavior` workflow runs the existing baseline suite,
+`tests/seeded.py`, `tests/seeded_float.py`, and `tests/freest.py` on disposable
+Linux AArch64 runners. It source-bootstraps the baseline, checks the exact
+seeded compiler hash, and exercises the pinned CUDApp revision/epoch roots.
+This is executable behavior and refusal coverage, not CodeQL or device
+qualification. Native x86 compiled-C consumer coverage is separate in CUDApp's
+`Ampere native x86 host` workflow; the failing native Omega compiler923 is
+not a dependency of either route.
+
+The scalar profile admits unsigned shifts only when the count is a literal
+or resolved scalar constant below the operand's width. Dynamic, negative,
+boolean, signed-operand and out-of-width shifts remain refused across the
+whole unit, including unused helpers. Count validation precedes emission;
+the generated C uses unsigned operations, masking left-shift results to
+the source width. `tests/freest.py` compares accepted shifts against the
+pinned seed and challenges the result with a wrong-direction mutant.
 
 Convert and run an example:
 
@@ -34,6 +57,8 @@ quiet-build python3 tests/attachments.py
 
 See [supported features and limits](docs/CAPABILITIES.md), [caller ABI and ownership](docs/ABI.md), [design and study decisions](docs/DESIGN.md), and [provenance](docs/PROVENANCE.md). Text constants, floats, heap operations and other target languages are explicitly unsupported by the C/Python converters. GPU interoperability is a separate, opt-in adapter boundary (it converts no host program): see [GPU adapter](docs/GPU-ADAPTER.md) and the [support matrix](docs/GPU-SUPPORT-MATRIX.md). Python/C input conversion is not implemented. The Python test harness is infrastructure; all conversion logic and both runtime emitters are in [src/toc.om](src/toc.om).
 
+DeepInfer (deepseek-ai/DeepInfer) is a proposed translation and attachment target; its inventory, measured import coverage and extension plan are in [DeepInfer as a bridge target](docs/DEEPINFER.md).
+
 Call compiled Omega in place from six languages (the native call adapter, a separate claim from conversion: it runs Omega's own machine code, it does not turn Omega into another language):
 
 ```sh
@@ -41,6 +66,10 @@ OMEGA_NATIVE_OMC=<seeded omc> tools/native build/native tests/native/madd.om
 ```
 
 That writes `libomega_native.so` and, from the same Omega signatures, `omega_native.h` (C and C++), `omega_native.py`, `omega_native.rs`, `omega_native.zig` and `omega_native.go`; a program includes or imports its file and calls `omega_madd`, nothing is declared by hand. One generator, [src/native.om](src/native.om), writes all six. Contract, limits and the qualification run: [native call ABI](docs/NATIVE-ABI.md).
+
+A worked integration: [examples/deepinfer](examples/deepinfer/README.md) replaces DeepInfer's `FlopsEstimator` pair-count helpers with an OM-2 unit called through these bindings, differential-tested against the pinned upstream code.
+
+`f32` and `ushort` array kinds (4-byte and 2-byte elements) are qualified by `OMEGA_NATIVE_OMC=<seeded omc> sh tests/native/kinds.sh`. The contract is in [native call ABI](docs/NATIVE-ABI.md).
 
 The native target defaults to `aarch64linux`. Hosted x86-64 SysV Linux bindings
 are selected explicitly; there is no build-host architecture inference:
@@ -56,7 +85,7 @@ The existing pinned `OMEGA_NATIVE_OMC` remains required to build the generator.
 The separately pinned `OMEGA_NATIVE_X86_OMC` compiles both OM-1 and OM-2 inputs;
 its target directive is not added to the source identity. Pins and the exact
 generator contract are in [native call ABI](docs/NATIVE-ABI.md#target-selection-and-compiler-custody).
-`--freestanding` remains AArch64-only and refuses x86. Cross-building a library
+`--freestanding` also accepts `--target x86linux` (omega-mv#940). Cross-building a library
 does not execute its callers. QEMU results are emulator evidence, not native
 x86-64 qualification; native execution is NOT_RUN until exercised on an x86-64
 host. The historical AArch64 evidence does not qualify this x86 integration.
@@ -66,8 +95,8 @@ QEMU 10.0.14 oracle and guest Python setup documented in
 QEMU 8.2.2 has observed signal and `/proc/self/maps` limitations for these
 callers. At the current x86 compiler pin, the full suite plus mismatched-pin and
 failed/missing-toolchain controls passed EMULATED; see
-[the pinned receipts](evidence/native-x86-62775d2a.json). Earlier
-pins' receipts remain in `evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Physical x86
+[the pinned receipts](evidence/native-x86-be8c5130.json). Earlier
+pins' receipts remain in `evidence/native-x86-62775d2a.json`, `evidence/native-x86-badedbb0/`, `evidence/native-x86-f7752bc5/` and `evidence/native-x86/`. Physical x86
 execution remains NOT_RUN.
 
 ## Pending Linux kernel-leaf envelope experiment

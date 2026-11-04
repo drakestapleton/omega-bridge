@@ -1,0 +1,12 @@
+Third-party material in this directory
+
+The files in py-verbatim/ and cxx/*.verbatim are short excerpts copied from
+deepseek-ai/DeepInfer (https://github.com/deepseek-ai/DeepInfer), commit
+553741557a57df44a46fb3ab72b6aafeaf945337, which is licensed under the Apache
+License, Version 2.0. A copy of that license is in LICENSE at the root of this
+repository. Upstream ships no NOTICE file at that commit.
+
+Changes made here: py-stripped/ holds the same excerpts with type annotations
+and docstrings removed. The cxx/*.c17, *.hdr-c and *.hdr-cpp files are
+translations or headers derived from those excerpts for the import-coverage
+replay in docs/DEEPINFER.md. They are test evidence, not part of any build.
