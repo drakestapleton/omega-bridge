@@ -593,8 +593,9 @@ if eq isflt t 0
 fail 16
 end
 fparse get ts 0 get tl 0
-if and ne get fsuf 0 0 ne add get fsuf 0 10 t
-fail 7
+note omc e5b32567 s_const takes only an unsuffixed float literal (error 16 for 1.5f64 too).
+if ne get fsuf 0 0
+fail 16
 end
 put co_ty i t
 put co_val i fbits sub t 1
@@ -604,6 +605,10 @@ ret
 end
 if ne get tk 0 2
 fail 24
+end
+note omc: an integer literal under a float constant type is error 16.
+if eq isflt t 1
+fail 16
 end
 negative = ulong 0
 if eq get src get ts 0 45
@@ -1883,8 +1888,9 @@ ret 64
 end
 
 fn checknum n ulong t ulong to void
+note omc: an untyped integer literal where a float is required is mixing (error 7).
 if eq isflt t 1
-fail 16
+fail 7
 end
 v = get nv n
 isneg = get nb n
@@ -1992,7 +1998,9 @@ if eq get src get ts 0 45
 negative = 1
 end
 n = node 1 0 0 negative get tw 0
-if gt exp 0
+note An integer literal under a float expectation stays untyped: a conversion types it as long
+note (omc: SCVTF, error 8 beyond long), an operand context refuses it through checknum (error 7).
+if and gt exp 0 eq isflt exp 0
 checknum n exp
 end
 ret n
@@ -2017,12 +2025,20 @@ end
 a = expr bt
 at = get nt a
 if eq at 0
+if eq isflt t 1
+checknum a 9
+else
 checknum a t
 ret a
 end
+end
 if or eq isflt t 1 eq isflt at 1
-if or eq t 1 eq at 1
-fail 24
+note omc: bool of a float is error 9, a float of a bool is error 7.
+if eq t 1
+fail 9
+end
+if eq at 1
+fail 7
 end
 if eq at t
 ret a
@@ -2048,6 +2064,19 @@ if and eq at 12 or eq bt 5 eq bt 9
 io = 1
 end
 if eq io 0
+note omc: a bitcast across widths or with a bool is error 7; a same-width pair the C target
+note does not lower (int/long with a float) is a capability refusal.
+wb = width bt
+if eq bt 11
+wb = 32
+end
+wa = width at
+if eq at 11
+wa = 32
+end
+if or ne wb wa or eq bt 1 eq at 1
+fail 7
+end
 fail 24
 end
 ret node 9 bt aa 0 0
@@ -2150,6 +2179,10 @@ end
 end
 if and eq isflt t 0 lt op 17
 if eq isflt get nt b 1
+note omc accepts a float shift count; this converter does not lower it.
+if or eq op 15 eq op 16
+fail 24
+end
 fail 7
 end
 end

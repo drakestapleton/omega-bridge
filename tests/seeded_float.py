@@ -11,6 +11,7 @@ import os
 import pathlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -172,14 +173,28 @@ r = w64 ulong bitcast uint f32 s
 r = w64 bitcast ulong bitcast f64 s
 ret 0
 end
+fn lit to ulong
+r = w64 bitcast ulong f64 1
+r = w64 bitcast ulong f64 -1
+r = w64 bitcast ulong f64 9007199254740993
+r = w64 bitcast ulong f64 9223372036854775807
+r = w64 bitcast ulong f64 -9223372036854775807
+r = w64 ulong bitcast uint f32 16777217
+r = w64 ulong bitcast uint f32 -3
+ret 0
+end
 '''
 calls = [f'f64ops {a} {c}' for a in F64 for c in F64] + [f'f32ops {a} {c}' for a in F32 for c in F32]
-calls += [f'f64cv {a}' for a in F64] + [f'f32cv {a}' for a in F32] + [f'sgn {s}' for s in SIGNED]
+calls += [f'f64cv {a}' for a in F64] + [f'f32cv {a}' for a in F32] + [f'sgn {s}' for s in SIGNED] + ['lit']
 groups, names = grouped('g', calls)
 source += groups + 'fn main to int\n' + ''.join(f'r = {n}\n' for n in names) + 'ret 0\nend\n'
 f, c, expected = differential('ops', source)
-records = (len(F64) ** 2) * 7 + (len(F32) ** 2) * 7 + len(F64) * 13 + len(F32) * 7 + len(SIGNED) * 3
+records = (len(F64) ** 2) * 7 + (len(F32) ** 2) * 7 + len(F64) * 13 + len(F32) * 7 + len(SIGNED) * 3 + 7
 assert len(expected) == 8 * records, (len(expected), records)
+# Integer literals under a float conversion are typed long and rounded to nearest even (omc SCVTF).
+lits = [struct.pack('<d', float(v)) for v in (1, -1, 9007199254740993, 9223372036854775807, -9223372036854775807)]
+lits += [struct.pack('<f', float(v)) + bytes(4) for v in (16777217, -3)]
+assert expected[-56:] == b''.join(lits), expected[-56:].hex()
 for target in ['python']:
     p = run(['sh', 'tools/bridge-seeded', target, f])
     assert p.returncode != 0 and not p.stdout
@@ -189,16 +204,17 @@ assert p.returncode != 0 and not p.stdout
 p = run(['gcc', '-std=gnu11', '-O2', '-ffast-math', c, '-o', b / 'unsafe'])
 assert p.returncode != 0 and b'fast math' in p.stderr
 
-# 2. A constant table beyond the former 32/99 limits, emitted bit-exactly.
+# 2. A constant table beyond the former 32/99 limits, emitted bit-exactly. The significant digits of a
+# float literal must fit in 2^63-1 (omc and the converter: error 8), so long literals are kept to 19 digits.
 D = ['0.1', '-0.0', '1.0', '3.141592653589793', '2.2250738585072014e-308', '4.9406564584124654e-324',
      '2.225073858507201e-308', '1.7976931348623157e308', '9007199254740993.0', '0.30000000000000004',
      '1.0e23', '2.2250738585072011e-308', '2.4703282292062327e-324', '2.4703282292062328e-324',
-     '1.7976931348623158e308', '123456789012345678901234567890.0', '0.6931471805599453',
-     '1.5707963267948966f64', '-2.5e-1', '0.1000000000000000055511151231257827']
+     '1.7976931348623158e308', '123456789012345678.9e11', '0.6931471805599453',
+     '1.5707963267948966', '-2.5e-1', '0.1000000000000000055']
 for k in range(len(D), 100):
     D.append(('-' if k % 3 == 0 else '') + f'{(k * 7919) % 100000}.{(k * 104729) % 1000000:06d}e{(k % 61) - 30}')
 S = ['0.1', '5.9604645e-8', '3.4028235e38', '1.4e-45', '7.0e-46', '7.1e-46', '1.17549435e-38',
-     '16777217.0', '16777219.0', '-2.5', '0.0', '-0.0', '3.4028236e38', '0.33333334f32',
+     '16777217.0', '16777219.0', '-2.5', '0.0', '-0.0', '3.4028235677e38', '0.33333334',
      '1.0000001', '2.7182817']
 for k in range(len(S), 30):
     S.append(('-' if k % 2 else '') + f'{(k * 31337) % 10000}.{(k * 7) % 1000:03d}e{(k % 21) - 10}')
@@ -211,8 +227,17 @@ groups, names = grouped('k', calls)
 source = consts + io + groups + 'fn main to int\n' + ''.join(f'r = {n}\n' for n in names) + 'ret 0\nend\n'
 f, c, expected = differential('consts', source)
 words = [int.from_bytes(expected[i:i + 8], 'little') for i in range(0, len(expected), 8)]
-oracle = [nearest(t.removesuffix('f64'), 52, 11) for t in D] + [nearest(t.removesuffix('f32'), 23, 8) for t in S]
-assert words[:len(oracle)] == oracle
+oracle = [nearest(t, 52, 11) for t in D] + [nearest(t, 23, 8) for t in S]
+# The converter reproduces omc e5b32567 bit for bit. omc misrounds two of these literals by one ulp
+# (aien-dev/omega-mv#1024, checked against an exact rational oracle); any other difference, or a
+# change in these two, fails.
+OMC_MISROUNDED = {'2.4703282292062328e-324': 0, '6816.702656e-27': 0x3b207b55a6d4a12f}
+for t, w, o in zip(D + S, words, oracle):
+    if t in OMC_MISROUNDED:
+        assert w == OMC_MISROUNDED[t] and abs(w - o) == 1, (t, hex(w), hex(o))
+    else:
+        assert w == o, (t, hex(w), hex(o))
+assert all(t in D for t in OMC_MISROUNDED)
 assert words[len(oracle):len(oracle) + 2] == [7, (1 << 64) - 3]
 # Negative control: a one-ulp change to one emitted constant is detected.
 text = c.read_text()
@@ -236,26 +261,38 @@ for name, body in {
         p = run(['sh', 'tools/bridge-seeded', target, f])
         assert p.returncode != 0 and not p.stdout, (name, target, p.stderr)
 # Converter-level semantic refusals with their exact error codes (input straight to the converter).
+# Each case is also compiled by the seeded omc: where omc refuses, the converter reports omc's code;
+# where omc accepts, the converter's refusal must be a capability (24) or capacity (14) code.
 many = ''.join(f'const C{i} f64 1.5\n' for i in range(1025)) + 'fn root to ulong\nret 0\nend\n'
 for name, body, code in [
     ('int_literal_f64', 'const K f64 1\nfn root to ulong\nret 0\nend\n', 16),
     ('float_literal_ulong', 'const K ulong 1.0\nfn root to ulong\nret 0\nend\n', 16),
-    ('suffix_mismatch', 'const K f64 1.0f32\nfn root to ulong\nret 0\nend\n', 7),
+    ('suffix_mismatch', 'const K f64 1.0f32\nfn root to ulong\nret 0\nend\n', 16),
+    ('suffix_const', 'const K f64 1.0f64\nfn root to ulong\nret 0\nend\n', 16),
+    ('f32_overflow', 'const K f32 3.4028236e38\nfn root to ulong\nret 0\nend\n', 8),
+    ('f64_overflow', 'const K f64 1.7976931348623159e308\nfn root to ulong\nret 0\nend\n', 8),
     ('float_length', 'const K f64 4.0\nfn root to ulong\na = new uchar K 0\nret len a\nend\n', 16),
     ('float_rem', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = rem x x\nret bitcast ulong y\nend\n', 7),
     ('float_xor', 'fn root a uint to uint\nx = bitcast f32 a\ny = xor x x\nret bitcast uint y\nend\n', 7),
-    ('float_shift_count', 'fn root a ulong to ulong\nx = bitcast f64 a\nret shl a x\nend\n', 7),
-    ('int_literal_operand', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = add x 1\nret bitcast ulong y\nend\n', 16),
+    ('float_shift_count', 'fn root a ulong to ulong\nx = bitcast f64 a\nret shl a x\nend\n', 24),
+    ('int_literal_operand', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = add x 1\nret bitcast ulong y\nend\n', 7),
+    ('int_literal_left', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = mul 2 x\nret bitcast ulong y\nend\n', 7),
+    ('int_literal_long_range', 'fn root to ulong\ny = f64 9223372036854775808\nret bitcast ulong y\nend\n', 8),
     ('untyped_float', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = add 1.0 x\nret bitcast ulong y\nend\n', 24),
     ('bitcast_int_f32', 'fn root a int to ulong\nx = bitcast f32 a\nret 0\nend\n', 24),
-    ('bitcast_ulong_f32', 'fn root a ulong to ulong\nx = bitcast f32 a\nret 0\nend\n', 24),
-    ('bool_float', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = bool x\nret 0\nend\n', 24),
+    ('bitcast_ulong_f32', 'fn root a ulong to ulong\nx = bitcast f32 a\nret 0\nend\n', 7),
+    ('bitcast_bool_f64', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = bitcast bool x\nret 0\nend\n', 7),
+    ('bool_float', 'fn root a ulong to ulong\nx = bitcast f64 a\ny = bool x\nret 0\nend\n', 9),
+    ('float_of_bool', 'fn root to ulong\nq = true\ny = f64 q\nret 0\nend\n', 7),
     ('fabs_int', 'fn root a ulong to ulong\nret fabs a\nend\n', 7),
+    ('long_significand', 'const K f64 9223372036854775808.0\nfn root to ulong\nret 0\nend\n', 8),
     ('consts_1025', many, 14),
 ]:
     p = run(['build/bridge'], ('D' + body).encode())
     assert p.returncode != 0 and not p.stdout, (name, p.returncode)
     assert re.search(rb'error ' + str(code).encode() + rb'\b', p.stderr), (name, p.stderr)
+    o = run([seed], (body + 'fn main to int\nret 0\nend\n').encode())
+    assert o.returncode == code if o.returncode else code in (14, 24), (name, o.returncode, code)
 print('PASS seeded binary32/binary64 byte differential (native/C' + ('/x86' if x86 else '') +
       ', %d constants vs exact oracle, one-ulp mutant detected); baseline/Python/public-float/array/'
       'converter refusals' % (len(D) + len(S) + 2) + ('' if x86 else '; x86 NOT_RUN'))
