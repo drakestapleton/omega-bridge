@@ -1,0 +1,4 @@
+const N ulong 4
+fn f buf edit ulong M k ulong to ulong
+ret k
+end

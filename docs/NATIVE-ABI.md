@@ -424,6 +424,15 @@ with exit 110, which the two refusal tests could not tell from a real refusal. R
 lengths unread) `test_const_f32_bound` fails and `Ops.test_mm` errors with the refusal (exit 110)
 (`evidence/omega-torch-m1/mutant-const-length-tknum.log`).
 
+Which compilers reach a named length (issue #20, 2026-11-04, `evidence/issue-20-const-length/red-green.log`):
+the AArch64 OM-1 pin `734f0a39` refuses `const` itself (`omc: line 8: error 9`), so through
+`tools/native` an AArch64 OM-1 unit with a named length stays refused until that pin moves past omega-mv
+#806. The x86 pin `be8c5130`, omega-mv main `b4f45121` and `2c824805` accept it and emit code
+byte-identical to the literal form. With `--target x86linux`, main `7af4d11` refuses the unit with exit
+110 and this generator binds it; the bindings differ from the literal unit's only in the echoed
+signature comment, and a C caller under QEMU 10.0.14 gets the same result and the same wrong-length
+status 32 (EMULATED; physical x86 NOT_RUN). An undeclared name is refused by the compiler (error 16).
+
 Zig and Go: run with Zig 0.13.0 and Go 1.27.3 (official aarch64 archives, checksums from
 ziglang.org/download/index.json and go.dev/dl, unpacked in the user's ~/.local/opt). Both callers pass
 their checks (12 each in this change). The library is linked with `-soname libomega_native.so`: without that name, Zig records the

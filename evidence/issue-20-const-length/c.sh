@@ -1,0 +1,1 @@
+for c in b4f4 734f 2c82 be8c 13ce 3988; do for u in cnst lit unk; do /tmp/sweep/L7/omc-$c < $u.om > $u-$c.bin 2>$u-$c.err; echo "omc-$c $u rc=$? $(sha256sum < $u-$c.bin|cut -c1-16) $(cat $u-$c.err)"; done; done
