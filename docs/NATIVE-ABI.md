@@ -299,15 +299,17 @@ definition object imports no C library function either. It does not install `ome
 whose inline wrappers call `abort()`. The two objects are inspected together: a global
 definition in one satisfies a reference in the other (the wrappers calling `omega2_*`),
 and every other undefined symbol must be on the GPU_FS_LINK allowlist.
-`tests/native/test_freestanding_om2.py` runs the FIPS 180-4 digests of `sha256-om2.om`
-(empty, abc, the 448-bit message, a million `a` through a split update), the untouched
-out buffer after a refused argument and after a trap, four threads hashing concurrently,
-and the trap wrapper (exit 133); a mutant runtime that drops the copy-back must fail it.
+`tests/native/test_freestanding_om2.py` (run by `tests/native/v2/run.sh`, step 10b) runs the
+FIPS 180-4 digests of `sha256-om2.om` (empty, abc, the 448-bit message, a million `a` through a
+split update), the untouched out buffer after a refused argument and after a trap, four threads
+hashing concurrently, and the trap wrapper (exit 133, SIGTRAP); a mutant runtime that drops the
+copy-back must leave the caller's 0xa5 pre-call fill in all four digests.
 With `--target x86linux --freestanding` the same OM-2 units are bound through the x86
 SysV adapter, with the same out-buffer and import rules. `tests/native/x86/suite.py`
 (step `freestanding_om2_x86`) cross-builds `fsom2.c` against that output and runs it under
-QEMU: same digests, untouched out buffers and four threads, and the copy-back mutant must
-fail. That is EMULATED only; native x86 is NOT_RUN.
+QEMU: same digests, untouched out buffers and four threads, the trap wrapper (`ud2`, SIGILL),
+and the copy-back mutant must leave the pre-call fill in all four digests. That is EMULATED
+only; native x86 is NOT_RUN.
 
 ## The declarations for each language (`tools/native`)
 

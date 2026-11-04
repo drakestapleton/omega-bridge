@@ -617,8 +617,15 @@ class Suite:
                 self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
                            result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
                            and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines and "threads 1" in lines)
+                # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
+                result = self.call(self.guest(tree / "fsom2", "trap"))
+                self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",
+                           result.returncode == -4 and not result.stdout)
             else:
-                self.check("freestanding x86 OM-2 copy-back-dropped mutant fails the digests EMULATED", got != om2.WANT)
+                # Every digest must be the caller's untouched 0xa5 pre-call fill, so a crash or a
+                # partial run cannot pass as the mutant being caught.
+                self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
+                           result.returncode == 0 and got == om2.MUTANT)
 
     def floor_controls(self):
         # This is a byte-level foreign ABI oracle, not compiler behavior:

@@ -17,6 +17,8 @@ WANT = {
     '448': '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1',
     'million': 'cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0',
 }
+# What the caller prints with the copy-back dropped: its 0xa5 pre-call fill, unchanged.
+MUTANT = {name: 'a5' * 32 for name in WANT}
 
 
 def run(args, **kw):
@@ -92,10 +94,12 @@ def main():
         run(['cc', '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-pthread', '-I', mout,
              ROOT / 'tests/native/v2/fsom2.c', mout / 'omega_native.o', mout / 'omega_api_defs.o',
              '-o', mcaller])
-        mlines = subprocess.run([mcaller], capture_output=True).stdout.decode().splitlines()
+        mp = subprocess.run([mcaller], capture_output=True)
+        mlines = mp.stdout.decode().splitlines()
         mgot = dict(line.split() for line in mlines if line.split() and line.split()[0] in WANT)
-        assert mgot != WANT, mgot
-        print('PASS mutant runtime (copy-back dropped) fails the digest checks')
+        # Every digest is the untouched pre-call fill: a crash or partial run is not a detection.
+        assert mp.returncode == 0 and mgot == MUTANT, (mp.returncode, mgot)
+        print('PASS mutant runtime (copy-back dropped) leaves the pre-call fill in every digest')
 
 
 if __name__ == '__main__':
