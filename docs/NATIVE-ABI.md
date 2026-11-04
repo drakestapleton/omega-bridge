@@ -46,7 +46,8 @@ tools/native --target x86linux build/native-x86 \
 ```
 
 The x86 target is hosted Linux x86-64 SysV output. With `--freestanding` it emits
-the same pure-scalar binding with a SysV adapter that runs on the caller's stack,
+the same freestanding binding (pure-scalar OM-1 units, and OM-2 units with output
+`fapic`, see below) with a SysV adapter that runs on the caller's stack,
 keeps the trap anchor in R12 and sets the owned-stack floor R15 to 0 (no bound
 check, as in the AArch64 freestanding binding). x86 code bytes are packed as
 little-endian `.quad` words plus a `.byte` tail; the assembled bytes are the
@@ -302,6 +303,11 @@ and every other undefined symbol must be on the GPU_FS_LINK allowlist.
 (empty, abc, the 448-bit message, a million `a` through a split update), the untouched
 out buffer after a refused argument and after a trap, four threads hashing concurrently,
 and the trap wrapper (exit 133); a mutant runtime that drops the copy-back must fail it.
+With `--target x86linux --freestanding` the same OM-2 units are bound through the x86
+SysV adapter, with the same out-buffer and import rules. `tests/native/x86/suite.py`
+(step `freestanding_om2_x86`) cross-builds `fsom2.c` against that output and runs it under
+QEMU: same digests, untouched out buffers and four threads, and the copy-back mutant must
+fail. That is EMULATED only; native x86 is NOT_RUN.
 
 ## The declarations for each language (`tools/native`)
 
