@@ -26,6 +26,19 @@ def run(args, **kw):
     return p.stdout
 
 
+def drop_copyback(source):
+    """src/native.om text with the freestanding OM-2 runtime's out-buffer copy-back removed."""
+    lines = source.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith('text fq '):
+            parts = json.loads(line[len('text fq '):]).split('~')
+            assert parts[0].count('__builtin_memmove') == 1
+            parts[0] = parts[0].replace('__builtin_memmove(o[i].dst, buf[i], o[i].n);', '(void)buf[i];')
+            lines[i] = 'text fq ' + json.dumps('~'.join(parts))
+            return '\n'.join(lines) + '\n'
+    raise AssertionError('freestanding OM-2 runtime template missing')
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix='bridge-freestanding-om2-') as td:
         t = Path(td)
@@ -71,17 +84,7 @@ def main():
         (mutant / 'tools').mkdir(parents=True)
         (mutant / 'src').mkdir()
         shutil.copy2(ROOT / 'tools/native', mutant / 'tools/native')
-        lines_src = (ROOT / 'src/native.om').read_text().splitlines()
-        for i, line in enumerate(lines_src):
-            if line.startswith('text fq '):
-                parts = json.loads(line[len('text fq '):]).split('~')
-                assert parts[0].count('__builtin_memmove') == 1
-                parts[0] = parts[0].replace('__builtin_memmove(o[i].dst, buf[i], o[i].n);', '(void)buf[i];')
-                lines_src[i] = 'text fq ' + json.dumps('~'.join(parts))
-                break
-        else:
-            raise AssertionError('freestanding OM-2 runtime template missing')
-        (mutant / 'src/native.om').write_text('\n'.join(lines_src) + '\n')
+        (mutant / 'src/native.om').write_text(drop_copyback((ROOT / 'src/native.om').read_text()))
         mout = t / 'mutlib'
         run([mutant / 'tools/native', '--freestanding', mout,
              ROOT / 'tests/native/v2/sha256-om2.om', ROOT / 'tests/native/v2/fsout.om'])
