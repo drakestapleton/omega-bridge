@@ -1,0 +1,11 @@
+Third-party material in this directory
+
+flops_estimator-omega.patch is a modification of csrc/engine/flops_estimator.hpp
+from deepseek-ai/DeepInfer (https://github.com/deepseek-ai/DeepInfer), commit
+553741557a57df44a46fb3ab72b6aafeaf945337, licensed under the Apache License,
+Version 2.0 (copy in LICENSE at the root of this repository). Its context lines
+are upstream text. Its added lines replace the pair-count arithmetic with calls
+to the Omega unit in flops_pairs.om. Upstream ships no NOTICE file at that commit.
+
+run.sh and diff.cpp read the pinned upstream header at test time (DEEPINFER_SRC)
+and check its sha256; no other upstream file is copied into this repository.
