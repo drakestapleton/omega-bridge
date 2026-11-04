@@ -456,7 +456,8 @@ class Suite:
         baseline.chmod(0o755)
         frames = {}
         for path in sorted(N.rglob("*.om")):
-            if Path(__file__).parent in path.parents:
+            # v2/host units use host words, which tools/native accepts only with --host on aarch64linux.
+            if Path(__file__).parent in path.parents or N / "v2" / "host" in path.parents:
                 continue
             text = path.read_bytes()
             significant = [line for line in text.splitlines() if not line.startswith(b"note ") and line.strip()]
