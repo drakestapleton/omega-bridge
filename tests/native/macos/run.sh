@@ -1,11 +1,11 @@
 #!/bin/sh
 # Native call ABI v1 on macOS arm64 (docs/NATIVE-ABI.md, "Platforms"). Two steps, because the seeded
 # compiler is a Linux AArch64 executable and cannot run on macOS:
-#   1. On Linux AArch64:  OMEGA_NATIVE_OMC=<seeded omc> sh tests/native/run-macos.sh bundle DIR
-#      compiles the units, generates the bindings with src/native.om and writes everything the Mac needs
-#      into DIR (unit code .bin files, omega_native.c, the add -> sub mutant, the host-word control,
-#      the callers and this script).
-#   2. On macOS arm64:    sh DIR/run-macos.sh run DIR
+#   1. On Linux AArch64:  OMEGA_NATIVE_OMC=<seeded omc> sh tests/native/macos/run.sh bundle DIR
+#      runs tools/native on the v1 suite's units and writes everything the Mac needs into DIR: the
+#      units' code (.bin), omega_native.c/.h/.py, the add -> sub mutant, the host-word control,
+#      the callers and this script.
+#   2. On macOS arm64:    sh DIR/run.sh run DIR
 #      builds the generated C with clang into libomega_native.dylib and runs the C and Python callers.
 # Step 2 needs only clang, the clang tools (nm, otool, llvm objdump) and python3's standard library.
 # The last line is NATIVE-CALL-MACOS PASS, FAIL or NOT_RUN; only PASS exits 0.
@@ -13,38 +13,36 @@ set -eu
 U="madd smadd fill spin mix big hsum"
 PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
 mode=${1-}; D=${2-}
-[ -n "$D" ] || { echo 'usage: run-macos.sh bundle|run DIR' >&2; exit 64; }
+[ -n "$D" ] || { echo 'usage: run.sh bundle|run DIR' >&2; exit 64; }
 fails=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
 case $mode in
 bundle)
-    ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+    ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
     T=$ROOT/tests/native
     OMC=${OMEGA_NATIVE_OMC:?set OMEGA_NATIVE_OMC to the seeded omc (sha256 $PIN)}
-    got=$(sha256sum < "$OMC" | cut -d' ' -f1)
-    [ "$got" = "$PIN" ] || { echo "FAIL omc sha256 $got, pinned $PIN"; exit 1; }
     rm -rf "$D"; mkdir -p "$D/mut" "$D/hostw"
-    "$OMC" < "$ROOT/src/native.om" > "$D/native"; chmod +x "$D/native"
-    for u in $U; do "$OMC" < "$T/$u.om" > "$D/$u.bin"; done
+    # tools/native checks the compiler pin, compiles the units and generates the bindings (it also builds
+    # the Linux library, which the bundle does not carry).
+    G=$D/gen; OMEGA_NATIVE_OMC=$OMC "$ROOT/tools/native" "$G" $(for u in $U; do echo "$T/$u.om"; done) > /dev/null
+    cp "$G/omega_native.c" "$G/omega_native.h" "$G/omega_native.py" "$D/"
+    for u in $U; do cp "$G/work/$u.bin" "$D/"; done
+    # Negative control: madd's add turned into sub (the same mutant as run.sh), framed for the same generator.
     frame() { cat "$T/$1.om"; printf '\0'; printf '%08d' "$(wc -c < "$2/$1.bin")"; cat "$2/$1.bin"; }
-    for u in $U; do frame $u "$D"; done | "$D/native" > "$D/omega_native.c"
-    # The kit entry point must give the same binding from the same sources.
-    OMEGA_NATIVE_OMC=$OMC sh "$ROOT/tools/native-binding" $(for u in $U; do echo "$T/$u.om"; done) > "$D/kit.c"
-    cmp -s "$D/omega_native.c" "$D/kit.c" || { echo 'FAIL tools/native-binding output differs from the direct generator'; exit 1; }
-    # Negative control: madd's add turned into sub (the same mutant as run.sh).
     for u in $U; do [ $u = madd ] || cp "$D/$u.bin" "$D/mut/"; done
     printf '\003\174\001\233\140\000\002\313\300\003\137\326' > "$D/mut/madd.bin"
-    for u in $U; do frame $u "$D/mut"; done | "$D/native" > "$D/mut/omega_native.c"
+    for u in $U; do frame $u "$D/mut"; done | "$G/work/native-gen" c > "$D/mut/omega_native.c"
     # Host-word control: a unit whose code makes a Linux system call; its binding must not build on macOS.
-    OMEGA_NATIVE_OMC=$OMC sh "$ROOT/tools/native-binding" "$T/hostw.om" > "$D/hostw/omega_native.c"
-    cp "$T/caller.c" "$T/caller.py" "$T/run-macos.sh" "$D/"
-    rm -f "$D/native" "$D/kit.c"
-    (cd "$D" && sha256sum *.bin omega_native.c mut/omega_native.c hostw/omega_native.c) > "$D/SHA256SUMS"
+    OMEGA_NATIVE_OMC=$OMC "$ROOT/tools/native" "$G/hostw" "$T/macos/hostw.om" > /dev/null
+    cp "$G/hostw/omega_native.c" "$G/hostw/omega_native.h" "$D/hostw/"
+    cp "$T/caller.c" "$T/caller.py" "$T/macos/run.sh" "$D/"
+    rm -rf "$G"
+    (cd "$D" && sha256sum *.bin omega_native.c omega_native.h omega_native.py mut/omega_native.c hostw/omega_native.c hostw/omega_native.h) > "$D/SHA256SUMS"
     echo "BUNDLE $D (omc $PIN, generated on $(uname -sm))"
     exit 0 ;;
 run) ;;
-*) echo 'usage: run-macos.sh bundle|run DIR' >&2; exit 64 ;;
+*) echo 'usage: run.sh bundle|run DIR' >&2; exit 64 ;;
 esac
 D=$(cd "$D" && pwd)
 if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
@@ -58,8 +56,8 @@ export LC_ALL=C
 (cd "$D" && shasum -a 256 -c SHA256SUMS > /dev/null) || { echo 'NATIVE-CALL-MACOS FAIL (bundle does not match SHA256SUMS)'; exit 1; }
 B=$D/macos; rm -rf "$B"; mkdir -p "$B/mut"
 lib() { clang -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared -install_name @rpath/libomega_native.dylib \
-    -o "$2/libomega_native.dylib" "$1"; }
-caller() { clang -std=gnu11 -O2 -Wall -Wextra -Werror -pthread "$D/caller.c" -L"$1" -lomega_native \
+    -include "$D/omega_native.h" -o "$2/libomega_native.dylib" "$1"; }
+caller() { clang -std=gnu11 -O2 -Wall -Wextra -Werror -pthread -I "$D" "$D/caller.c" -L"$1" -lomega_native \
     -Wl,-rpath,"$1" -o "$1/caller_c"; }
 lib "$D/omega_native.c" "$B"
 pass "clang built libomega_native.dylib ($(otool -hv "$B/libomega_native.dylib" | awk 'END{print $2, $5}'))"
@@ -96,7 +94,7 @@ if [ $ok = 1 ] && [ -n "$ctl" ]; then pass "no x18/w18 in the embedded code ($n 
 else fail "x18 check (units clean: $ok; control found: ${ctl:-nothing})"; fi
 caller "$B"
 if "$B/caller_c" > "$B/c.log" 2>&1; then pass "c caller ($(grep -c '^PASS' "$B/c.log") lines)"; else fail "c caller"; cat "$B/c.log"; fi
-cp "$D/caller.py" "$B/"
+cp "$D/caller.py" "$D/omega_native.py" "$B/"
 if python3 -I "$B/caller.py" > "$B/python.log" 2>&1; then pass "python caller ($(grep -c '^PASS' "$B/python.log") lines)"
 else fail "python caller"; cat "$B/python.log"; fi
 # Negative control: madd's add turned into sub must be caught.
@@ -107,7 +105,7 @@ else fail "mutant madd not embedded as generated"; fi
 if "$B/mut/caller_c" > "$B/mut/c.log" 2>&1; then fail "mutant madd (add -> sub) not caught"
 else pass "mutant madd (add -> sub) caught ($(grep -c '^FAIL' "$B/mut/c.log") failing checks)"; fi
 # Host-word control: Linux system calls in a unit's code must stop the macOS build with the generator's reason.
-if clang -std=gnu11 -fPIC -shared -o "$B/hostw.dylib" "$D/hostw/omega_native.c" 2> "$B/hostw.log"; then
+if clang -std=gnu11 -fPIC -shared -include "$D/hostw/omega_native.h" -o "$B/hostw.dylib" "$D/hostw/omega_native.c" 2> "$B/hostw.log"; then
     fail "host-word unit built on macOS"
 elif grep -q 'unit hostw makes Linux system calls' "$B/hostw.log"; then pass "host-word unit refused on macOS (#error)"
 else fail "host-word unit failed for another reason"; cat "$B/hostw.log"; fi
