@@ -416,6 +416,14 @@ use the omega-mv main compiler (`2c82480596bbdc50cda9626866209ef662d5834f278f839
 omega-mv `369dbc96`), because floats are newer than the pin above. `tests/native/run.sh` with the pinned
 compiler still prints `NATIVE-CALL PASS` with this generator.
 
+After merging main `7af4d11` (2026-11-04), the f32 kinds are #26's and this change adds only the
+named lengths (the unit start is kept in `st 9`). The generator now takes its output word as argument 1,
+so the PyTorch glue and the `Binding` tests call it with `c`; before that fix every unit was refused
+with exit 110, which the two refusal tests could not tell from a real refusal. Rerun: 22 tests OK
+(`evidence/omega-torch-m1/tests-merge-main-7af4d11.log`); with `pparam` reverted to `tknum` (named
+lengths unread) `test_const_f32_bound` fails and `Ops.test_mm` errors with the refusal (exit 110)
+(`evidence/omega-torch-m1/mutant-const-length-tknum.log`).
+
 Zig and Go: run with Zig 0.13.0 and Go 1.27.3 (official aarch64 archives, checksums from
 ziglang.org/download/index.json and go.dev/dl, unpacked in the user's ~/.local/opt). Both callers pass
 their checks (12 each in this change). The library is linked with `-soname libomega_native.so`: without that name, Zig records the
