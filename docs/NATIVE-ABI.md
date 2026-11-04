@@ -134,7 +134,15 @@ accepted AArch64 contract; later `src/native.om` changes keep AArch64 output
 byte-identical to it (the x86 suite's `aarch64_parity` check). The generator at
 `f637021^` still matches `0c4cb9ff` on every pre-#26 fixture and output, so the
 chain back to the pre-x86 generator is unbroken. The receipts retain the
-earlier failing emulator run rather than rewriting it as a pass.
+earlier failing emulator run rather than rewriting it as a pass. #27 respelled
+the assembler directives (`OMBR_*` macros in `pre`, `fp`, `fr`, `fv`, `xjmp`) and
+the Python loader's library name, so the check first applies those spellings to
+the baseline source: a `~`-separated piece of those texts that equals the same
+piece at `7af4d11` takes that piece of blob `5115113` (`src/native.om` as #27 left
+it), and the two `tb` loader literals take #27's text. Both sides are pinned
+objects, so any other change to those texts in the tree still fails parity.
+`tests/native/macos/` (the host-word unit, whose C output gains the intended
+macOS `#error`) is not a parity fixture.
 
 ## What Omega produces
 
