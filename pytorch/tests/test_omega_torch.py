@@ -224,7 +224,7 @@ class Binding(unittest.TestCase):
             ot._compile_om(src.encode(), t.name)
             code = t.read()
         frame = src.encode() + b"\0" + b"%08d" % len(code) + code
-        p = subprocess.run([ot._native()], input=frame, capture_output=True)
+        p = subprocess.run([ot._native(), "c"], input=frame, capture_output=True)
         return p.returncode, p.stdout.decode()
 
     def test_const_f32_bound(self):

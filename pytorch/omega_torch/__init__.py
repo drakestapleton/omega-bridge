@@ -129,7 +129,7 @@ def load_unit(kernel, consts, nargs):
             frame = src + b"\0" + b"%08d" % len(code) + code
             cfile = os.path.join(d, "binding.c")
             with open(cfile, "wb") as o:
-                rc = subprocess.run([_native()], input=frame, stdout=o, stderr=subprocess.DEVNULL).returncode
+                rc = subprocess.run([_native(), "c"], input=frame, stdout=o, stderr=subprocess.DEVNULL).returncode
             if rc != 0:
                 raise OmegaRefused("src/native.om refused unit %s (exit %d)" % (kernel, rc))
             tmp = so + ".tmp"
