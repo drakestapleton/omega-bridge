@@ -68,7 +68,7 @@ receipt does not qualify the compiler.
 ### x86 emulator runner and QEMU oracle
 
 `sh tests/native/x86/run.sh [EMPTY_OUTPUT]` cross-builds the callers and executes
-all target programs through `QEMU_X86_64`, even on an x86 build host. It requires
+all target programs through `QEMU_X86_64` by default, even on an x86 build host. It requires
 the baseline and x86 compiler variables above, `CC`/`CXX` targeting x86 Linux,
 Rust's `x86_64-unknown-linux-gnu` standard library, Zig 0.13, Go with cgo, and an
 x86 Linux Python interpreter supplied as `OMEGA_NATIVE_X86_PYTHON`. This is not
@@ -77,6 +77,16 @@ the build host's Python. `OMEGA_NATIVE_X86_SYSROOT` defaults to
 library search path. `tests/native/x86/prepare.py EMPTY_OUTPUT` extracts a Python
 oracle without installing host packages and prints the Python/library variables;
 its `runtime-packages.json` records exact archive versions and digests.
+
+`OMEGA_NATIVE_X86_EXEC=native` runs the same suite with every target program
+executed directly on an x86-64 host CPU instead of under QEMU; the QEMU oracle is
+then not used, and check names and the aggregate line say `NATIVE`. Preflight
+refuses a non-x86-64 host and any other mode value, and prints the CPU model,
+hypervisor flag, kernel and detected virtualization. The pinned compilers are
+AArch64 executables, so the x86 host runs them through binfmt `qemu-aarch64`.
+[NATIVE-X86-PHYSICAL.md](NATIVE-X86-PHYSICAL.md) is the runbook, the control set
+and the receipt format; a receipt is labelled PHYSICAL only for
+`virtualization=none` with the hypervisor flag clear.
 
 Select the emulator explicitly for qualification:
 

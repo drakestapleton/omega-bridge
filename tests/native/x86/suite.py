@@ -11,10 +11,18 @@ The emulator's sha256 and version are recorded, and qemu_probe.c must show that 
 provides the guest services the callers use; otherwise QEMU-ORACLE-UNUSABLE refuses
 aggregate PASS before any caller runs.
 No CPU timing or native hardware qualification is inferred from emulation.
+
+OMEGA_NATIVE_X86_EXEC=native runs every target executable directly on the host CPU
+instead of under QEMU. It requires an x86-64 host, does not use or probe QEMU, and
+still needs the AArch64 compilers to execute there (binfmt_misc qemu-aarch64). The
+CPU model, kernel and virtualization detected are printed; check names and the
+aggregate line say NATIVE instead of EMULATED. docs/NATIVE-X86-PHYSICAL.md is the
+runbook and receipt format for a physical run.
 """
 import hashlib
 import os
 from pathlib import Path
+import platform
 import re
 import shlex
 import shutil
@@ -51,6 +59,10 @@ class Suite:
         self.zig = command("ZIG", "zig")
         self.go = command("GO", "go")
         self.rust = command("RUSTC", "rustc")
+        self.mode = os.environ.get("OMEGA_NATIVE_X86_EXEC", "qemu")
+        self.native = self.mode == "native"
+        self.how = "NATIVE" if self.native else "EMULATED"
+        self.virt = "unknown"
         self.qemu = command("QEMU_X86_64", "qemu-x86_64")
         self.sysroot = os.environ.get("OMEGA_NATIVE_X86_SYSROOT", "/usr/x86_64-linux-gnu")
         self.python = os.environ.get("OMEGA_NATIVE_X86_PYTHON", "")
@@ -91,11 +103,45 @@ class Suite:
         return result.stdout
 
     def guest(self, exe, *args):
-        # Every target execution goes through QEMU, even on a native x86 host.
+        # Every target execution goes through QEMU unless native execution was requested.
+        libpath = os.environ.get("OMEGA_NATIVE_X86_LIBPATH")
+        if self.native:
+            cmd = ["env", "LD_LIBRARY_PATH=" + libpath] if libpath else []
+            return cmd + [str(exe), *map(str, args)]
         cmd = self.qemu + ["-L", self.sysroot]
-        if os.environ.get("OMEGA_NATIVE_X86_LIBPATH"):
-            cmd += ["-E", "LD_LIBRARY_PATH=" + os.environ["OMEGA_NATIVE_X86_LIBPATH"]]
+        if libpath:
+            cmd += ["-E", "LD_LIBRARY_PATH=" + libpath]
         return cmd + [str(exe), *map(str, args)]
+
+    def native_host(self):
+        # Identify the CPU that runs the callers; the label PHYSICAL needs virtualization=none.
+        if not self.check("native execution host is x86-64 (uname -m " + platform.machine() + ")",
+                          platform.machine() == "x86_64"):
+            return False
+        cpuinfo = Path("/proc/cpuinfo").read_text(errors="replace")
+        model = re.search(r"^model name\s*:\s*(.*)$", cpuinfo, re.M)
+        flags = re.search(r"^flags\s*:\s*(.*)$", cpuinfo, re.M)
+        print("INFO cpu model=" + (model.group(1).strip() if model else "(none)"), flush=True)
+        print("INFO cpu hypervisor flag=" + ("yes" if flags and "hypervisor" in flags.group(1).split() else "no"), flush=True)
+        print("INFO kernel=" + platform.release(), flush=True)
+        if shutil.which("systemd-detect-virt"):
+            result = subprocess.run(["systemd-detect-virt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.virt = result.stdout.decode(errors="replace").strip() or "unknown"
+        print("INFO virtualization=" + self.virt, flush=True)
+        binfmt = Path("/proc/sys/fs/binfmt_misc/qemu-aarch64")
+        if binfmt.is_file():
+            interpreter = re.search(r"^interpreter (.*)$", binfmt.read_text(errors="replace"), re.M)
+            print("INFO binfmt qemu-aarch64 interpreter=" + (interpreter.group(1) if interpreter else "(none)"), flush=True)
+        # The pinned compilers are AArch64 executables; they must still run on this host.
+        for name, path in (("generator", self.omc), ("x86", self.xomc)):
+            try:
+                ran = subprocess.run([path], input=b"", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                runs = ran.returncode >= 0
+            except (OSError, subprocess.TimeoutExpired):
+                runs = False
+            self.check(name + " compiler (AArch64) executes on this host", runs)
+        return not self.failed
+
 
     def qemu_oracle(self):
         # Identify the emulator, then probe the guest services the callers depend on.
@@ -125,8 +171,13 @@ class Suite:
         return usable
 
     def preflight(self):
+        if self.mode not in ("qemu", "native"):
+            self.check("OMEGA_NATIVE_X86_EXEC is qemu or native, not " + repr(self.mode), False)
+            return False
         tools = {"c": self.cc, "cpp": self.cxx, "rust": self.rust, "zig": self.zig, "go": self.go,
-                 "qemu": self.qemu, "nm": self.nm, "objdump": self.objdump}
+                 "nm": self.nm, "objdump": self.objdump}
+        if not self.native:
+            tools["qemu"] = self.qemu
         for language, cmd in tools.items():
             if not cmd or not shutil.which(cmd[0]):
                 self.missing.append(language)
@@ -144,7 +195,9 @@ class Suite:
                        and digest(Path(path).read_bytes()) == match.group(1)))
         if self.missing or self.failed:
             return False
-        if not self.qemu_oracle():
+        if self.native and not self.native_host():
+            return False
+        if not self.native and not self.qemu_oracle():
             return False
         rustlib = self.must(self.rust + ["--print", "target-libdir", "--target", "x86_64-unknown-linux-gnu"]).decode().strip()
         if not list(Path(rustlib).glob("libstd-*.rlib")):
@@ -283,14 +336,14 @@ class Suite:
                     continue
                 result = self.call(self.guest(self.lib / ("caller_" + language)))
             transcript = result.stdout + result.stderr
-            if self.check(language + " caller EMULATED", result.returncode == 0 and b"PASS" in transcript and b"FAIL" not in transcript):
+            if self.check(language + " caller " + self.how, result.returncode == 0 and b"PASS" in transcript and b"FAIL" not in transcript):
                 self.ran.add(language)
             if language == "rust":
                 build = self.build_language(language, self.lib, edition="2024")
-                self.check("rust-2024 caller EMULATED", build.returncode == 0 and self.call(self.guest(self.lib / "caller_rust")).returncode == 0)
+                self.check("rust-2024 caller " + self.how, build.returncode == 0 and self.call(self.guest(self.lib / "caller_rust")).returncode == 0)
         built = self.build_c(self.lib, Path(__file__).with_name("sysv.c"), "sysv",
                              extra=[str(Path(__file__).with_name("sysv.S"))])
-        self.check("SysV AMD64 saved-register oracle EMULATED",
+        self.check("SysV AMD64 saved-register oracle " + self.how,
                    built.returncode == 0 and self.call(self.guest(self.lib / "sysv")).returncode == 0)
 
     def stale_and_v1(self):
@@ -455,7 +508,7 @@ class Suite:
                 self.check("global helper mutant rejected at link", result.returncode != 0 and b"multiple definition" in result.stderr and b"ombr_enter" in result.stderr)
             else:
                 self.must_build(result)
-                self.check("separate bindings and TLS isolation EMULATED", self.call(self.guest(folder / "caller")).returncode == 0)
+                self.check("separate bindings and TLS isolation " + self.how, self.call(self.guest(folder / "caller")).returncode == 0)
 
     def freestanding_api(self):
         folder = self.out / "api"
@@ -475,7 +528,7 @@ class Suite:
         exe = folder / "fsmain"
         self.must(self.cc + ["-std=gnu11", "-O2", "-I", str(self.lib), str(T / "fsmain.c"), str(folder / "use.o"), str(folder / "defs.o"), "-L" + str(self.lib), "-lomega_native", "-Wl,-rpath," + str(self.lib), "-o", str(exe)])
         result = self.call(self.guest(exe))
-        self.check("out-of-line API EMULATED", result.returncode == 0 and b"PASS fs_check 0" in result.stdout)
+        self.check("out-of-line API " + self.how, result.returncode == 0 and b"PASS fs_check 0" in result.stdout)
         result = self.call(self.guest(exe, "refuse"))
         self.check("out-of-line API trap aborts", result.returncode in (-6, 134))
         for name, old, new in (("apih", b"if eq get st 5 8\n", b"if eq get st 5 98\n"),
@@ -572,7 +625,7 @@ class Suite:
                                  extra=["-DEXPECT_TRAP=" + str(expected), str(here / "sysv.S")])
             self.must_build(build)
             result = self.call(self.guest(folder / "trapcheck"))
-            self.check(name + ": status " + str(expected) + ", sentinel, saved regs and subsequent call EMULATED",
+            self.check(name + ": status " + str(expected) + ", sentinel, saved regs and subsequent call " + self.how,
                        result.returncode == 0 and b"PASS trap status" in result.stdout)
 
     def freestanding_x86(self):
@@ -610,10 +663,10 @@ class Suite:
                                                  "-I", str(lib), str(caller), str(obj), "-o", str(tree / "caller")]))
             result = self.call(self.guest(tree / "caller"))
             if source is good:
-                self.check("freestanding x86 epoch/MAX trap, nested and signed trap, four threads EMULATED",
+                self.check("freestanding x86 epoch/MAX trap, nested and signed trap, four threads " + self.how,
                            result.returncode == 0)
             else:
-                self.check("freestanding x86 result-store mutant caught by caller EMULATED",
+                self.check("freestanding x86 result-store mutant caught by caller " + self.how,
                            result.returncode == 1)
 
     def freestanding_om2_x86(self):
@@ -684,14 +737,15 @@ class Suite:
                                  "-pthread", "-o", str(folder / "floorcheck")])
             result = self.call(self.guest(folder / "floorcheck"))
             if mutated:
-                self.check("carved-top floor mutant rejected without crash EMULATED",
+                self.check("carved-top floor mutant rejected without crash " + self.how,
                            result.returncode == 1 and b"FAIL stack floor" in result.stdout)
             else:
-                self.check("actual R15 mapping floor with ABI-v2 out buffer EMULATED",
+                self.check("actual R15 mapping floor with ABI-v2 out buffer " + self.how,
                            result.returncode == 0 and b"PASS R15 equals actual" in result.stdout)
 
     def finish(self):
-        print("NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)", flush=True)
+        if not self.native:
+            print("NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)", flush=True)
         if self.failed:
             print("NATIVE-X86 FAIL " + "; ".join(self.failed), flush=True)
             return 1
@@ -699,6 +753,10 @@ class Suite:
         if missing:
             print("NATIVE-X86 NOT_RUN (not run: " + " ".join(sorted(missing)) + ")", flush=True)
             return 1
+        if self.native:
+            print("NATIVE-X86 NATIVE PASS (six languages built and run on the host x86-64 CPU; "
+                  "virtualization=" + self.virt + ")", flush=True)
+            return 0
         print("NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)", flush=True)
         return 0
 
