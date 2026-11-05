@@ -9,8 +9,10 @@ mkdir -p build
 $PY gen_fixtures.py --out build/fixtures
 sh build.sh
 fail=0
+# MAX 26.7.0 Graph() opens a visible GPU even for an all-CPU graph, so the CPU runs
+# hide it; max_runner.py --device cpu refuses while an accelerator is visible.
 for f in matmul-v1 gqa-causal-v1; do
-    $MAXPY max_runner.py --fixture build/fixtures/$f.json --device cpu --out build/max-$f || fail=1
+    CUDA_VISIBLE_DEVICES= $MAXPY max_runner.py --fixture build/fixtures/$f.json --device cpu --out build/max-$f || fail=1
     $PY verify.py --fixture build/fixtures/$f.json --result build/max-$f --expect-device cpu || fail=1
 done
 ./build/omega_runner matmul --m 4 --k 5 --n 3 --seed 680 --out build/omega-matmul-v1 || fail=1

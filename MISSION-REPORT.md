@@ -66,7 +66,11 @@ device, context, queue, allocation and error ownership: accept a cubin ELF as
 bytes (not UTF-8 `String`), document primary-context identity, define the entry
 name and parameter ABI, return deterministic errors for wrong arch/entry, and
 ship a cubin load/launch qualification test. Details and proposed signatures:
-`docs/MAX-INTEGRATION.md`. No contact with Modular has been made; no PR exists.
+`docs/MAX-INTEGRATION.md`. No PR exists.
+
+Correction (2026-10-27, carried from omega-bridge#28): this report first said
+"No contact with Modular has been made". That is out of date: Drake Stapleton
+has an ongoing email thread with Modular. Nothing beyond that is claimed here.
 
 ## 5. Reproduce
 

@@ -1,0 +1,62 @@
+# omega-bridge#20: integer const as an array length. 2026-11-04T22:36:57Z
+# compilers (sha256 prefix = file name): omc-734f bridge OM-1 pin; omc-b4f4 omega-mv main; omc-be8c bridge x86 pin; omc-2c82 omega_torch kernels
+## 1. direct compile (stdin -> code); cnst.om vs lit.om
+omc-b4f4 cnst rc=0 de45ba98406be279 
+omc-b4f4 lit rc=0 de45ba98406be279 
+omc-b4f4 unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+omc-734f cnst rc=9 e3b0c44298fc1c14 omc: line 8: error 9
+omc-734f lit rc=0 de45ba98406be279 
+omc-734f unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+omc-2c82 cnst rc=0 de45ba98406be279 
+omc-2c82 lit rc=0 de45ba98406be279 
+omc-2c82 unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+omc-be8c cnst rc=0 de45ba98406be279 
+omc-be8c lit rc=0 de45ba98406be279 
+omc-be8c unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+omc-13ce cnst rc=0 de45ba98406be279 
+omc-13ce lit rc=0 de45ba98406be279 
+omc-13ce unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+omc-3988 cnst rc=0 de45ba98406be279 
+omc-3988 lit rc=0 de45ba98406be279 
+omc-3988 unk rc=16 e3b0c44298fc1c14 omc: line 2: error 16
+## 2. tools/native: ob = main 7af4d11 (red), w23 = feat/omega-torch-m1 (green)
+ob x86 cnst rc=110 tools/native: refused cnst.om: outside the native call subset, or a name the binding cannot carry (docs/NATIVE-ABI.md); nothing installed
+ob x86 lit rc=0 tools/native: 1 unit(s) -> <i20>/out-ob-lit/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+ob x86 unk rc=16 omc: line 3: error 16
+ob aarch64 cnst rc=9 omc: line 8: error 9
+w23 x86 cnst rc=0 tools/native: 1 unit(s) -> <i20>/out-w23-cnst/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+w23 x86 lit rc=0 tools/native: 1 unit(s) -> <i20>/out-w23-lit/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+w23 x86 unk rc=16 omc: line 3: error 16
+w23 aarch64 cnst rc=9 omc: line 8: error 9
+## 3. generated bindings, cnst vs lit (w23, x86linux): only the signature comment differs
+omega_native.c identical
+omega_native.h:
+18c18
+< /* fn f buf edit ulong N k ulong to ulong */
+---
+> /* fn f buf edit ulong 4 k ulong to ulong */
+omega_native.py:
+27c27
+< # fn f buf edit ulong N k ulong to ulong
+---
+> # fn f buf edit ulong 4 k ulong to ulong
+omega_native.rs:
+19c19
+<     // fn f buf edit ulong N k ulong to ulong
+---
+>     // fn f buf edit ulong 4 k ulong to ulong
+omega_native.zig:
+11c11
+< // fn f buf edit ulong N k ulong to ulong
+---
+> // fn f buf edit ulong 4 k ulong to ulong
+omega_native.go:
+28c28
+< // fn f buf edit ulong N k ulong to ulong
+---
+> // fn f buf edit ulong 4 k ulong to ulong
+## 4. C caller under QEMU 10.0.14 (EMULATED; physical x86 NOT_RUN)
+PASS status=0 result=14 buf0=11 wronglen_status=32
+out-w23-cnst rc=0
+PASS status=0 result=14 buf0=11 wronglen_status=32
+out-w23-lit rc=0

@@ -1,0 +1,58 @@
+2026-11-05T14:36:56Z clone
+2026-11-05T14:37:29Z cudapp make
+2026-11-05T14:37:36Z start bootstrap
+2026-11-05T14:37:41Z end bootstrap rc=0
+2026-11-05T14:37:41Z start build
+2026-11-05T14:37:41Z end build rc=0
+2026-11-05T14:37:41Z start test
+2026-11-05T14:37:56Z end test rc=0
+2026-11-05T14:37:56Z start attachments
+2026-11-05T14:37:56Z end attachments rc=0
+2026-11-05T14:37:56Z start native
+2026-11-05T14:38:05Z end native rc=0
+2026-11-05T14:38:05Z start v2
+2026-11-05T14:38:05Z end v2 rc=2
+2026-11-05T14:38:05Z start v2+omc2
+2026-11-05T14:38:13Z end v2+omc2 rc=0
+2026-11-05T14:38:13Z start kinds
+2026-11-05T14:38:14Z end kinds rc=0
+2026-11-05T14:38:14Z start x86
+2026-11-05T14:38:14Z end x86 rc=1
+2026-11-05T14:38:14Z start x86+oracle
+2026-11-05T14:38:30Z end x86+oracle rc=0
+2026-11-05T14:38:30Z start buildfail
+2026-11-05T14:38:30Z end buildfail rc=2
+2026-11-05T14:38:30Z start buildfail+omc
+2026-11-05T14:38:50Z end buildfail+omc rc=0
+2026-11-05T14:38:50Z start gpu-adapter-build
+2026-11-05T14:38:50Z end gpu-adapter-build rc=0
+2026-11-05T14:38:50Z start gpu-adapter-test
+2026-11-05T14:38:50Z end gpu-adapter-test rc=0
+2026-11-05T14:38:50Z start conformance mem_available_kib=102280064
+2026-11-05T14:40:30Z end conformance rc=0
+2026-11-05T14:40:30Z start max-cpu-evidence-test
+2026-11-05T14:40:30Z end max-cpu-evidence-test rc=0
+2026-11-05T14:40:30Z start max-cpu mem_available_kib=102569604
+2026-11-05T14:46:04Z end max-cpu rc=0
+2026-11-05T14:46:04Z start g1
+2026-11-05T14:46:06Z end g1 rc=0
+2026-11-05T14:46:06Z start v2-verdict
+2026-11-05T14:46:06Z end v2-verdict rc=0
+2026-11-05T14:46:06Z start x86-buildfail
+2026-11-05T14:46:06Z end x86-buildfail rc=1
+2026-11-05T14:46:06Z start x86-buildfail+env
+2026-11-05T14:46:44Z end x86-buildfail+env rc=0
+2026-11-05T14:46:44Z start seeded
+2026-11-05T14:46:51Z end seeded rc=0
+2026-11-05T14:46:51Z start seeded-float
+2026-11-05T14:46:51Z end seeded-float rc=0
+2026-11-05T14:46:51Z start freest
+2026-11-05T14:46:51Z end freest rc=1
+2026-11-05T14:46:51Z start freest-x86
+2026-11-05T14:46:51Z end freest-x86 rc=1
+2026-11-05T14:46:51Z ALLDONE
+2026-11-05T14:47:08Z start freest+seeded
+2026-11-05T14:47:10Z end freest+seeded rc=0
+2026-11-05T14:47:10Z start freest-x86+seeded
+2026-11-05T14:47:12Z end freest-x86+seeded rc=0
+2026-11-05T14:47:12Z ALLDONE2B
