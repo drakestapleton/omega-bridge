@@ -14,7 +14,7 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 - `tests/`: Python test harness (infrastructure only), fixtures, refusal cases, native callers in six languages, GPU adapter protocol tests.
 - `conformance/`: separate-process Omega versus Modular MAX harness. `evidence/`: raw logs and result manifests.
 - `pytorch/`: `torch.compile` backend `"omega"` (docs/OMEGA-TORCH.md). Kernels are `.om` (`pytorch/kernels/`); `pytorch/omega_torch/` is interim Python glue that registers the backend, walks the FX graph and calls units through the native ABI. It must never compute a tensor value; an unsupported op raises, and eager fallback only happens for ops the caller names, counted.
-- No compiler binary is stored here. Python/C input conversion is not implemented. Text constants, floats, heap operations and other target languages are refused by the C/Python converters.
+- No compiler binary is stored here. Python/C input conversion is not implemented. Text constants, heap operations and other target languages are refused by the C/Python converters. Floats are refused by the baseline `tools/bridge` and by Python; only the additive seeded C frontend (`tools/bridge-seeded c`) lowers internal f32/f64 scalars, float constants and float ops (see `docs/CAPABILITIES.md`; run `python3 tests/seeded_float.py`).
 
 ## Installation
 

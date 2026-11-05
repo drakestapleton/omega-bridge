@@ -48,7 +48,7 @@ narrowing functions become `volatile`, the `o_get`/`o_io`/`o_buf` helpers take
 suites (`tools/test.sh`, seeded, seeded-float, freestanding) are unchanged and
 pass; byte-identical output to the previous `tools/bridge` is not claimed.
 
-The additive mode accepts at most 32 numeric literal constants, 512 functions,
+The additive mode accepts at most 1024 numeric constants (integer, `f32` or `f64`; error 14 beyond), 512 functions,
 six parameters per function, function names up to the frontend's 63-byte limit
 (other names retain its limits), fixed view/edit shapes up to
 16,777,216 elements, explicit `view`/`edit` call prefixes and bounded-loop
@@ -60,15 +60,23 @@ Checked arithmetic, bounds, alias refusals, call budget and no-heap restrictions
 remain enforced. Text constants and external calls remain unsupported.
 These are implementation bounds, not performance measurements.
 
-Seeded C permits internal binary32 scalars for explicit `f32` literals,
-`bitcast uint`/`bitcast f32`, `fabs`, multiplication and ordered `le`.
-Decimal conversion reuses the pinned Omega e5b32567 implementation; storage is
-canonical IEEE-754 bits and C arithmetic uses binary32 intermediates under the
-host's default floating-point environment. Fast-math and incompatible binary32
-implementations are refused at C compilation. Public floating-point
-parameters/results, floating-point arrays, numeric float casts and other
-float operators remain refused, as do all Python and baseline float inputs.
-No implicit f64 or approximate integer substitute is emitted.
+Seeded C permits internal binary32 (`f32`) and binary64 (`f64`) scalars: unsuffixed
+float constants (`const K f64 0.1`; a suffixed literal is error 16 and an integer literal error 16,
+as in omc), typed or suffixed float literals in expressions, `add`/`sub`/`mul`/`div`, `neg`,
+`fabs`, ordered comparisons and `eq`/`ne`, int<->float and f32<->f64 conversions (an integer
+literal under a float conversion is typed `long`, as in omc), and same-width bitcasts
+between `f32` and `uint` and between `f64` and `ulong`/`long`. Operations go through `o_fp`/`o_fcv`
+with explicit ARM (AArch64) NaN propagation and FCVTZS/FCVTZU saturation, so results match the
+seeded omc's AArch64 bits. Decimal conversion reuses the pinned Omega e5b32567 implementation,
+including its limits: at most 2^63-1 significant digits (error 8) and overflow to infinity
+refused (error 8). That conversion is not always correctly rounded (aien-dev/omega-mv#1024);
+the converter reproduces omc's bits, and `tests/seeded_float.py` pins the two known misrounded
+literals. Storage is canonical IEEE-754 bits. Fast-math and incompatible binary32/binary64
+implementations are refused at C compilation. Where omc refuses a float program the converter
+reports omc's error code; programs omc accepts but this target does not lower (public float
+parameters/results, float arrays, float shift counts, untyped float literals as a left
+operand, `int`/`long`-with-`f32` bitcasts) are refused with error 24, as are all Python and
+baseline float inputs. No approximate integer substitute is emitted.
 
 Function units export only their final function, using `omega_NAME`.
 `h` validates every function body through the same emitter before emitting the
@@ -95,9 +103,11 @@ ABI, and includes wrong-seed and arithmetic-emitter negative controls.
 No device qualification is implied.
 
 `python3 tests/seeded_float.py` compares the seeded executable and generated C
-byte-for-byte over zero, subnormal, normal, overflow, infinity and NaN inputs.
+byte-for-byte (host and x86-64 under qemu) over zero, subnormal, normal, overflow, infinity
+and NaN inputs for f32 and f64, 132 constants against an exact round-to-nearest-even oracle
+(one-ulp mutant detected), and converter refusal codes cross-checked against omc.
 It includes baseline/Python, public-float, array, numeric-cast, unsupported-op,
-header-validation and fast-math refusal controls. These are host results only.
+header-validation and fast-math refusal controls. These are host/emulator results only.
 
 ## Portable import-free scalar profile
 
