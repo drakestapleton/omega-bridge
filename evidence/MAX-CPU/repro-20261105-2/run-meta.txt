@@ -1,0 +1,8 @@
+invocation=2 of 3 (separate run.sh process)
+bridge_head=4ad48c456de95cacd6250295ce9a092537fc9643
+command=TMPDIR=/dev/shm EV=<this dir> flock -w 14400 /tmp/pdra4-heavy.lock taskset -c 5-9 nice -n 19 ionice -c3 max-cpu/run.sh
+gate=MemAvailable>=20GiB and /tmp/pdra4-heavy.lock; heavy.sh 18091=200 clause not applied (18091 down, P-DRA-4 paused)
+cuda_visible_devices=empty (exported by run.sh)
+start_utc=2026-11-05T14:12:28Z mem_available_kib=103638316 loadavg=1.47 2.23 1.77 18091_health=000
+finished_utc=2026-11-05T14:18:03Z exit=0 wall_s=335
+max_python=26.7.0
