@@ -28,14 +28,16 @@ W=$O/work; GEN=$W/native-gen
 
 # basegen REV NAME: the historical generator, with the current C runtime prelude and only
 # private assembly-linkage directives normalized. Public wrappers, signatures, compiler bytes
-# and declarations remain byte-compared. REVs are reachable on this branch: 5458684 has the blob
-# of pre-rebase 3f05908, 3d79d77 that of 3bb8b8a. The object-format spelling (#27: OMBR_* macros in
-# fr/fv, and the Python loader's library name) is normalized by piece: a "~"-separated piece of a
-# historical fr or fv text that equals the same piece of 7af4d11's (the last generator before #27)
-# takes that piece of blob 5115113 (src/native.om as #27 left it). Both sides of that substitution
-# are pinned objects, never this tree's src/native.om, so a change to any fr/fv piece here still
-# fails the byte comparison. The closing quote of a text is not part of its last piece: #27's fr
-# has two more pieces (the macOS host-word #error), which no historical generator emits.
+# and declarations remain byte-compared. The REV is reachable on main: f637021 is #26 (f32 and
+# ushort kinds), the last intended change of the existing outputs. #26 changed the python output of
+# every unit and admitted fsum and halve, so the earlier baselines (5458684, 3d79d77) no longer apply.
+# The object-format spelling (#27: OMBR_* macros in fr/fv, and the Python loader's library name) is
+# normalized by piece: a "~"-separated piece of a historical fr or fv text that equals the same piece
+# of 7af4d11's (the last generator before #27) takes that piece of blob 5115113 (src/native.om as #27
+# left it). Both sides of that substitution are pinned objects, never this tree's src/native.om, so a
+# change to any fr/fv piece here still fails the byte comparison. The closing quote of a text is not
+# part of its last piece: #27's fr has two more pieces (the macOS host-word #error), which no
+# historical generator emits.
 basegen() {
   PRE=$(grep '^text pre ' "$ROOT/src/native.om"); export PRE
   NFR=$(git -C "$ROOT" cat-file blob 51151131855ee8c805bbc7a00dd60ceaf9f63a4d | grep -E '^text (fr|fv) '); export NFR
@@ -59,9 +61,9 @@ basegen() {
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
-# 1. ABI v1 output unchanged: the generator of 5458684 (plus #17's prelude) and this one, on every
+# 1. ABI v1 output unchanged: the generator of f637021 (plus the current prelude) and this one, on every
 # existing unit alone and on the v1 suite's set, for all six outputs.
-basegen 5458684 v1
+basegen f637021 v1
 same=0; diff=0; : > "$O/v1set.in"
 for u in "$ROOT"/tests/native/*.om "$ROOT"/tests/native/g1/*.om; do
   "$OMC" < "$u" > "$O/one.bin" 2> /dev/null || continue
@@ -77,7 +79,7 @@ for w in c h python rust zig go; do
   "$O/gen-v1" $w < "$O/v1set.in" > "$O/a.out"; "$GEN" $w < "$O/v1set.in" > "$O/b.out"
   if cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
 done
-if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to 5458684's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
+if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to f637021's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
 else fail "ABI v1 bindings changed in $diff cases"; fi
 
 # 2. Identity: each v2 unit's embedded source digest equals sha256sum of its file (oracle), the omc digest
@@ -292,16 +294,15 @@ mut overlap '/^text fv /s/if ((sp\[i\].w == 1 || sp\[j\].w == 1 ||/if ((/' 'vcop
 mut outcopy '/^text fv /s/memmove(o\[i\].dst, buf\[i\], o\[i\].n);/;/' 'digest: tag'
 
 # 10a. The C API out of line (outputs apih, apic) for freestanding consumers. The inline header
-# (output api) stays byte for byte what 3d79d77's generator (with #17's prelude) wrote, as does every
-# other output.
-basegen 3d79d77 3bb
+# (output api) and the out-of-line pair stay byte for byte what f637021's generator (with the current
+# prelude) wrote, as does every other output.
 ok=1
-for w in c h python rust zig go api; do
-  "$O/gen-3bb" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
+for w in c h python rust zig go api apih apic; do
+  "$O/gen-v1" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
   cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
 done
-if [ $ok = 1 ]; then pass "outputs c h python rust zig go api byte-identical to 3d79d77's generator (runtime/private linkage normalized) on the v2 set"
-else fail "an existing output changed against 3d79d77"; fi
+if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
+else fail "an existing output changed against f637021"; fi
 FS=$O/fs; mkdir -p "$FS"
 FSCF="-std=gnu11 -ffreestanding -fno-builtin -O2 -Wall -Wextra -Werror -c"
 # fsobj DIR: the freestanding object from DIR's omega_api_decl.h; prints its undefined symbols.
@@ -346,6 +347,11 @@ if amut api '/^if eq get st 5 7$/s/7$/97/'; then
   elif ! grep -q 'static inline' "$M/api.out"; then pass "mutant api (inline wrappers lose static inline) caught by the byte-identity check"
   else fail "mutant api changed something else"; fi
 fi
+
+# 10b. Freestanding OM-2 (tools/native --freestanding, outputs freest + fapic): FIPS 180-4 digests,
+# out-buffer rules, threads, the trap wrapper and the copy-back-dropped mutant.
+if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
+else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
 
 # 10. Cost (HOST): call overhead, stack switch, copies, small and large views.
 if [ "${1:-}" = measure ]; then

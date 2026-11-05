@@ -7,11 +7,22 @@ rustc with x86_64-unknown-linux-gnu std, Zig 0.13, Go with cgo, qemu-x86_64,
 and OMEGA_NATIVE_X86_PYTHON (an x86 Linux interpreter, NOT host python).
 OMEGA_NATIVE_X86_SYSROOT defaults to /usr/x86_64-linux-gnu; an extracted Python
 runtime may supply OMEGA_NATIVE_X86_LIBPATH. Missing tools refuse aggregate PASS.
+The emulator's sha256 and version are recorded, and qemu_probe.c must show that it
+provides the guest services the callers use; otherwise QEMU-ORACLE-UNUSABLE refuses
+aggregate PASS before any caller runs.
 No CPU timing or native hardware qualification is inferred from emulation.
+
+OMEGA_NATIVE_X86_EXEC=native runs every target executable directly on the host CPU
+instead of under QEMU. It requires an x86-64 host, does not use or probe QEMU, and
+still needs the AArch64 compilers to execute there (binfmt_misc qemu-aarch64). The
+CPU model, kernel and virtualization detected are printed; check names and the
+aggregate line say NATIVE instead of EMULATED. docs/NATIVE-X86-PHYSICAL.md is the
+runbook and receipt format for a physical run.
 """
 import hashlib
 import os
 from pathlib import Path
+import platform
 import re
 import shlex
 import shutil
@@ -20,6 +31,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
 T = ROOT / "tests/native/v2"
 N = ROOT / "tests/native"
 OUTPUTS = {"c": "c", "h": "h", "python": "py", "rust": "rs", "zig": "zig", "go": "go",
@@ -82,6 +94,10 @@ class Suite:
         self.zig = command("ZIG", "zig")
         self.go = command("GO", "go")
         self.rust = command("RUSTC", "rustc")
+        self.mode = os.environ.get("OMEGA_NATIVE_X86_EXEC", "qemu")
+        self.native = self.mode == "native"
+        self.how = "NATIVE" if self.native else "EMULATED"
+        self.virt = "unknown"
         self.qemu = command("QEMU_X86_64", "qemu-x86_64")
         self.sysroot = os.environ.get("OMEGA_NATIVE_X86_SYSROOT", "/usr/x86_64-linux-gnu")
         self.python = os.environ.get("OMEGA_NATIVE_X86_PYTHON", "")
@@ -122,15 +138,81 @@ class Suite:
         return result.stdout
 
     def guest(self, exe, *args):
-        # Every target execution goes through QEMU, even on a native x86 host.
+        # Every target execution goes through QEMU unless native execution was requested.
+        libpath = os.environ.get("OMEGA_NATIVE_X86_LIBPATH")
+        if self.native:
+            cmd = ["env", "LD_LIBRARY_PATH=" + libpath] if libpath else []
+            return cmd + [str(exe), *map(str, args)]
         cmd = self.qemu + ["-L", self.sysroot]
-        if os.environ.get("OMEGA_NATIVE_X86_LIBPATH"):
-            cmd += ["-E", "LD_LIBRARY_PATH=" + os.environ["OMEGA_NATIVE_X86_LIBPATH"]]
+        if libpath:
+            cmd += ["-E", "LD_LIBRARY_PATH=" + libpath]
         return cmd + [str(exe), *map(str, args)]
 
+    def native_host(self):
+        # Identify the CPU that runs the callers; the label PHYSICAL needs virtualization=none.
+        if not self.check("native execution host is x86-64 (uname -m " + platform.machine() + ")",
+                          platform.machine() == "x86_64"):
+            return False
+        cpuinfo = Path("/proc/cpuinfo").read_text(errors="replace")
+        model = re.search(r"^model name\s*:\s*(.*)$", cpuinfo, re.M)
+        flags = re.search(r"^flags\s*:\s*(.*)$", cpuinfo, re.M)
+        print("INFO cpu model=" + (model.group(1).strip() if model else "(none)"), flush=True)
+        print("INFO cpu hypervisor flag=" + ("yes" if flags and "hypervisor" in flags.group(1).split() else "no"), flush=True)
+        print("INFO kernel=" + platform.release(), flush=True)
+        if shutil.which("systemd-detect-virt"):
+            result = subprocess.run(["systemd-detect-virt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.virt = result.stdout.decode(errors="replace").strip() or "unknown"
+        print("INFO virtualization=" + self.virt, flush=True)
+        binfmt = Path("/proc/sys/fs/binfmt_misc/qemu-aarch64")
+        if binfmt.is_file():
+            interpreter = re.search(r"^interpreter (.*)$", binfmt.read_text(errors="replace"), re.M)
+            print("INFO binfmt qemu-aarch64 interpreter=" + (interpreter.group(1) if interpreter else "(none)"), flush=True)
+        # The pinned compilers are AArch64 executables; they must still run on this host.
+        for name, path in (("generator", self.omc), ("x86", self.xomc)):
+            try:
+                ran = subprocess.run([path], input=b"", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                runs = ran.returncode >= 0
+            except (OSError, subprocess.TimeoutExpired):
+                runs = False
+            self.check(name + " compiler (AArch64) executes on this host", runs)
+        return not self.failed
+
+
+    def qemu_oracle(self):
+        # Identify the emulator, then probe the guest services the callers depend on.
+        # A probe, not a version string: a patched or rebuilt QEMU is judged by behavior.
+        exe = Path(shutil.which(self.qemu[0])).resolve()
+        print("INFO qemu executable=" + str(exe), flush=True)
+        print("INFO qemu sha256=" + digest(exe.read_bytes()), flush=True)
+        version = self.must(self.qemu + ["--version"]).decode(errors="replace").splitlines()
+        print("INFO qemu version=" + (version[0] if version else "(none)"), flush=True)
+        folder = self.out / "qemu-probe"
+        folder.mkdir()
+        probe = folder / "qemu_probe"
+        self.must(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+                             str(HERE / "qemu_probe.c"), "-o", str(probe)])
+        usable = True
+        for mode in ("maps", "sigframe"):
+            result = self.call(self.guest(probe, mode))
+            if result.returncode == 0 and result.stdout == f"QEMU-PROBE {mode} ok\n".encode():
+                print(f"INFO qemu oracle {mode} ok", flush=True)
+                continue
+            usable = False
+            seen = (result.stdout + result.stderr).decode(errors="replace").strip().splitlines()
+            print(f"NOT_RUN QEMU-ORACLE-UNUSABLE {mode}: exit={result.returncode} "
+                  + (seen[-1] if seen else "(no output)"), flush=True)
+        if not usable:
+            self.missing.append("qemu-oracle")
+        return usable
+
     def preflight(self):
+        if self.mode not in ("qemu", "native"):
+            self.check("OMEGA_NATIVE_X86_EXEC is qemu or native, not " + repr(self.mode), False)
+            return False
         tools = {"c": self.cc, "cpp": self.cxx, "rust": self.rust, "zig": self.zig, "go": self.go,
-                 "qemu": self.qemu, "nm": self.nm, "objdump": self.objdump}
+                 "nm": self.nm, "objdump": self.objdump}
+        if not self.native:
+            tools["qemu"] = self.qemu
         for language, cmd in tools.items():
             if not cmd or not shutil.which(cmd[0]):
                 self.missing.append(language)
@@ -147,6 +229,10 @@ class Suite:
             self.check(name + " compiler pin", bool(match and path and Path(path).is_file()
                        and digest(Path(path).read_bytes()) == match.group(1)))
         if self.missing or self.failed:
+            return False
+        if self.native and not self.native_host():
+            return False
+        if not self.native and not self.qemu_oracle():
             return False
         rustlib = self.must(self.rust + ["--print", "target-libdir", "--target", "x86_64-unknown-linux-gnu"]).decode().strip()
         if not list(Path(rustlib).glob("libstd-*.rlib")):
@@ -285,14 +371,14 @@ class Suite:
                     continue
                 result = self.call(self.guest(self.lib / ("caller_" + language)))
             transcript = result.stdout + result.stderr
-            if self.check(language + " caller EMULATED", result.returncode == 0 and b"PASS" in transcript and b"FAIL" not in transcript):
+            if self.check(language + " caller " + self.how, result.returncode == 0 and b"PASS" in transcript and b"FAIL" not in transcript):
                 self.ran.add(language)
             if language == "rust":
                 build = self.build_language(language, self.lib, edition="2024")
-                self.check("rust-2024 caller EMULATED", build.returncode == 0 and self.call(self.guest(self.lib / "caller_rust")).returncode == 0)
+                self.check("rust-2024 caller " + self.how, build.returncode == 0 and self.call(self.guest(self.lib / "caller_rust")).returncode == 0)
         built = self.build_c(self.lib, Path(__file__).with_name("sysv.c"), "sysv",
                              extra=[str(Path(__file__).with_name("sysv.S"))])
-        self.check("SysV AMD64 saved-register oracle EMULATED",
+        self.check("SysV AMD64 saved-register oracle " + self.how,
                    built.returncode == 0 and self.call(self.guest(self.lib / "sysv")).returncode == 0)
 
     def stale_and_v1(self):
@@ -378,12 +464,21 @@ class Suite:
         after = {str(p.relative_to(keep)): p.read_bytes() for p in keep.rglob("*") if p.is_file()}
         self.check("tools/native refusal preserves previous outputs and removes scratch", result.returncode == 110 and str(bad).encode() in result.stderr and before == after)
 
-    def mutant_generator(self, name, old, new, count=1):
+    def mutant_generator(self, name, old, new, count=1, within=None):
+        # within: mutate only the one src/native.om line starting with these bytes.
         folder = self.out / ("mut-" + name)
         folder.mkdir()
         source = (ROOT / "src/native.om").read_bytes()
-        assert source.count(old) == count, (name, source.count(old), count)
-        changed = source.replace(old, new)
+        if within is None:
+            assert source.count(old) == count, (name, source.count(old), count)
+            changed = source.replace(old, new)
+        else:
+            lines = source.split(b"\n")
+            hit = [i for i, line in enumerate(lines) if line.startswith(within)]
+            assert len(hit) == 1, (name, within, len(hit))
+            assert lines[hit[0]].count(old) == count, (name, lines[hit[0]].count(old), count)
+            lines[hit[0]] = lines[hit[0]].replace(old, new)
+            changed = b"\n".join(lines)
         binary = self.must([self.omc], data=changed)
         gen = folder / "gen"
         gen.write_bytes(binary)
@@ -395,7 +490,9 @@ class Suite:
             ("wrap", b" || n * es > UINTPTR_MAX - lo)", b")", b"#748 golden: vpart len 2^64-1"),
             ("overlap", b"if ((sp[i].w == 1 || sp[j].w == 1 ||", b"if ((", b"vcopy edit == view"),
             ("outcopy", b"memmove(o[i].dst, buf[i], o[i].n);", b"(void)buf[i];", b"digest: tag")):
-            folder, gen = self.mutant_generator(name, old, new)
+            # The hosted ABI v2 runtime (text fv) only: the freestanding OM-2 runtime (text fq)
+            # carries some of the same guards, and these callers link output c.
+            folder, gen = self.mutant_generator(name, old, new, within=b"text fv ")
             for word, ext in (("c", "c"), ("h", "h")):
                 result = self.generate(word, self.frame_set, gen)
                 self.check(name + " mutant generated " + word, result.returncode == 0)
@@ -446,7 +543,7 @@ class Suite:
                 self.check("global helper mutant rejected at link", result.returncode != 0 and b"multiple definition" in result.stderr and b"ombr_enter" in result.stderr)
             else:
                 self.must_build(result)
-                self.check("separate bindings and TLS isolation EMULATED", self.call(self.guest(folder / "caller")).returncode == 0)
+                self.check("separate bindings and TLS isolation " + self.how, self.call(self.guest(folder / "caller")).returncode == 0)
 
     def freestanding_api(self):
         folder = self.out / "api"
@@ -466,7 +563,7 @@ class Suite:
         exe = folder / "fsmain"
         self.must(self.cc + ["-std=gnu11", "-O2", "-I", str(self.lib), str(T / "fsmain.c"), str(folder / "use.o"), str(folder / "defs.o"), "-L" + str(self.lib), "-lomega_native", "-Wl,-rpath," + str(self.lib), "-o", str(exe)])
         result = self.call(self.guest(exe))
-        self.check("out-of-line API EMULATED", result.returncode == 0 and b"PASS fs_check 0" in result.stdout)
+        self.check("out-of-line API " + self.how, result.returncode == 0 and b"PASS fs_check 0" in result.stdout)
         result = self.call(self.guest(exe, "refuse"))
         self.check("out-of-line API trap aborts", result.returncode in (-6, 134))
         for name, old, new in (("apih", b"if eq get st 5 8\n", b"if eq get st 5 98\n"),
@@ -492,22 +589,27 @@ class Suite:
         baseline.write_bytes(self.must([self.omc], data=source))
         baseline.chmod(0o755)
         frames = {}
+        om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
             # tests/native/macos holds #27's host-word unit, whose C output gains the intended
             # macOS #error; no baseline generator emits it, and tests/native/macos/run.sh covers it.
             if Path(__file__).parent in path.parents or N / "macos" in path.parents:
                 continue
             text = path.read_bytes()
-            significant = [line for line in text.splitlines() if not line.startswith(b"note ") and line.strip()]
+            # A note line is one whose first word is note (a bare `note` too), as src/native.om reads it.
+            significant = [line for line in text.splitlines() if line.split()[:1] not in ([], [b"note"])]
             om2 = bool(significant and significant[0] == b"om2")
             compiler = self.xomc if om2 else self.omc
             result = self.call([compiler], data=text)
             if result.returncode:
                 self.check("AArch64 parity fixture compiles " + str(path.relative_to(N)), False)
                 continue
-            trailer = ("omega-unit " + path.stem + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
+            # The unit name as tools/native writes it (tr -c 'A-Za-z0-9_' '_').
+            trailer = ("omega-unit " + re.sub(r"[^A-Za-z0-9_]", "_", path.stem) + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
             frame = text + b"\0" + f"{len(result.stdout):08d}".encode() + result.stdout + trailer
             frames[path] = frame
+            if om2:
+                om2_frames.add(str(path.relative_to(N)))
         sets = {"v1-set": b"".join(frame for path, frame in frames.items() if path.parent == N),
                 "v2-set": frames.get(N / "madd.om", b"") + b"".join(frames.get(T / (name + ".om"), b"") for name in ("vec", "lay", "one"))}
         comparisons = [(str(path.relative_to(N)), frame) for path, frame in frames.items()] + list(sets.items())
@@ -515,6 +617,12 @@ class Suite:
             for word in (*OUTPUTS, "freest"):
                 old = self.generate(word, frame, baseline, target=False)
                 new = self.generate(word, frame, target=False)
+                if word == "freest" and name in om2_frames:
+                    # Deliberate change: the baseline refuses OM-2 units in output freest (exit 110);
+                    # they are now bound on the caller's stack (docs/NATIVE-ABI.md, ABI v2, freestanding).
+                    self.check("AArch64 freest " + name + ": " + BASELINE + " refused OM-2, now accepted",
+                               old.returncode == 110 and not old.stdout and new.returncode == 0 and new.stdout)
+                    continue
                 self.check("AArch64 byte parity " + BASELINE + " " + name + " " + word,
                            old.returncode == new.returncode and old.stdout == new.stdout and old.stderr == new.stderr)
 
@@ -556,7 +664,7 @@ class Suite:
                                  extra=["-DEXPECT_TRAP=" + str(expected), str(here / "sysv.S")])
             self.must_build(build)
             result = self.call(self.guest(folder / "trapcheck"))
-            self.check(name + ": status " + str(expected) + ", sentinel, saved regs and subsequent call EMULATED",
+            self.check(name + ": status " + str(expected) + ", sentinel, saved regs and subsequent call " + self.how,
                        result.returncode == 0 and b"PASS trap status" in result.stdout)
 
     def freestanding_x86(self):
@@ -594,11 +702,55 @@ class Suite:
                                                  "-I", str(lib), str(caller), str(obj), "-o", str(tree / "caller")]))
             result = self.call(self.guest(tree / "caller"))
             if source is good:
-                self.check("freestanding x86 epoch/MAX trap, nested and signed trap, four threads EMULATED",
+                self.check("freestanding x86 epoch/MAX trap, nested and signed trap, four threads " + self.how,
                            result.returncode == 0)
             else:
-                self.check("freestanding x86 result-store mutant caught by caller EMULATED",
+                self.check("freestanding x86 result-store mutant caught by caller " + self.how,
                            result.returncode == 1)
+
+    def freestanding_om2_x86(self):
+        # tests/native/test_freestanding_om2.py's caller (FIPS 180-4 digests, out-buffer rules, four
+        # threads) against `tools/native --target x86linux --freestanding` with OM-2 units, i.e.
+        # outputs freest + fapic through the SysV adapter, and the copy-back-dropped mutant.
+        sys.path.insert(0, str(N))
+        import test_freestanding_om2 as om2
+        good = (ROOT / "src/native.om").read_text()
+        units = [N / "v2/sha256-om2.om", N / "v2/fsout.om"]
+        for name, source in (("freestanding-om2-x86", good), ("freestanding-om2-x86-mutant", om2.drop_copyback(good))):
+            tree = self.out / name
+            (tree / "tools").mkdir(parents=True)
+            (tree / "src").mkdir()
+            shutil.copy2(ROOT / "tools/native", tree / "tools/native")
+            (tree / "src/native.om").write_text(source)
+            lib = tree / "lib"
+            self.must([tree / "tools/native", "--target", "x86linux", "--freestanding", lib, *units])
+            objs = [lib / "omega_native.o", lib / "omega_api_defs.o"]
+            defined, imports = set(), set()
+            for obj in objs:
+                elf = obj.read_bytes()
+                self.check(name + " " + obj.name + " is x86-64 ELF", elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00")
+                imports |= {l.split()[-1] for l in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if l.split()}
+                defined |= {l.split()[-1] for l in self.must(self.nm + ["--defined-only", "-g", str(obj)]).decode().splitlines() if l.split()}
+            self.check(name + " objects import only GPU_FS_LINK names", not imports - om2.ALLOWED - defined)
+            self.must_build(self.call(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread",
+                                                 "-I", str(lib), str(N / "v2/fsom2.c"), *map(str, objs),
+                                                 "-o", str(tree / "fsom2")]))
+            result = self.call(self.guest(tree / "fsom2"))
+            lines = result.stdout.decode().splitlines()
+            got = dict(l.split() for l in lines if l.split() and l.split()[0] in om2.WANT)
+            if source is good:
+                self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
+                           result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
+                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines and "threads 1" in lines)
+                # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
+                result = self.call(self.guest(tree / "fsom2", "trap"))
+                self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",
+                           result.returncode == -4 and not result.stdout)
+            else:
+                # Every digest must be the caller's untouched 0xa5 pre-call fill, so a crash or a
+                # partial run cannot pass as the mutant being caught.
+                self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
+                           result.returncode == 0 and got == om2.MUTANT)
 
     def floor_controls(self):
         # This is a byte-level foreign ABI oracle, not compiler behavior:
@@ -624,14 +776,15 @@ class Suite:
                                  "-pthread", "-o", str(folder / "floorcheck")])
             result = self.call(self.guest(folder / "floorcheck"))
             if mutated:
-                self.check("carved-top floor mutant rejected without crash EMULATED",
+                self.check("carved-top floor mutant rejected without crash " + self.how,
                            result.returncode == 1 and b"FAIL stack floor" in result.stdout)
             else:
-                self.check("actual R15 mapping floor with ABI-v2 out buffer EMULATED",
+                self.check("actual R15 mapping floor with ABI-v2 out buffer " + self.how,
                            result.returncode == 0 and b"PASS R15 equals actual" in result.stdout)
 
     def finish(self):
-        print("NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)", flush=True)
+        if not self.native:
+            print("NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)", flush=True)
         if self.failed:
             print("NATIVE-X86 FAIL " + "; ".join(self.failed), flush=True)
             return 1
@@ -639,6 +792,10 @@ class Suite:
         if missing:
             print("NATIVE-X86 NOT_RUN (not run: " + " ".join(sorted(missing)) + ")", flush=True)
             return 1
+        if self.native:
+            print("NATIVE-X86 NATIVE PASS (six languages built and run on the host x86-64 CPU; "
+                  "virtualization=" + self.virt + ")", flush=True)
+            return 0
         print("NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)", flush=True)
         return 0
 
@@ -658,7 +815,7 @@ def main():
             for step in (suite.initial_library, suite.identity_and_code, suite.aarch64_parity,
                          suite.callers, suite.stale_and_v1, suite.refusals, suite.runtime_mutants,
                          suite.private_symbols, suite.freestanding_api, suite.trap_controls,
-                         suite.freestanding_x86, suite.floor_controls):
+                         suite.freestanding_x86, suite.freestanding_om2_x86, suite.floor_controls):
                 try:
                     step()
                 except (RuntimeError, AssertionError, OSError, StopIteration) as error:
