@@ -41,14 +41,18 @@ REQUIRED = {"c", "cpp", "python", "rust", "zig", "go"}
 # f637021 (#26, f32 and ushort array kinds). Moving it requires a reviewed AArch64 output change.
 BASELINE = "f637021"
 # #27 respelled the object-format directives (OMBR_* macros in the texts pre, fp, fr, fv and xjmp)
-# and the Python loader's library name (tb); the AArch64 bytes they assemble to are unchanged. Before
-# the comparison, a "~"-separated piece of those baseline texts that equals the same piece of
-# PREOBJ's takes that piece of OBJFMT (blob of src/native.om as #27 left it), and tb's two loader
-# literals take #27's spelling. Both sides are pinned objects, never this tree's src/native.om, so any
-# other change to those texts still fails parity (tests/native/v2/run.sh basegen does the same for
-# fr, fv and tb). PREOBJ's texts equal BASELINE's for all six names.
+# and the Python loader's library name (tb); the AArch64 bytes they assemble to are unchanged. #24
+# reworded pre's comment on the registers a unit may write; that is C comment text only. Before the
+# comparison, a "~"-separated piece of those baseline texts that equals the same piece of PREOBJ's
+# takes that piece of OBJFMT (blob of src/native.om after #24 and #27), and tb's two loader literals
+# take #27's spelling. Both sides are pinned objects, never this tree's src/native.om, so any other
+# change to those texts still fails parity (tests/native/v2/run.sh basegen does the same for fr, fv
+# and tb). PREOBJ's texts equal BASELINE's for all six names.
 PREOBJ = "7af4d11"
-OBJFMT = "51151131855ee8c805bbc7a00dd60ceaf9f63a4d"
+OBJFMT = "3eece7baf184ac38b102e7edd7b120f41f225e78"
+# OM-2 units that output freest refuses (docs/NATIVE-ABI.md, freestanding: no f64/f32 and no
+# arrays): hoist.om uses both, so the baseline and this generator must both refuse it.
+FREEST_REFUSED = {"v2/hoist.om"}
 SPELLED = (b"pre", b"fp", b"fr", b"fv", b"xjmp")
 LOADER = ((rb"import ctypes, os\n", rb"import ctypes, os, sys\n"),
           (rb'os.path.abspath(__file__)), \"libomega_native.so\"))',
@@ -618,6 +622,10 @@ class Suite:
             for word in (*OUTPUTS, "freest"):
                 old = self.generate(word, frame, baseline, target=False)
                 new = self.generate(word, frame, target=False)
+                if word == "freest" and name in FREEST_REFUSED:
+                    self.check("AArch64 freest " + name + ": refused by " + BASELINE + " and now (exit 110, no output)",
+                               old.returncode == 110 and not old.stdout and new.returncode == 110 and not new.stdout)
+                    continue
                 if word == "freest" and name in om2_frames:
                     # Deliberate change: the baseline refuses OM-2 units in output freest (exit 110);
                     # they are now bound on the caller's stack (docs/NATIVE-ABI.md, ABI v2, freestanding).

@@ -1,7 +1,8 @@
 /* Native ABI v2 oracle (tests/native/v2/run.sh): calls the OM-2 test units vec, lay, one and hoist, and the
  * OM-1 unit madd, through the generated declarations only (omega_native.h, omega_api.h). Expected
  * values are computed here independently of Omega. Prints one PASS or FAIL line per check; exit 0
- * only when all pass. */
+ * only when all pass. The hoist checks are AArch64 only: they probe AArch64 callee-saved registers,
+ * and the x86-64 suite (tests/native/x86) links madd, vec, lay and one without hoist. */
 #define _GNU_SOURCE
 #include "omega_api.h"
 #include <dlfcn.h>
@@ -66,6 +67,7 @@ static void *swap_thread(void *arg)
     return 0;
 }
 
+#if defined(__aarch64__)
 /* hoist_thread: 5000 calls of the hoisting unit on this thread's own Omega stack; every fifth call traps
  * in inner, after the loop wrote this thread's array. */
 static void *hoist_thread(void *arg)
@@ -101,6 +103,7 @@ __asm__(".text\n.balign 4\n.globl ombr_probe\n.type ombr_probe,%function\nombr_p
         "orr x0,x0,x9,lsl #32\nldp d14,d15,[sp,#144]\nldp d12,d13,[sp,#128]\nldp d10,d11,[sp,#112]\nldp d8,d9,[sp,#96]\n"
         "ldp x27,x28,[sp,#80]\nldp x25,x26,[sp,#64]\nldp x23,x24,[sp,#48]\nldp x21,x22,[sp,#32]\nldp x19,x20,[sp,#16]\n"
         "ldp x29,x30,[sp],#160\nret\n.size ombr_probe,.-ombr_probe\n");
+#endif
 
 int main(void)
 {
@@ -384,6 +387,7 @@ int main(void)
     pthread_join(t2, 0);
     check("two threads x 20000 swap8 calls", ok1 && ok2);
 
+#if defined(__aarch64__)
     /* Callee-saved registers: hoist's code keeps hadd's seven loop constants in x20..x26 and inner's in x20
      * and x21, and inner's conversions write d8..d15 (with a hoisting OM-2 omc; run.sh fails unless the code
      * writes them). The caller's x19..x28 and d8..d15 survive a normal return and a trap 9 raised in inner,
@@ -406,6 +410,7 @@ int main(void)
     pthread_join(t1, 0);
     pthread_join(t2, 0);
     check("two threads x 5000 hadd calls (every fifth a trap)", hk1 && hk2);
+#endif
 
     free(lb);
     free(lw);
