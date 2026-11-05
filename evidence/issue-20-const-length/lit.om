@@ -1,0 +1,6 @@
+fn f buf edit ulong 4 k ulong to ulong
+for i ulong 4
+put buf i add get buf i k
+end
+ret get buf 3
+end
