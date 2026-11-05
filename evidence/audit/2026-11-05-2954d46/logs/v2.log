@@ -1,0 +1,1 @@
+tests/native/v2/run.sh: 14: OMEGA_NATIVE_OMC2: set OMEGA_NATIVE_OMC2 to the OM-2 compiler (omega-mv om2/compiler-s4 seed/out/omc)
