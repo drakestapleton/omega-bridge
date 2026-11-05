@@ -259,8 +259,11 @@ Names must be C identifiers, a parameter name may not end in `_len` (the binding
 `o_<name>_len`), and each unit name appears once; anything else is refused before any C is written.
 
 Supported signatures: up to 6 parameters, each `ulong`, `long`, or `edit`/`view` of `ulong`, `uchar`,
-`f32` or `ushort` with a fixed length; result `ulong`, `long` or `void`. An `f32` array is packed
-binary32 (4-byte elements, 4-byte alignment) and a `ushort` array is packed 16-bit words (2-byte
+`f32` or `ushort` with a fixed length; result `ulong`, `long` or `void`. A length is a decimal number or
+the name of an integer constant declared on its own line before the signature as exactly
+`const NAME ulong DIGITS` (OMEGESE 9.12); any other spelling of a constant used as a length is refused,
+so a shape-specialised unit can be written as one fixed kernel text after a header of constants.
+An `f32` array is packed binary32 (4-byte elements, 4-byte alignment) and a `ushort` array is packed 16-bit words (2-byte
 elements, 2-byte alignment), for example binary16 bits that the Omega code converts itself. C and C++
 declarations stay `void *` / `const void *`; the generated library checks the element size, alignment,
 length and overlap. Python ctypes uses `c_float` and `c_uint16`. Rust and Zig declarations type these
@@ -386,7 +389,7 @@ one-word type change in the generator must make that build or run fail for the s
 | | |
 |---|---|
 | scalar argument | `uint64_t`, the canonical bits of its type; a `long` is its two's-complement bits (-3 is 18446744073709551613) |
-| array argument | `void *` (`const void *` for `view`) then `uint64_t` element count, which must equal the declared length |
+| array argument | `void *` (`const void *` for `view`) then `uint64_t` element count, which must equal the declared length; elements are 8 bytes (`ulong`), 1 byte (`uchar`), 4 bytes (`f32`, IEEE-754 binary32) or 2 bytes (`ushort`), and the address must be aligned to the element size |
 | result | written only on status 0; a `void` function writes 0 |
 | status 0 | success |
 | status 1..14 | the Omega trap code (1 overflow, 2 divide by zero, 3 bounds, 4 loop bound, 5 conversion, 6 resource, 7 shift, or a `trap N` code) |
@@ -465,6 +468,31 @@ by 70 (calc:a6a8bb76), 4,000,000 bytes is 0.954 of 4 MiB (calc:ffff21b2). Negati
 
 Separate claims, not made here: source translation (ABI v0) and GPU execution are qualified on their
 own. These historical qualification results cover AArch64 Linux, not the x86 target.
+
+`f32` arrays and constant lengths (2026-10-26, for `pytorch/`): exercised by
+`pytorch/tests/test_omega_torch.py` (class `Binding`: a `const L ulong 6` f32 unit binds with element
+size 4 and the right writable flags; a `const L uint 6` length and an `f64` array are refused with exit
+110 and no output) and by every PyTorch op test, which calls f32 units through this binding. Those tests
+use the omega-mv main compiler (`2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`,
+omega-mv `369dbc96`), because floats are newer than the pin above. `tests/native/run.sh` with the pinned
+compiler still prints `NATIVE-CALL PASS` with this generator.
+
+After merging main `7af4d11` (2026-11-04), the f32 kinds are #26's and this change adds only the
+named lengths (the unit start is kept in `st 9`). The generator now takes its output word as argument 1,
+so the PyTorch glue and the `Binding` tests call it with `c`; before that fix every unit was refused
+with exit 110, which the two refusal tests could not tell from a real refusal. Rerun: 22 tests OK
+(`evidence/omega-torch-m1/tests-merge-main-7af4d11.log`); with `pparam` reverted to `tknum` (named
+lengths unread) `test_const_f32_bound` fails and `Ops.test_mm` errors with the refusal (exit 110)
+(`evidence/omega-torch-m1/mutant-const-length-tknum.log`).
+
+Which compilers reach a named length (issue #20, 2026-11-04, `evidence/issue-20-const-length/red-green.log`):
+the AArch64 OM-1 pin `734f0a39` refuses `const` itself (`omc: line 8: error 9`), so through
+`tools/native` an AArch64 OM-1 unit with a named length stays refused until that pin moves past omega-mv
+#806. The x86 pin `be8c5130`, omega-mv main `b4f45121` and `2c824805` accept it and emit code
+byte-identical to the literal form. With `--target x86linux`, main `7af4d11` refuses the unit with exit
+110 and this generator binds it; the bindings differ from the literal unit's only in the echoed
+signature comment, and a C caller under QEMU 10.0.14 gets the same result and the same wrong-length
+status 32 (EMULATED; physical x86 NOT_RUN). An undeclared name is refused by the compiler (error 16).
 
 Zig and Go: run with Zig 0.13.0 and Go 1.27.3 (official aarch64 archives, checksums from
 ziglang.org/download/index.json and go.dev/dl, unpacked in the user's ~/.local/opt). Both callers pass
