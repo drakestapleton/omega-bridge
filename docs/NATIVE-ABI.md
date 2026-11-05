@@ -165,7 +165,15 @@ accepted AArch64 contract; later `src/native.om` changes keep AArch64 output
 byte-identical to it (the x86 suite's `aarch64_parity` check). The generator at
 `f637021^` still matches `0c4cb9ff` on every pre-#26 fixture and output, so the
 chain back to the pre-x86 generator is unbroken. The receipts retain the
-earlier failing emulator run rather than rewriting it as a pass.
+earlier failing emulator run rather than rewriting it as a pass. #27 respelled
+the assembler directives (`OMBR_*` macros in `pre`, `fp`, `fr`, `fv`, `xjmp`) and
+the Python loader's library name, so the check first applies those spellings to
+the baseline source: a `~`-separated piece of those texts that equals the same
+piece at `7af4d11` takes that piece of blob `5115113` (`src/native.om` as #27 left
+it), and the two `tb` loader literals take #27's text. Both sides are pinned
+objects, so any other change to those texts in the tree still fails parity.
+`tests/native/macos/` (the host-word unit, whose C output gains the intended
+macOS `#error`) is not a parity fixture.
 
 ## What Omega produces
 
@@ -202,7 +210,15 @@ is refused (exit 110, no output). The default AArch64 C file:
 - gives the code a read-only 32-entry runtime table whose trap entry restores the caller's stack pointer from x19
   and returns the trap code from the exported function (no setjmp/longjmp, nothing crosses the caller's
   frame) and whose other entries refuse with status 34, since function-mode units of this ABI use none
-  of them. This relies on the seeded compiler never writing x19..x28 (OSC-1 uses x0..x16, x29, x30);
+  of them. The contract for a unit's code is what the trampoline guarantees: it may write x0..x17,
+  x20..x28, v0..v31 and the flags (x20..x28 and d8..d15 are restored on a return and on a trap); it must
+  not write x18 (the platform register, which the trampoline does not save), x19 or x29 and must keep sp
+  balanced. The hosted and the freestanding trampolines give the same contract. OSC-1 (OM-1) allocates x0..x6, x8..x15 and x17, with x7
+  the runtime table and x16 scratch; an OM-2 omc with loop-constant hoisting (omega-mv
+  perf/omc-loop-checks) also keeps loop constants in x20..x26, and its int/float conversions can write
+  d8..d15. tests/native/v2 decodes `hoist`'s code (x20..x26 and d8..d15 written, x18, x19 and x29 never
+  named in any unit) and calls both trampolines directly with a hand-assembled unit that writes x20..x29
+  and d8..d15, with one mutant per restore pair in each;
 - reaches each unit through a two-instruction stub (`bti c`, branch) so the code runs under branch
   target identification (BTI) without changing the compiler's bytes;
 - exports, per unit, `uint32_t omega_<name>(uint64_t *result, ...)`.
@@ -259,8 +275,11 @@ Names must be C identifiers, a parameter name may not end in `_len` (the binding
 `o_<name>_len`), and each unit name appears once; anything else is refused before any C is written.
 
 Supported signatures: up to 6 parameters, each `ulong`, `long`, or `edit`/`view` of `ulong`, `uchar`,
-`f32` or `ushort` with a fixed length; result `ulong`, `long` or `void`. An `f32` array is packed
-binary32 (4-byte elements, 4-byte alignment) and a `ushort` array is packed 16-bit words (2-byte
+`f32` or `ushort` with a fixed length; result `ulong`, `long` or `void`. A length is a decimal number or
+the name of an integer constant declared on its own line before the signature as exactly
+`const NAME ulong DIGITS` (OMEGESE 9.12); any other spelling of a constant used as a length is refused,
+so a shape-specialised unit can be written as one fixed kernel text after a header of constants.
+An `f32` array is packed binary32 (4-byte elements, 4-byte alignment) and a `ushort` array is packed 16-bit words (2-byte
 elements, 2-byte alignment), for example binary16 bits that the Omega code converts itself. C and C++
 declarations stay `void *` / `const void *`; the generated library checks the element size, alignment,
 length and overlap. Python ctypes uses `c_float` and `c_uint16`. Rust and Zig declarations type these
@@ -386,7 +405,7 @@ one-word type change in the generator must make that build or run fail for the s
 | | |
 |---|---|
 | scalar argument | `uint64_t`, the canonical bits of its type; a `long` is its two's-complement bits (-3 is 18446744073709551613) |
-| array argument | `void *` (`const void *` for `view`) then `uint64_t` element count, which must equal the declared length |
+| array argument | `void *` (`const void *` for `view`) then `uint64_t` element count, which must equal the declared length; elements are 8 bytes (`ulong`), 1 byte (`uchar`), 4 bytes (`f32`, IEEE-754 binary32) or 2 bytes (`ushort`), and the address must be aligned to the element size |
 | result | written only on status 0; a `void` function writes 0 |
 | status 0 | success |
 | status 1..14 | the Omega trap code (1 overflow, 2 divide by zero, 3 bounds, 4 loop bound, 5 conversion, 6 resource, 7 shift, or a `trap N` code) |
@@ -416,6 +435,8 @@ native anchor and R14 runtime-table register. The separate advanced host-helper
 dispatcher `xhost` requires program mode and refuses bare units with compiler
 error 9. Do not generalize that advanced-helper refusal to legacy `read`/`write`.
 This is a compiler-source boundary, not exercised x86 syscall evidence.
+macOS numbers its system calls differently, so an AArch64 unit whose code holds an `svc` instruction
+word is Linux-only: the generator puts `#error` for that unit under `__APPLE__` (see Platforms).
 
 Signals: a call from a signal handler while a call is running on the same thread returns 33. A handler
 that leaves Omega code with `siglongjmp` abandons the call; every later call on that thread returns 33.
@@ -439,7 +460,8 @@ also checks that the binding refuses 2^64+3, -1 and 2.0 as scalars and `bytes` f
 that a call works after those refusals. The C caller also checks a null buffer, a wrong length,
 misalignment, result/buffer overlap, a view overlapping an edit array, a call after traps, reentry from a
 signal handler (status 33), a trap from a frame holding a 4,000,000-byte local array, that array on a
-256 KiB thread, and that x19..x28 and d8..d15 keep the caller's values across a normal return and a trap.
+256 KiB thread, and that x19..x28 and d8..d15 keep the caller's values across a normal return and a trap
+raised in a callee of the exported function, and runs the hoisting unit on two threads.
 The Rust caller runs the array on a default thread and is built twice, under edition 2021 and edition
 2024, with warnings as errors. The C caller runs a second time against a library built with BTI enforced.
 `tests/native/reference.c`, prototypes for the seven test units (with `hsum`, bound at its last function)
@@ -466,6 +488,31 @@ by 70 (calc:a6a8bb76), 4,000,000 bytes is 0.954 of 4 MiB (calc:ffff21b2). Negati
 Separate claims, not made here: source translation (ABI v0) and GPU execution are qualified on their
 own. These historical qualification results cover AArch64 Linux, not the x86 target.
 
+`f32` arrays and constant lengths (2026-10-26, for `pytorch/`): exercised by
+`pytorch/tests/test_omega_torch.py` (class `Binding`: a `const L ulong 6` f32 unit binds with element
+size 4 and the right writable flags; a `const L uint 6` length and an `f64` array are refused with exit
+110 and no output) and by every PyTorch op test, which calls f32 units through this binding. Those tests
+use the omega-mv main compiler (`2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`,
+omega-mv `369dbc96`), because floats are newer than the pin above. `tests/native/run.sh` with the pinned
+compiler still prints `NATIVE-CALL PASS` with this generator.
+
+After merging main `7af4d11` (2026-11-04), the f32 kinds are #26's and this change adds only the
+named lengths (the unit start is kept in `st 9`). The generator now takes its output word as argument 1,
+so the PyTorch glue and the `Binding` tests call it with `c`; before that fix every unit was refused
+with exit 110, which the two refusal tests could not tell from a real refusal. Rerun: 22 tests OK
+(`evidence/omega-torch-m1/tests-merge-main-7af4d11.log`); with `pparam` reverted to `tknum` (named
+lengths unread) `test_const_f32_bound` fails and `Ops.test_mm` errors with the refusal (exit 110)
+(`evidence/omega-torch-m1/mutant-const-length-tknum.log`).
+
+Which compilers reach a named length (issue #20, 2026-11-04, `evidence/issue-20-const-length/red-green.log`):
+the AArch64 OM-1 pin `734f0a39` refuses `const` itself (`omc: line 8: error 9`), so through
+`tools/native` an AArch64 OM-1 unit with a named length stays refused until that pin moves past omega-mv
+#806. The x86 pin `be8c5130`, omega-mv main `b4f45121` and `2c824805` accept it and emit code
+byte-identical to the literal form. With `--target x86linux`, main `7af4d11` refuses the unit with exit
+110 and this generator binds it; the bindings differ from the literal unit's only in the echoed
+signature comment, and a C caller under QEMU 10.0.14 gets the same result and the same wrong-length
+status 32 (EMULATED; physical x86 NOT_RUN). An undeclared name is refused by the compiler (error 16).
+
 Zig and Go: run with Zig 0.13.0 and Go 1.27.3 (official aarch64 archives, checksums from
 ziglang.org/download/index.json and go.dev/dl, unpacked in the user's ~/.local/opt). Both callers pass
 their checks (12 each in this change). The library is linked with `-soname libomega_native.so`: without that name, Zig records the
@@ -491,6 +538,43 @@ per kind instead of `c_void_p` (which took `bytes` for a writable array and trun
 silently); the Go preamble including the header instead of repeating prototypes, with no baked
 run-time path; `tools/native` producing in a scratch folder, installing together, and naming the
 refused unit.
+
+## Platforms: macOS arm64 (`sh tests/native/macos/run.sh bundle|run DIR`)
+
+One generated AArch64 C file builds on Linux (ELF) and on macOS arm64 (Mach-O); any other object
+format stops at `#error`, and so does any other architecture than AArch64 (x86-64 has its own target,
+`--target x86linux`, ELF only). The freestanding object is ELF only. Only the assembler spelling
+differs, through the `OMBR_*` macros at the top of `omega_native.c`: on Mach-O, C names carry a leading
+underscore, the code goes in `__TEXT,__text`, there is no `.type`, `.size`, `.local` or `.hidden` (a
+symbol that is not `.globl` stays local to its object), and `ombr_trap`/`ombr_no_entry` are
+`.alt_entry` points of `ombr_enter` with the assembler-local label `Lombr_leave`, so the linker cannot
+split them from the shared exit path. On ELF the macros spell the directives the previous generator
+wrote: for the AArch64 v1, ABI v2, freestanding and x86-64 units, `tools/native` output from this
+generator and from 7af4d11's differs only in the text of `omega_native.c` and `omega_native.py`; the
+libraries, the freestanding object and the other declaration files are byte-identical.
+
+- x18 is reserved on macOS. The seeded compiler's code uses x0..x16, x29 and x30; the macOS runner
+  disassembles each embedded unit and refuses any `x18`/`w18` (with a control that writes x18).
+- `hint #34`/`hint #38` (BTI landing pads) execute as no-ops where BTI is not enforced.
+- The stack mapping uses `MAP_NORESERVE` and `MAP_ANONYMOUS`, both provided by macOS with `-std=gnu11`;
+  the pthread key destructor frees each thread's stack on thread exit on both systems.
+- Units with host words build on Linux only (see Host words).
+- The Python binding loads `libomega_native.dylib` when `sys.platform` is `darwin`, otherwise
+  `libomega_native.so`, from its own folder.
+
+Generating needs Linux AArch64, because the seeded compiler is a Linux AArch64 executable: run
+`tools/native OUTDIR unit.om ...` there and copy `omega_native.c`, `omega_native.h` and
+`omega_native.py` to the Mac. Build there with
+`clang -std=gnu11 -O2 -fPIC -shared -install_name @rpath/libomega_native.dylib -include omega_native.h -o libomega_native.dylib omega_native.c`.
+
+macOS qualification, in two steps: `OMEGA_NATIVE_OMC=<seed omc> sh tests/native/macos/run.sh bundle DIR`
+on Linux AArch64 runs `tools/native` on the seven test units and writes the bundle; `sh DIR/run.sh run
+DIR` on macOS arm64 needs only clang, its tools and python3. It builds the dylib, compares each unit's
+embedded bytes with the compiler's output, checks for x18, runs the C and Python callers, checks that
+the add -> sub mutant of `madd` is both embedded as generated and caught by the C caller, and checks
+that the host-word unit `tests/native/macos/hostw.om` is refused by the macOS build. Last line:
+`NATIVE-CALL-MACOS PASS`. The C++, Rust, Zig and Go callers, the BTI-enforced build, ABI v2 units and
+the measurements are exercised on Linux only.
 
 ## G1 sample (`OMEGA_NATIVE_OMC=<seed omc> sh tests/native/g1/run.sh`)
 
@@ -640,6 +724,12 @@ and element counts, the out pointers, and the traps the callers expect (the `par
 contract's order, element bounds, trap 9 after an out write). Before S4 existed the bridge was developed
 against hand-written OM-1 stand-ins of these units (commit 1392549); they are removed.
 
+The `hoist` unit needs an OM-2 compiler that hoists loop constants: recorded with omega-mv
+`perf/omc-loop-checks` @ c4953df7b (draft PR #865), sha256
+`13ce76c274d6bdce50613a242faa7cb07aadf65441ceecddf2d06bcfa4e48b69`, which keeps at most seven constants
+(x20..x26). Its decoded `hoist` code writes x20..x26 and d13, d14 and s15; that of 0d006207 (no hoisting)
+writes none of x20..x26, and the hoist check fails with it.
+
 The run checks: v1 byte identity (above); every identity string against `sha256sum` (oracle); the
 embedded code against the compiler's bytes; the exact exported symbol set (15 `omega2_` symbols, 12
 exports and 3 identities, and `omega_madd`; no private helper, no v1 name for a v2 unit); no caller
@@ -648,9 +738,14 @@ Python, Rust (2021 and 2024), Zig and Go callers (16 to 18 checks each); the lin
 languages (v1 bindings of an OM-1 unit named `bsum` against the library: `undefined reference to
 omega_bsum`, Python `undefined symbol: omega_bsum`); the stale identity (a header from `vec.om` with one
 note byte changed is detected; its Python binding refuses to import; the matching header passes); 15
-generator refusals of OM-2 input with a control; and three negative controls (the wrap check, the
+generator refusals of OM-2 input with a control; three negative controls (the wrap check, the
 edit-overlap rule and the out copy each removed from a copy of the generator must make the C caller
-fail, on the checks named).
+fail, on the checks named); `hoist`'s decoded destinations (x20..x26 and some of d8..d15 written) and no
+unit's code naming x19 or x29; and the trampoline called directly (`tests/native/v2/tramp.c`, which
+includes the generated C, so no C wrapper can keep a register for it) with a hand-assembled unit that
+writes x20..x29 and d8..d15, on a return and on a trap, plus ten mutants, each removing one restore from
+`ombr_leave` (x19/x20, x21/x22, x23/x24, x25/x26, x27/x28, the four d pairs, x29) in a copy of the
+generator, every one of which must make it fail.
 
 For the out-of-line API the run also checks: every existing output (`c h python rust zig go api`)
 byte-identical to 3bb8b8a's generator on the v2 set; `tests/native/v2/fsuse.c`, built with
