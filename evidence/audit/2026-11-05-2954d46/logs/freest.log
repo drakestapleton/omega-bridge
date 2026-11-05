@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/sweep/A106b/omega-bridge/tests/freest.py", line 183, in <module>
+    main()
+  File "/tmp/sweep/A106b/omega-bridge/tests/freest.py", line 29, in main
+    c.write_bytes(run([ROOT / 'tools/bridge-freest', 'c', src]))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sweep/A106b/omega-bridge/tests/freest.py", line 16, in run
+    assert p.returncode == 0, (args, p.returncode, p.stdout, p.stderr)
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ([PosixPath('/tmp/sweep/A106b/omega-bridge/tools/bridge-freest'), 'c', PosixPath('/tmp/sweep/A106b/cudapp-dbb1/om/pipeline/revision.om')], 3, b'', b'NOT_RUN: set OMEGA_SEEDED_OMC\n')

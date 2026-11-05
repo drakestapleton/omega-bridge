@@ -1,0 +1,7 @@
+INFO control evidence: /tmp/sweep/A106b/omega-bridge/build/native-x86-controls/20261105T144606Z-1095023
+NOT_RUN python caller: set OMEGA_NATIVE_X86_PYTHON to an x86 interpreter
+FAIL generator compiler pin
+FAIL x86 compiler pin
+NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)
+NATIVE-X86 FAIL generator compiler pin; x86 compiler pin
+FAIL control ZIG: failed build was not refused; logs: /tmp/sweep/A106b/omega-bridge/build/native-x86-controls/20261105T144606Z-1095023
