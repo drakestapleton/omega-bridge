@@ -7,6 +7,9 @@ rustc with x86_64-unknown-linux-gnu std, Zig 0.13, Go with cgo, qemu-x86_64,
 and OMEGA_NATIVE_X86_PYTHON (an x86 Linux interpreter, NOT host python).
 OMEGA_NATIVE_X86_SYSROOT defaults to /usr/x86_64-linux-gnu; an extracted Python
 runtime may supply OMEGA_NATIVE_X86_LIBPATH. Missing tools refuse aggregate PASS.
+The emulator's sha256 and version are recorded, and qemu_probe.c must show that it
+provides the guest services the callers use; otherwise QEMU-ORACLE-UNUSABLE refuses
+aggregate PASS before any caller runs.
 No CPU timing or native hardware qualification is inferred from emulation.
 """
 import hashlib
@@ -20,6 +23,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
 T = ROOT / "tests/native/v2"
 N = ROOT / "tests/native"
 OUTPUTS = {"c": "c", "h": "h", "python": "py", "rust": "rs", "zig": "zig", "go": "go",
@@ -93,6 +97,33 @@ class Suite:
             cmd += ["-E", "LD_LIBRARY_PATH=" + os.environ["OMEGA_NATIVE_X86_LIBPATH"]]
         return cmd + [str(exe), *map(str, args)]
 
+    def qemu_oracle(self):
+        # Identify the emulator, then probe the guest services the callers depend on.
+        # A probe, not a version string: a patched or rebuilt QEMU is judged by behavior.
+        exe = Path(shutil.which(self.qemu[0])).resolve()
+        print("INFO qemu executable=" + str(exe), flush=True)
+        print("INFO qemu sha256=" + digest(exe.read_bytes()), flush=True)
+        version = self.must(self.qemu + ["--version"]).decode(errors="replace").splitlines()
+        print("INFO qemu version=" + (version[0] if version else "(none)"), flush=True)
+        folder = self.out / "qemu-probe"
+        folder.mkdir()
+        probe = folder / "qemu_probe"
+        self.must(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+                             str(HERE / "qemu_probe.c"), "-o", str(probe)])
+        usable = True
+        for mode in ("maps", "sigframe"):
+            result = self.call(self.guest(probe, mode))
+            if result.returncode == 0 and result.stdout == f"QEMU-PROBE {mode} ok\n".encode():
+                print(f"INFO qemu oracle {mode} ok", flush=True)
+                continue
+            usable = False
+            seen = (result.stdout + result.stderr).decode(errors="replace").strip().splitlines()
+            print(f"NOT_RUN QEMU-ORACLE-UNUSABLE {mode}: exit={result.returncode} "
+                  + (seen[-1] if seen else "(no output)"), flush=True)
+        if not usable:
+            self.missing.append("qemu-oracle")
+        return usable
+
     def preflight(self):
         tools = {"c": self.cc, "cpp": self.cxx, "rust": self.rust, "zig": self.zig, "go": self.go,
                  "qemu": self.qemu, "nm": self.nm, "objdump": self.objdump}
@@ -112,6 +143,8 @@ class Suite:
             self.check(name + " compiler pin", bool(match and path and Path(path).is_file()
                        and digest(Path(path).read_bytes()) == match.group(1)))
         if self.missing or self.failed:
+            return False
+        if not self.qemu_oracle():
             return False
         rustlib = self.must(self.rust + ["--print", "target-libdir", "--target", "x86_64-unknown-linux-gnu"]).decode().strip()
         if not list(Path(rustlib).glob("libstd-*.rlib")):

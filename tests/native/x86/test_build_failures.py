@@ -2,6 +2,9 @@
 """Issue #34 controls: no missing/failed language can produce aggregate PASS.
 Runs the complete x86 boundary suite for each control and the positive case.
 Requires the same real toolchains/interpreter as run.sh; never emulates a build.
+OMEGA_NATIVE_X86_BAD_QEMU, when set, names an emulator known to break the callers
+(for example Ubuntu's QEMU 8.2.2); the suite must refuse it with
+QEMU-ORACLE-UNUSABLE before any caller runs. Unset, that control is NOT_RUN.
 
 Optional EMPTY_OUTPUT retains every case's stdout, command/status and numbered
 build/run logs. By default a fresh timestamped directory is created under
@@ -67,6 +70,16 @@ def main():
         print("FAIL missing-toolchain control; logs: " + str(out))
         return 1
     print("PASS missing Zig and Go refuse aggregate PASS (#34)", flush=True)
+    bad = env.get("OMEGA_NATIVE_X86_BAD_QEMU")
+    if bad:
+        run = run_case("bad-qemu", dict(env, QEMU_X86_64=bad))
+        if run.returncode == 0 or b"NOT_RUN QEMU-ORACLE-UNUSABLE" not in run.stdout or b"NATIVE-X86 NOT_RUN" not in run.stdout or b"caller EMULATED" in run.stdout or b"EMULATED PASS" in run.stdout:
+            sys.stdout.buffer.write(run.stdout)
+            print("FAIL known-bad QEMU control: emulator was not refused; logs: " + str(out))
+            return 1
+        print("PASS known-bad QEMU refused before any caller ran", flush=True)
+    else:
+        print("INFO known-bad QEMU control NOT_RUN: OMEGA_NATIVE_X86_BAD_QEMU unset", flush=True)
     run = run_case("positive", env)
     sys.stdout.buffer.write(run.stdout)
     if run.returncode != 0 or b"NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)" not in run.stdout:
