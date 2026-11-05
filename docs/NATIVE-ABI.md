@@ -698,7 +698,9 @@ memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in 
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
 **Host words** (`tools/native --host`; omega-mv #1008, `fn hostval` in `seed/omc/omc.om`). The OM-2
-compiler of omega-mv #1008 (omc sha256 `3988c31f9697a01f1436b7a75f6c956b37bc5301155b3ec8ca1b06b92118f7c4`)
+compiler of omega-mv #1008 (tested head `78fa7ec3`: omc sha256
+`3988c31f9697a01f1436b7a75f6c956b37bc5301155b3ec8ca1b06b92118f7c4`; the current draft head `2992a68b`
+records omc sha256 `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911`, not tested here)
 lets an OM-2 function unit use nine host words: `fclose fopen fstat stat getuid geteuid getgid getegid
 lstat`. Every other host word stays refused in function mode by the compiler, and OM-1 units get none.
 The bridge admits such a unit only when the caller asks: without `--host`, a unit whose source names any
