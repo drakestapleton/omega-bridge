@@ -46,7 +46,8 @@ tools/native --target x86linux build/native-x86 \
 ```
 
 The x86 target is hosted Linux x86-64 SysV output. With `--freestanding` it emits
-the same pure-scalar binding with a SysV adapter that runs on the caller's stack,
+the same freestanding binding (pure-scalar OM-1 units, and OM-2 units with output
+`fapic`, see below) with a SysV adapter that runs on the caller's stack,
 keeps the trap anchor in R12 and sets the owned-stack floor R15 to 0 (no bound
 check, as in the AArch64 freestanding binding). x86 code bytes are packed as
 little-endian `.quad` words plus a `.byte` tail; the assembled bytes are the
@@ -67,7 +68,7 @@ receipt does not qualify the compiler.
 ### x86 emulator runner and QEMU oracle
 
 `sh tests/native/x86/run.sh [EMPTY_OUTPUT]` cross-builds the callers and executes
-all target programs through `QEMU_X86_64`, even on an x86 build host. It requires
+all target programs through `QEMU_X86_64` by default, even on an x86 build host. It requires
 the baseline and x86 compiler variables above, `CC`/`CXX` targeting x86 Linux,
 Rust's `x86_64-unknown-linux-gnu` standard library, Zig 0.13, Go with cgo, and an
 x86 Linux Python interpreter supplied as `OMEGA_NATIVE_X86_PYTHON`. This is not
@@ -76,6 +77,16 @@ the build host's Python. `OMEGA_NATIVE_X86_SYSROOT` defaults to
 library search path. `tests/native/x86/prepare.py EMPTY_OUTPUT` extracts a Python
 oracle without installing host packages and prints the Python/library variables;
 its `runtime-packages.json` records exact archive versions and digests.
+
+`OMEGA_NATIVE_X86_EXEC=native` runs the same suite with every target program
+executed directly on an x86-64 host CPU instead of under QEMU; the QEMU oracle is
+then not used, and check names and the aggregate line say `NATIVE`. Preflight
+refuses a non-x86-64 host and any other mode value, and prints the CPU model,
+hypervisor flag, kernel and detected virtualization. The pinned compilers are
+AArch64 executables, so the x86 host runs them through binfmt `qemu-aarch64`.
+[NATIVE-X86-PHYSICAL.md](NATIVE-X86-PHYSICAL.md) is the runbook, the control set
+and the receipt format; a receipt is labelled PHYSICAL only for
+`virtualization=none` with the hypervisor flag clear.
 
 Select the emulator explicitly for qualification:
 
@@ -94,6 +105,26 @@ Integration observations found crashes in the C signal control and Rust/Go
 unpatched QEMU 10.0.14. Do not alter callers or weaken signal/thread controls
 to accommodate the older emulator. The complete integrated suite and its
 failed/missing-toolchain controls subsequently passed under 10.0.14 (EMULATED).
+
+The suite now checks the emulator before any caller runs. It prints
+`INFO qemu executable=`, `INFO qemu sha256=` and `INFO qemu version=` for the
+resolved `QEMU_X86_64`, then cross-builds `tests/native/x86/qemu_probe.c` and runs
+it in two modes through the same `-L`/`-E` guest command as the callers:
+
+- `maps` reads `/proc/self/maps`, as glibc does during Rust and Go thread startup.
+  QEMU 8.2.2 crashes internally (`QEMU internal SIGSEGV {code=MAPERR, addr=0x20}`).
+- `sigframe` takes SIGALRM while RSP is on a stack laid out like the owned Omega
+  stack and records RSP at handler entry in an assembly handler. The SysV ABI
+  requires RSP+8 to be 16-byte aligned there. QEMU 8.2.2 enters handlers 8 bytes
+  off, so the C caller's reentry handler faults on the `movaps` stack stores in
+  `omega2_vlen` (#GP, reported as signal 11).
+
+A mode that does not print exactly `QEMU-PROBE <mode> ok` and exit 0 prints
+`NOT_RUN QEMU-ORACLE-UNUSABLE <mode>: …`, and the aggregate ends
+`NATIVE-X86 NOT_RUN (not run: … qemu-oracle …)` with exit 1. The emulator is judged
+by behavior, not by a version list. Set `OMEGA_NATIVE_X86_BAD_QEMU` to a known-bad
+emulator to make `test_build_failures.py` require that refusal; unset, that
+control prints NOT_RUN.
 
 The replacement oracle comes from
 <https://download.qemu.org/qemu-10.0.14.tar.xz>, archive SHA256
@@ -266,8 +297,9 @@ guarded stack, stack-allocation status or hosted reentry restriction.
 The emitter validates every source token, including unused helpers, against the bounded
 function-mode integer-scalar subset: integer/bool types, decimal integer literals,
 scalar locals, functions, arithmetic, comparisons, control flow, contracts and traps.
-Arrays (including local arrays), globals, text, host words, floating-point operations
-and OM-2 units are refused with exit 110 and no output. Ordinary compiler source
+Arrays (including local arrays), globals, text, host words and floating-point operations
+are refused with exit 110 and no output, as is an OM-2 frame without its `omega-unit`
+trailer. Ordinary compiler source
 validation still applies. As with hosted transport, framed source and machine bytes
 must come from the same pinned compiler invocation; this is not an arbitrary-bytecode
 sandbox. `tools/native` snapshots each input once in private scratch storage; profile
@@ -282,6 +314,35 @@ untouched. `tests/native/test_freestanding.py` exercises epoch increment/MAX ref
 nested trap unwind, independent scalar units, concurrent threads, non-pure source
 refusals, a pthread-emitter mutant, failed inspectors and a deterministic source-swap
 control whose old-reread mutant admits mismatched source/code and is caught.
+
+**OM-2 freestanding** (the same `--freestanding` flag with an OM-2 unit; output `freest`).
+An OM-2 unit without host effects is accepted: its compiler bytes are embedded unchanged
+and bound as `omega2_<name>`, with the same argument checks as output `c` (views, layouts,
+out, overlaps). Each out parameter is a zero-filled, 16-byte-aligned buffer in the entry's
+own frame, rounded up to 16 bytes, passed in its slot and copied back to the caller only
+after status 0; a nonzero status (a trap, a refused argument) leaves the caller's buffer as
+it was. The runtime table has one entry, the trap, and nothing else: no TLS, no heap, no
+stack mapping, no pthread and no stack guard, so the caller must provide a stack large
+enough for the compiled functions. The only C library calls are `memset` and `memmove`.
+
+With an OM-2 unit, `--freestanding` also installs `omega_api_decl.h` and
+`omega_api_defs.{c,o}` (output `fapic`): the same prototypes as output `apih`, but each
+definition calls `__builtin_trap()` on a nonzero status instead of `abort()`, so the
+definition object imports no C library function either. It does not install `omega_api.h`,
+whose inline wrappers call `abort()`. The two objects are inspected together: a global
+definition in one satisfies a reference in the other (the wrappers calling `omega2_*`),
+and every other undefined symbol must be on the GPU_FS_LINK allowlist.
+`tests/native/test_freestanding_om2.py` (run by `tests/native/v2/run.sh`, step 10b) runs the
+FIPS 180-4 digests of `sha256-om2.om` (empty, abc, the 448-bit message, a million `a` through a
+split update), the untouched out buffer after a refused argument and after a trap, four threads
+hashing concurrently, and the trap wrapper (exit 133, SIGTRAP); a mutant runtime that drops the
+copy-back must leave the caller's 0xa5 pre-call fill in all four digests.
+With `--target x86linux --freestanding` the same OM-2 units are bound through the x86
+SysV adapter, with the same out-buffer and import rules. `tests/native/x86/suite.py`
+(step `freestanding_om2_x86`) cross-builds `fsom2.c` against that output and runs it under
+QEMU: same digests, untouched out buffers and four threads, the trap wrapper (`ud2`, SIGILL),
+and the copy-back mutant must leave the pre-call fill in all four digests. That is EMULATED
+only; native x86 is NOT_RUN.
 
 ## The declarations for each language (`tools/native`)
 
@@ -564,6 +625,12 @@ the inline ones; it is compiled into the consumer's hosted binding (for the SHA 
 `src/omega_om_units.c`). `tools/native` compiles the header alone and the definitions against it
 (`-Wmissing-prototypes -Werror`). `omega_api.h` is unchanged, byte for byte. Use one form or the
 other in a program, not both: each defines the functions under the same names.
+
+**Freestanding API** (output word `fapic`, installed as `omega_api_defs.c` by `--freestanding`
+only, in place of the `apic` output). It is the same definitions except that a nonzero status
+executes `__builtin_trap()` instead of calling `abort()`, so the object imports no C library
+function and can be linked into a freestanding binding. The prototypes stay those of output
+`apih`.
 
 **Unsupported (caller precondition, not detected),** as the contract states: that the memory exists for
 `len` elements, is writable for edit, or stays alive during the call; forged lengths and read-only

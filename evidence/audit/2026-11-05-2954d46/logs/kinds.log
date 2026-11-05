@@ -1,0 +1,16 @@
+PASS fsum status 0
+PASS fsum f32 lanes == C oracle
+PASS fsum result bits == C oracle
+PASS halve status 0
+PASS halve ushort edit == C oracle
+PASS f32 view misaligned (2 bytes) refused
+PASS f32 view at 4-byte alignment accepted
+PASS ushort view misaligned refused
+PASS f32 wrong length refused
+PASS f32 edit overlapping f32 view refused
+PASS ushort view overlapping f32 edit refused
+PASS null ushort edit refused
+KINDS PASS
+PASS view uint refused (exit 110), previous output untouched
+PASS mutant fsum (add -> sub) caught (1 failing checks)
+NATIVE-KINDS PASS

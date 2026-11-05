@@ -8,6 +8,7 @@ Import-only doubles exercise the real helper without constructing a graph,
 session, buffer or device. This does not establish MAX runtime compatibility.
 """
 import contextlib
+import io
 import os
 from pathlib import Path
 import runpy
@@ -30,7 +31,7 @@ class UnexpectedConstruction:
 def runner(module):
     modules = {"max": module, "numpy": types.ModuleType("numpy")}
     for name, attrs in {
-        "max.driver": ("Accelerator", "CPU", "Buffer"),
+        "max.driver": ("Accelerator", "CPU", "Buffer", "accelerator_count"),
         "max.dtype": ("DType",),
         "max.engine": ("InferenceSession",),
         "max.graph": ("DeviceRef", "Graph", "TensorType", "ops"),
@@ -41,6 +42,36 @@ def runner(module):
         modules[name] = stub
     with patch.dict(sys.modules, modules), patch.object(sys, "path", sys.path.copy()):
         yield runpy.run_path(str(RUNNER))
+
+
+class CpuRunHidesGpuTests(unittest.TestCase):
+    """A --device cpu run must refuse before constructing any MAX object while
+    an accelerator is visible (MAX 26.7.0 Graph() opens a visible GPU)."""
+
+    def run_cpu(self, visible):
+        with runner(types.ModuleType("max")) as namespace:
+            sys.modules["max.driver"].accelerator_count = lambda: visible
+            argv = ["max_runner.py", "--fixture", os.devnull, "--device", "cpu",
+                    "--out", os.devnull]
+            with patch.object(sys, "argv", argv), \
+                    patch("builtins.open", side_effect=AssertionError("fixture read")), \
+                    patch("sys.stderr", new_callable=io.StringIO) as err:
+                try:
+                    rc = namespace["main"]()
+                except AssertionError as e:
+                    return "constructed: " + str(e), err.getvalue()
+            return rc, err.getvalue()
+
+    def test_visible_accelerator_is_refused(self):
+        for visible in (1, 2):
+            with self.subTest(visible=visible):
+                rc, err = self.run_cpu(visible)
+                self.assertEqual(rc, 2)
+                self.assertIn("CUDA_VISIBLE_DEVICES=", err)
+
+    def test_hidden_accelerator_proceeds_to_cpu(self):
+        rc, _ = self.run_cpu(0)
+        self.assertTrue(str(rc).startswith("constructed: "), rc)
 
 
 class MaxVersionMetadataTests(unittest.TestCase):

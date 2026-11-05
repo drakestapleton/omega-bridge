@@ -1,0 +1,5 @@
+NOT_RUN python caller: set OMEGA_NATIVE_X86_PYTHON to an x86 interpreter
+FAIL generator compiler pin
+PASS x86 compiler pin
+NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)
+NATIVE-X86 FAIL generator compiler pin
