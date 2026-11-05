@@ -72,6 +72,28 @@ Raw output: `raw/check.log`, `raw/check.json`, `raw/neg-shape.{log,json}`, `raw/
 and expected the JIT's stderr text in the exception; both were harness defects, fixed before the
 run of record, and the kernel and glue were unchanged.
 
+## Reproductions (EXERCISED(host CPU), 2026-11-05)
+
+There were three separate `max-cpu/run.sh` invocations on omega-bridge main `4ad48c456de95cacd6250295ce9a092537fc9643`.
+Each one ran `TMPDIR=/dev/shm EV=<dir> flock -w 14400 /tmp/pdra4-heavy.lock taskset -c 5-9 nice -n 19
+ionice -c3 max-cpu/run.sh`, with the GPU hidden by `run.sh` (`CUDA_VISIBLE_DEVICES=`). The gate was
+MemAvailable >= 20 GiB plus `/tmp/pdra4-heavy.lock`. The heavy step's 18091 clause was not applied,
+because 18091 was down (`18091_health=000` in every `run-meta.txt`). `raw/` is unchanged.
+
+| Run | Directory | Start (UTC) | Exit | Wall (s) | Last console line |
+|---|---|---|---|---|---|
+| 1 | `repro-20261105-1/` | 2026-11-05T14:06:52Z | 0 | 336 | `OMEGA MAX CPU: PASS (controls green, negatives red as expected)` |
+| 2 | `repro-20261105-2/` | 2026-11-05T14:12:28Z | 0 | 335 | same |
+| 3 | `repro-20261105-3/` | 2026-11-05T14:18:03Z | 0 | 336 | same |
+
+All three console outputs end with the six lines shown above for the run of record. `neg-shape.json` and
+`idents.txt` are byte-identical to `raw/`'s. `check.json` and `neg-mutant.json` differ from `raw/`
+only in the `load_s` timings. With those removed, every row (shape, case, tolerances, errors,
+result) equals `raw/`'s. `check.json` has 15 PASS rows with `maxerr_max` 0. `neg-mutant.json` has
+10 PASS and 5 FAIL rows, the same rows as `raw/`. Each run wrote 16 measurement series. Their latencies are
+for this run only and do not replace the historical table below. Each directory's `run-meta.txt`
+records the command, gate, MemAvailable and load at start, the exit code and the MAX version (26.7.0).
+
 ## Numeric check (control)
 
 Shapes (M,K,N): (1,1,1), (3,5,7), (16,16,8), (33,17,9), (64,128,32), (256,256,256); cases random
