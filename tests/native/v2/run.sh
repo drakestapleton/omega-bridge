@@ -28,16 +28,16 @@ W=$O/work; GEN=$W/native-gen
 
 # basegen REV NAME: the historical generator, with the current C runtime prelude and only
 # private assembly-linkage directives normalized. Public wrappers, signatures, compiler bytes
-# and declarations remain byte-compared. The REV is f637021 (#26: f32 and ushort array kinds), the last
-# intentional change to the bindings; its python preamble and the f32/ushort units (fsum, halve) do not
-# exist for the older generators 5458684 and 3d79d77, which trap 9 on those units.
+# and declarations remain byte-compared. The REV is reachable on main: f637021 is #26 (f32 and
+# ushort kinds), the last intended change of the existing outputs. #26 changed the python output of
+# every unit and admitted fsum and halve, so the earlier baselines (5458684, 3d79d77) no longer apply.
 basegen() {
   PRE=$(grep '^text pre ' "$ROOT/src/native.om"); export PRE
   git -C "$ROOT" show "$1:src/native.om" | awk '/^text pre /{print ENVIRON["PRE"]; next} /^text fr |^text fv /{gsub(/[.]globl ombr_code_/, ".local ombr_code_"); gsub(/[.]globl ombr_entry_/, ".local ombr_entry_"); gsub(/[.]globl ombr2_code_/, ".local ombr2_code_"); gsub(/[.]globl ombr2_entry_/, ".local ombr2_entry_")} {print}' > "$O/native-$2.om"
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
-# 1. ABI v1 output unchanged: the generator of f637021 (with this prelude) and this one, on every
+# 1. ABI v1 output unchanged: the generator of f637021 (plus the current prelude) and this one, on every
 # existing unit alone and on the v1 suite's set, for all six outputs.
 basegen f637021 v1
 same=0; diff=0; : > "$O/v1set.in"
@@ -327,15 +327,14 @@ for k in pre fp; do
 done
 
 # 10a. The C API out of line (outputs apih, apic) for freestanding consumers. The inline header
-# (output api) stays byte for byte what 3d79d77's generator (with #17's prelude) wrote, as does every
-# other output.
-basegen f637021 3bb
+# (output api) and the out-of-line pair stay byte for byte what f637021's generator (with the current
+# prelude) wrote, as does every other output.
 ok=1
-for w in c h python rust zig go api; do
-  "$O/gen-3bb" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
+for w in c h python rust zig go api apih apic; do
+  "$O/gen-v1" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
   cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
 done
-if [ $ok = 1 ]; then pass "outputs c h python rust zig go api byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
+if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
 else fail "an existing output changed against f637021"; fi
 FS=$O/fs; mkdir -p "$FS"
 FSCF="-std=gnu11 -ffreestanding -fno-builtin -O2 -Wall -Wextra -Werror -c"
@@ -381,6 +380,11 @@ if amut api '/^if eq get st 5 7$/s/7$/97/'; then
   elif ! grep -q 'static inline' "$M/api.out"; then pass "mutant api (inline wrappers lose static inline) caught by the byte-identity check"
   else fail "mutant api changed something else"; fi
 fi
+
+# 10b. Freestanding OM-2 (tools/native --freestanding, outputs freest + fapic): FIPS 180-4 digests,
+# out-buffer rules, threads, the trap wrapper and the copy-back-dropped mutant.
+if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
+else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
 
 # 10. Cost (HOST): call overhead, stack switch, copies, small and large views.
 if [ "${1:-}" = measure ]; then
