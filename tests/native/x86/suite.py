@@ -40,10 +40,45 @@ REQUIRED = {"c", "cpp", "python", "rust", "zig", "go"}
 # The AArch64 parity baseline is the generator of the last intentional AArch64 output change:
 # f637021 (#26, f32 and ushort array kinds). Moving it requires a reviewed AArch64 output change.
 BASELINE = "f637021"
+# #27 respelled the object-format directives (OMBR_* macros in the texts pre, fp, fr, fv and xjmp)
+# and the Python loader's library name (tb); the AArch64 bytes they assemble to are unchanged. Before
+# the comparison, a "~"-separated piece of those baseline texts that equals the same piece of
+# PREOBJ's takes that piece of OBJFMT (blob of src/native.om as #27 left it), and tb's two loader
+# literals take #27's spelling. Both sides are pinned objects, never this tree's src/native.om, so any
+# other change to those texts still fails parity (tests/native/v2/run.sh basegen does the same for
+# fr, fv and tb). PREOBJ's texts equal BASELINE's for all six names.
+PREOBJ = "7af4d11"
+OBJFMT = "51151131855ee8c805bbc7a00dd60ceaf9f63a4d"
+SPELLED = (b"pre", b"fp", b"fr", b"fv", b"xjmp")
+LOADER = ((rb"import ctypes, os\n", rb"import ctypes, os, sys\n"),
+          (rb'os.path.abspath(__file__)), \"libomega_native.so\"))',
+           rb'os.path.abspath(__file__)),\n    \"libomega_native.dylib\" if sys.platform == \"darwin\" else \"libomega_native.so\"))'))
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def texts(source):
+    return {line.split(b" ", 2)[1]: line for line in source.split(b"\n") if line.startswith(b"text ")}
+
+
+def respell(source, old, new):
+    old, new = texts(old), texts(new)
+    lines = []
+    for line in source.split(b"\n"):
+        name = line.split(b" ", 2)[1] if line.startswith(b"text ") else b""
+        if name in SPELLED and name in old and name in new:
+            # The closing quote belongs to the text, not to its last piece: piece counts differ (fr).
+            h, o, c = (t.removesuffix(b'"').split(b"~") for t in (line, old[name], new[name]))
+            line = b"~".join(c[k] if k < len(o) and k < len(c) and h[k] == o[k] else h[k]
+                             for k in range(len(h))) + b'"'
+        elif name == b"tb":
+            for spelled, respelled in LOADER:
+                line = line.replace(spelled, respelled, 1)
+        lines.append(line)
+    return b"\n".join(lines)
+
 
 
 def command(key, default):
@@ -548,13 +583,17 @@ class Suite:
 
     def aarch64_parity(self):
         baseline = self.out / "baseline-native-gen"
-        source = self.must(["git", "-C", str(ROOT), "show", BASELINE + ":src/native.om"])
+        source = respell(self.must(["git", "-C", str(ROOT), "show", BASELINE + ":src/native.om"]),
+                         self.must(["git", "-C", str(ROOT), "show", PREOBJ + ":src/native.om"]),
+                         self.must(["git", "-C", str(ROOT), "cat-file", "blob", OBJFMT]))
         baseline.write_bytes(self.must([self.omc], data=source))
         baseline.chmod(0o755)
         frames = {}
         om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
-            if Path(__file__).parent in path.parents:
+            # tests/native/macos holds #27's host-word unit, whose C output gains the intended
+            # macOS #error; no baseline generator emits it, and tests/native/macos/run.sh covers it.
+            if Path(__file__).parent in path.parents or N / "macos" in path.parents:
                 continue
             text = path.read_bytes()
             # A note line is one whose first word is note (a bare `note` too), as src/native.om reads it.

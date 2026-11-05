@@ -165,7 +165,15 @@ accepted AArch64 contract; later `src/native.om` changes keep AArch64 output
 byte-identical to it (the x86 suite's `aarch64_parity` check). The generator at
 `f637021^` still matches `0c4cb9ff` on every pre-#26 fixture and output, so the
 chain back to the pre-x86 generator is unbroken. The receipts retain the
-earlier failing emulator run rather than rewriting it as a pass.
+earlier failing emulator run rather than rewriting it as a pass. #27 respelled
+the assembler directives (`OMBR_*` macros in `pre`, `fp`, `fr`, `fv`, `xjmp`) and
+the Python loader's library name, so the check first applies those spellings to
+the baseline source: a `~`-separated piece of those texts that equals the same
+piece at `7af4d11` takes that piece of blob `5115113` (`src/native.om` as #27 left
+it), and the two `tb` loader literals take #27's text. Both sides are pinned
+objects, so any other change to those texts in the tree still fails parity.
+`tests/native/macos/` (the host-word unit, whose C output gains the intended
+macOS `#error`) is not a parity fixture.
 
 ## What Omega produces
 
@@ -427,6 +435,8 @@ native anchor and R14 runtime-table register. The separate advanced host-helper
 dispatcher `xhost` requires program mode and refuses bare units with compiler
 error 9. Do not generalize that advanced-helper refusal to legacy `read`/`write`.
 This is a compiler-source boundary, not exercised x86 syscall evidence.
+macOS numbers its system calls differently, so an AArch64 unit whose code holds an `svc` instruction
+word is Linux-only: the generator puts `#error` for that unit under `__APPLE__` (see Platforms).
 
 Signals: a call from a signal handler while a call is running on the same thread returns 33. A handler
 that leaves Omega code with `siglongjmp` abandons the call; every later call on that thread returns 33.
@@ -528,6 +538,43 @@ per kind instead of `c_void_p` (which took `bytes` for a writable array and trun
 silently); the Go preamble including the header instead of repeating prototypes, with no baked
 run-time path; `tools/native` producing in a scratch folder, installing together, and naming the
 refused unit.
+
+## Platforms: macOS arm64 (`sh tests/native/macos/run.sh bundle|run DIR`)
+
+One generated AArch64 C file builds on Linux (ELF) and on macOS arm64 (Mach-O); any other object
+format stops at `#error`, and so does any other architecture than AArch64 (x86-64 has its own target,
+`--target x86linux`, ELF only). The freestanding object is ELF only. Only the assembler spelling
+differs, through the `OMBR_*` macros at the top of `omega_native.c`: on Mach-O, C names carry a leading
+underscore, the code goes in `__TEXT,__text`, there is no `.type`, `.size`, `.local` or `.hidden` (a
+symbol that is not `.globl` stays local to its object), and `ombr_trap`/`ombr_no_entry` are
+`.alt_entry` points of `ombr_enter` with the assembler-local label `Lombr_leave`, so the linker cannot
+split them from the shared exit path. On ELF the macros spell the directives the previous generator
+wrote: for the AArch64 v1, ABI v2, freestanding and x86-64 units, `tools/native` output from this
+generator and from 7af4d11's differs only in the text of `omega_native.c` and `omega_native.py`; the
+libraries, the freestanding object and the other declaration files are byte-identical.
+
+- x18 is reserved on macOS. The seeded compiler's code uses x0..x16, x29 and x30; the macOS runner
+  disassembles each embedded unit and refuses any `x18`/`w18` (with a control that writes x18).
+- `hint #34`/`hint #38` (BTI landing pads) execute as no-ops where BTI is not enforced.
+- The stack mapping uses `MAP_NORESERVE` and `MAP_ANONYMOUS`, both provided by macOS with `-std=gnu11`;
+  the pthread key destructor frees each thread's stack on thread exit on both systems.
+- Units with host words build on Linux only (see Host words).
+- The Python binding loads `libomega_native.dylib` when `sys.platform` is `darwin`, otherwise
+  `libomega_native.so`, from its own folder.
+
+Generating needs Linux AArch64, because the seeded compiler is a Linux AArch64 executable: run
+`tools/native OUTDIR unit.om ...` there and copy `omega_native.c`, `omega_native.h` and
+`omega_native.py` to the Mac. Build there with
+`clang -std=gnu11 -O2 -fPIC -shared -install_name @rpath/libomega_native.dylib -include omega_native.h -o libomega_native.dylib omega_native.c`.
+
+macOS qualification, in two steps: `OMEGA_NATIVE_OMC=<seed omc> sh tests/native/macos/run.sh bundle DIR`
+on Linux AArch64 runs `tools/native` on the seven test units and writes the bundle; `sh DIR/run.sh run
+DIR` on macOS arm64 needs only clang, its tools and python3. It builds the dylib, compares each unit's
+embedded bytes with the compiler's output, checks for x18, runs the C and Python callers, checks that
+the add -> sub mutant of `madd` is both embedded as generated and caught by the C caller, and checks
+that the host-word unit `tests/native/macos/hostw.om` is refused by the macOS build. Last line:
+`NATIVE-CALL-MACOS PASS`. The C++, Rust, Zig and Go callers, the BTI-enforced build, ABI v2 units and
+the measurements are exercised on Linux only.
 
 ## G1 sample (`OMEGA_NATIVE_OMC=<seed omc> sh tests/native/g1/run.sh`)
 

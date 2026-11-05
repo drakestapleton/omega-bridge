@@ -31,9 +31,33 @@ W=$O/work; GEN=$W/native-gen
 # and declarations remain byte-compared. The REV is reachable on main: f637021 is #26 (f32 and
 # ushort kinds), the last intended change of the existing outputs. #26 changed the python output of
 # every unit and admitted fsum and halve, so the earlier baselines (5458684, 3d79d77) no longer apply.
+# The object-format spelling (#27: OMBR_* macros in fr/fv, and the Python loader's library name) is
+# normalized by piece: a "~"-separated piece of a historical fr or fv text that equals the same piece
+# of 7af4d11's (the last generator before #27) takes that piece of blob 5115113 (src/native.om as #27
+# left it). Both sides of that substitution are pinned objects, never this tree's src/native.om, so a
+# change to any fr/fv piece here still fails the byte comparison. The closing quote of a text is not
+# part of its last piece: #27's fr has two more pieces (the macOS host-word #error), which no
+# historical generator emits.
 basegen() {
   PRE=$(grep '^text pre ' "$ROOT/src/native.om"); export PRE
-  git -C "$ROOT" show "$1:src/native.om" | awk '/^text pre /{print ENVIRON["PRE"]; next} /^text fr |^text fv /{gsub(/[.]globl ombr_code_/, ".local ombr_code_"); gsub(/[.]globl ombr_entry_/, ".local ombr_entry_"); gsub(/[.]globl ombr2_code_/, ".local ombr2_code_"); gsub(/[.]globl ombr2_entry_/, ".local ombr2_entry_")} {print}' > "$O/native-$2.om"
+  NFR=$(git -C "$ROOT" cat-file blob 51151131855ee8c805bbc7a00dd60ceaf9f63a4d | grep -E '^text (fr|fv) '); export NFR
+  OFR=$(git -C "$ROOT" show 7af4d11:src/native.om | grep -E '^text (fr|fv) '); export OFR
+  OLOAD='import ctypes, os\n'; NLOAD='import ctypes, os, sys\n'; export OLOAD NLOAD
+  OLIB='os.path.abspath(__file__)), \"libomega_native.so\"))'; export OLIB
+  NLIB='os.path.abspath(__file__)),\n    \"libomega_native.dylib\" if sys.platform == \"darwin\" else \"libomega_native.so\"))'; export NLIB
+  git -C "$ROOT" show "$1:src/native.om" | awk '
+    function lrep(s, a, b,   i) { i = index(s, a); return i ? substr(s, 1, i - 1) b substr(s, i + length(a)) : s }
+    BEGIN { split(ENVIRON["NFR"], nl, "\n"); split(ENVIRON["OFR"], ol, "\n")
+            for (i in nl) { split(nl[i], w, " "); sub(/"$/, "", nl[i]); nt[w[2]] = nl[i] }
+            for (i in ol) { split(ol[i], w, " "); sub(/"$/, "", ol[i]); ot[w[2]] = ol[i] } }
+    /^text pre /{print ENVIRON["PRE"]; next}
+    /^text tb /{$0 = lrep(lrep($0, ENVIRON["OLOAD"], ENVIRON["NLOAD"]), ENVIRON["OLIB"], ENVIRON["NLIB"])}
+    /^text fr |^text fv /{gsub(/[.]globl ombr_code_/, ".local ombr_code_"); gsub(/[.]globl ombr_entry_/, ".local ombr_entry_"); gsub(/[.]globl ombr2_code_/, ".local ombr2_code_"); gsub(/[.]globl ombr2_entry_/, ".local ombr2_entry_")
+      t = $2; sub(/"$/, "")
+      n = split($0, h, "~"); split(ot[t], o, "~"); m = split(nt[t], c, "~"); s = ""
+      for (k = 1; k <= n; k++) { if (k <= m && h[k] == o[k]) h[k] = c[k]; s = s (k > 1 ? "~" : "") h[k] }
+      $0 = s "\""}
+    {print}' > "$O/native-$2.om"
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
