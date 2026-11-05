@@ -343,12 +343,21 @@ class Suite:
         after = {str(p.relative_to(keep)): p.read_bytes() for p in keep.rglob("*") if p.is_file()}
         self.check("tools/native refusal preserves previous outputs and removes scratch", result.returncode == 110 and str(bad).encode() in result.stderr and before == after)
 
-    def mutant_generator(self, name, old, new, count=1):
+    def mutant_generator(self, name, old, new, count=1, within=None):
+        # within: mutate only the one src/native.om line starting with these bytes.
         folder = self.out / ("mut-" + name)
         folder.mkdir()
         source = (ROOT / "src/native.om").read_bytes()
-        assert source.count(old) == count, (name, source.count(old), count)
-        changed = source.replace(old, new)
+        if within is None:
+            assert source.count(old) == count, (name, source.count(old), count)
+            changed = source.replace(old, new)
+        else:
+            lines = source.split(b"\n")
+            hit = [i for i, line in enumerate(lines) if line.startswith(within)]
+            assert len(hit) == 1, (name, within, len(hit))
+            assert lines[hit[0]].count(old) == count, (name, lines[hit[0]].count(old), count)
+            lines[hit[0]] = lines[hit[0]].replace(old, new)
+            changed = b"\n".join(lines)
         binary = self.must([self.omc], data=changed)
         gen = folder / "gen"
         gen.write_bytes(binary)
@@ -360,7 +369,9 @@ class Suite:
             ("wrap", b" || n * es > UINTPTR_MAX - lo)", b")", b"#748 golden: vpart len 2^64-1"),
             ("overlap", b"if ((sp[i].w == 1 || sp[j].w == 1 ||", b"if ((", b"vcopy edit == view"),
             ("outcopy", b"memmove(o[i].dst, buf[i], o[i].n);", b"(void)buf[i];", b"digest: tag")):
-            folder, gen = self.mutant_generator(name, old, new)
+            # The hosted ABI v2 runtime (text fv) only: the freestanding OM-2 runtime (text fq)
+            # carries some of the same guards, and these callers link output c.
+            folder, gen = self.mutant_generator(name, old, new, within=b"text fv ")
             for word, ext in (("c", "c"), ("h", "h")):
                 result = self.generate(word, self.frame_set, gen)
                 self.check(name + " mutant generated " + word, result.returncode == 0)
@@ -455,20 +466,25 @@ class Suite:
         baseline.write_bytes(self.must([self.omc], data=source))
         baseline.chmod(0o755)
         frames = {}
+        om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
             if Path(__file__).parent in path.parents:
                 continue
             text = path.read_bytes()
-            significant = [line for line in text.splitlines() if not line.startswith(b"note ") and line.strip()]
+            # A note line is one whose first word is note (a bare `note` too), as src/native.om reads it.
+            significant = [line for line in text.splitlines() if line.split()[:1] not in ([], [b"note"])]
             om2 = bool(significant and significant[0] == b"om2")
             compiler = self.xomc if om2 else self.omc
             result = self.call([compiler], data=text)
             if result.returncode:
                 self.check("AArch64 parity fixture compiles " + str(path.relative_to(N)), False)
                 continue
-            trailer = ("omega-unit " + path.stem + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
+            # The unit name as tools/native writes it (tr -c 'A-Za-z0-9_' '_').
+            trailer = ("omega-unit " + re.sub(r"[^A-Za-z0-9_]", "_", path.stem) + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
             frame = text + b"\0" + f"{len(result.stdout):08d}".encode() + result.stdout + trailer
             frames[path] = frame
+            if om2:
+                om2_frames.add(str(path.relative_to(N)))
         sets = {"v1-set": b"".join(frame for path, frame in frames.items() if path.parent == N),
                 "v2-set": frames.get(N / "madd.om", b"") + b"".join(frames.get(T / (name + ".om"), b"") for name in ("vec", "lay", "one"))}
         comparisons = [(str(path.relative_to(N)), frame) for path, frame in frames.items()] + list(sets.items())
@@ -476,6 +492,12 @@ class Suite:
             for word in (*OUTPUTS, "freest"):
                 old = self.generate(word, frame, baseline, target=False)
                 new = self.generate(word, frame, target=False)
+                if word == "freest" and name in om2_frames:
+                    # Deliberate change: the baseline refuses OM-2 units in output freest (exit 110);
+                    # they are now bound on the caller's stack (docs/NATIVE-ABI.md, ABI v2, freestanding).
+                    self.check("AArch64 freest " + name + ": " + BASELINE + " refused OM-2, now accepted",
+                               old.returncode == 110 and not old.stdout and new.returncode == 0 and new.stdout)
+                    continue
                 self.check("AArch64 byte parity " + BASELINE + " " + name + " " + word,
                            old.returncode == new.returncode and old.stdout == new.stdout and old.stderr == new.stderr)
 
@@ -561,6 +583,50 @@ class Suite:
                 self.check("freestanding x86 result-store mutant caught by caller EMULATED",
                            result.returncode == 1)
 
+    def freestanding_om2_x86(self):
+        # tests/native/test_freestanding_om2.py's caller (FIPS 180-4 digests, out-buffer rules, four
+        # threads) against `tools/native --target x86linux --freestanding` with OM-2 units, i.e.
+        # outputs freest + fapic through the SysV adapter, and the copy-back-dropped mutant.
+        sys.path.insert(0, str(N))
+        import test_freestanding_om2 as om2
+        good = (ROOT / "src/native.om").read_text()
+        units = [N / "v2/sha256-om2.om", N / "v2/fsout.om"]
+        for name, source in (("freestanding-om2-x86", good), ("freestanding-om2-x86-mutant", om2.drop_copyback(good))):
+            tree = self.out / name
+            (tree / "tools").mkdir(parents=True)
+            (tree / "src").mkdir()
+            shutil.copy2(ROOT / "tools/native", tree / "tools/native")
+            (tree / "src/native.om").write_text(source)
+            lib = tree / "lib"
+            self.must([tree / "tools/native", "--target", "x86linux", "--freestanding", lib, *units])
+            objs = [lib / "omega_native.o", lib / "omega_api_defs.o"]
+            defined, imports = set(), set()
+            for obj in objs:
+                elf = obj.read_bytes()
+                self.check(name + " " + obj.name + " is x86-64 ELF", elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00")
+                imports |= {l.split()[-1] for l in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if l.split()}
+                defined |= {l.split()[-1] for l in self.must(self.nm + ["--defined-only", "-g", str(obj)]).decode().splitlines() if l.split()}
+            self.check(name + " objects import only GPU_FS_LINK names", not imports - om2.ALLOWED - defined)
+            self.must_build(self.call(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread",
+                                                 "-I", str(lib), str(N / "v2/fsom2.c"), *map(str, objs),
+                                                 "-o", str(tree / "fsom2")]))
+            result = self.call(self.guest(tree / "fsom2"))
+            lines = result.stdout.decode().splitlines()
+            got = dict(l.split() for l in lines if l.split() and l.split()[0] in om2.WANT)
+            if source is good:
+                self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
+                           result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
+                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines and "threads 1" in lines)
+                # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
+                result = self.call(self.guest(tree / "fsom2", "trap"))
+                self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",
+                           result.returncode == -4 and not result.stdout)
+            else:
+                # Every digest must be the caller's untouched 0xa5 pre-call fill, so a crash or a
+                # partial run cannot pass as the mutant being caught.
+                self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
+                           result.returncode == 0 and got == om2.MUTANT)
+
     def floor_controls(self):
         # This is a byte-level foreign ABI oracle, not compiler behavior:
         # mov %r15,%rax; ret; nop; nop occupies one six-byte export slot.
@@ -619,7 +685,7 @@ def main():
             for step in (suite.initial_library, suite.identity_and_code, suite.aarch64_parity,
                          suite.callers, suite.stale_and_v1, suite.refusals, suite.runtime_mutants,
                          suite.private_symbols, suite.freestanding_api, suite.trap_controls,
-                         suite.freestanding_x86, suite.floor_controls):
+                         suite.freestanding_x86, suite.freestanding_om2_x86, suite.floor_controls):
                 try:
                     step()
                 except (RuntimeError, AssertionError, OSError, StopIteration) as error:
