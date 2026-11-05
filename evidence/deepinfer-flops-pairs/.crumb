@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-10-31T00:23:54Z",
+      "compiled_at": "2026-11-05T12:54:22Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:579eb72ebd1a11bcd3304f4b4a896f8e52dfa65e8b193feaeaea469d24844050",
-      "evidence_files": 0,
-      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 0,
-      "generated_at_commit": "1958a1895279c0d4869bab39eaa20f070b174a6c",
-      "source_tree": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "digest": "sha256:7c14a81f63904b84316ff03ec3eb080eb86f108f2d12ae70b01e61880c1edd26",
+      "evidence_files": 5,
+      "evidence_root": "sha256:76dbb392840f18d72765d4bf0e79016767aa0bb88a3b12f18f3bea4ba0b9a5d4",
+      "files": 5,
+      "generated_at_commit": "79b2cce3663ac4e253e98b80488546a0b9a66017",
+      "source_tree": "sha256:ebe628b15331fac84e10a93d417983cc9f6cb1686fe139d4e6d76191d5f34a0e"
     }
   },
   "layer": "evidence",

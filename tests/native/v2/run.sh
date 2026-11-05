@@ -28,18 +28,18 @@ W=$O/work; GEN=$W/native-gen
 
 # basegen REV NAME: the historical generator, with the current C runtime prelude and only
 # private assembly-linkage directives normalized. Public wrappers, signatures, compiler bytes
-# and declarations remain byte-compared. REVs are reachable on this branch: 5458684 has the blob
-# of pre-rebase 3f05908, 3d79d77 that of 3bb8b8a; 74fcd43 is main before host words (after #26's
-# f32 and ushort kinds, which changed the python output and accept fsum and halve).
+# and declarations remain byte-compared. The REV is reachable on main: f637021 is #26 (f32 and
+# ushort kinds), the last intended change of the existing outputs. #26 changed the python output of
+# every unit and admitted fsum and halve, so the earlier baselines (5458684, 3d79d77) no longer apply.
 basegen() {
   PRE=$(grep '^text pre ' "$ROOT/src/native.om"); export PRE
   git -C "$ROOT" show "$1:src/native.om" | awk '/^text pre /{print ENVIRON["PRE"]; next} /^text fr |^text fv /{gsub(/[.]globl ombr_code_/, ".local ombr_code_"); gsub(/[.]globl ombr_entry_/, ".local ombr_entry_"); gsub(/[.]globl ombr2_code_/, ".local ombr2_code_"); gsub(/[.]globl ombr2_entry_/, ".local ombr2_entry_")} {print}' > "$O/native-$2.om"
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
-# 1. ABI v1 output unchanged: the generator of 74fcd43 (plus the current prelude) and this one, on every
+# 1. ABI v1 output unchanged: the generator of f637021 (plus the current prelude) and this one, on every
 # existing unit alone and on the v1 suite's set, for all six outputs.
-basegen 74fcd43 v1
+basegen f637021 v1
 same=0; diff=0; : > "$O/v1set.in"
 for u in "$ROOT"/tests/native/*.om "$ROOT"/tests/native/g1/*.om; do
   "$OMC" < "$u" > "$O/one.bin" 2> /dev/null || continue
@@ -55,7 +55,7 @@ for w in c h python rust zig go; do
   "$O/gen-v1" $w < "$O/v1set.in" > "$O/a.out"; "$GEN" $w < "$O/v1set.in" > "$O/b.out"
   if cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
 done
-if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to 74fcd43's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
+if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to f637021's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
 else fail "ABI v1 bindings changed in $diff cases"; fi
 
 # 2. Identity: each v2 unit's embedded source digest equals sha256sum of its file (oracle), the omc digest
@@ -270,16 +270,15 @@ mut overlap '/^text fv /s/if ((sp\[i\].w == 1 || sp\[j\].w == 1 ||/if ((/' 'vcop
 mut outcopy '/^text fv /s/memmove(o\[i\].dst, buf\[i\], o\[i\].n);/;/' 'digest: tag'
 
 # 10a. The C API out of line (outputs apih, apic) for freestanding consumers. The inline header
-# (output api) stays byte for byte what 74fcd43's generator (main before host words, with the current
-# prelude) wrote, as does every other output: a unit without host words is generated as before.
-basegen 74fcd43 main
+# (output api) and the out-of-line pair stay byte for byte what f637021's generator (with the current
+# prelude) wrote, as does every other output.
 ok=1
 for w in c h python rust zig go api apih apic; do
-  "$O/gen-main" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
+  "$O/gen-v1" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
   cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
 done
-if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to 74fcd43's generator (runtime/private linkage normalized) on the v2 set"
-else fail "an existing output changed against 74fcd43"; fi
+if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
+else fail "an existing output changed against f637021"; fi
 FS=$O/fs; mkdir -p "$FS"
 FSCF="-std=gnu11 -ffreestanding -fno-builtin -O2 -Wall -Wextra -Werror -c"
 # fsobj DIR: the freestanding object from DIR's omega_api_decl.h; prints its undefined symbols.
@@ -325,6 +324,10 @@ if amut api '/^if eq get st 5 7$/s/7$/97/'; then
   else fail "mutant api changed something else"; fi
 fi
 
+# 10b. Freestanding OM-2 (tools/native --freestanding, outputs freest + fapic): FIPS 180-4 digests,
+# out-buffer rules, threads, the trap wrapper and the copy-back-dropped mutant.
+if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
+else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
 # 11. Host words (docs/NATIVE-ABI.md, "Host words"). An OM-2 function unit may use the nine file and
 # identity host words (omega-mv om2 function mode) only when tools/native gets --host; native.om judges
 # the source (note lines skipped, blank and parenthesis separators), the shell only sequences.
@@ -398,6 +401,13 @@ printf 'om2\nexport fn a to ulong\nx = ulong 7 (note geteuid\nret x\nend\n' > "$
 printf 'om2\nexport fn a to ulong\nx = unlink 7\nret x\nend\n' > "$H/unlink.om"; HW="" gcase unlink "$H/unlink.om" "$H/clean.bin" 110 110
 printf 'fn a to ulong\nx = ulong geteuid\nret x\nend\n' > "$H/om1.om"; HW="" gcase om1 "$H/om1.om" "$H/clean1.bin" 110 110
 printf 'om2\nexport fn a to ulong\nx = ulong getuidx\nret x\nend\n' > "$H/near.om"; HW="" gcase near "$H/near.om" "$H/clean.bin" 0 0
+# host is not freestanding in the generator either: outputs freest and fapic refuse it (exit 110) on the
+# clean unit they accept without it.
+for w in freest fapic; do
+  a=0; b=0; "$GEN" $w < "$H/clean.in" > /dev/null 2>&1 || a=$?; "$GEN" $w host < "$H/clean.in" > /dev/null 2>&1 || b=$?
+  if [ $a = 0 ] && [ $b = 110 ]; then pass "native-gen $w: exit 0 without host, 110 with host"
+  else fail "native-gen $w: exit $a/$b (want 0/110)"; fi
+done
 # Mutant: the scan disabled in fn unit; the paren case must then pass without host, and be caught.
 M=$O/hmut; mkdir -p "$M"
 sed '/^hscan p q v$/s/^/note /' "$ROOT/src/native.om" > "$M/native.om"
