@@ -10,6 +10,12 @@ Ownership rule ([ARCH-0042](https://github.com/aien-dev/aien-architecture-mv/pul
 
 The source-only bootstrap of the pinned Omega compiler currently requires Linux AArch64. Generated C uses GNU C11 and POSIX; generated Python uses Python 3. This branch has local differential tests and caller demos; independent review remains required before release. No universal conversion or performance improvement is claimed.
 
+## How it works / How we built it
+
+`tools/bridge c|python file.om` checks two hashes: the converter against its source and the seed compiler against pin `191b776e…`. It then takes one snapshot of the input. The pinned Omega seed compiler checks the whole unit, and `build/bridge` (compiled from `src/toc.om`) parses that snapshot into typed expression nodes. Separate writers emit C or Python from those nodes. The generated program prints the same output, exits with the same status and traps with the same code as native Omega. A feature outside the subset is refused with its error code and nothing on stdout. Conversion never installs anything, so rollback means you stop importing the file.
+
+`src/toc.om` was recovered from uncommitted omega source on base `29b12760`. Run unchanged, its emitter failed 8 of 20 inherited cases: traps turned into exit 0 or a segfault ([evidence/01-recovered-red.log](evidence/01-recovered-red.log)). It was replaced by checked typed nodes. Limits: scalar subset only (no text, floats or heap), and the bootstrap proves a fixpoint, not DDC. The [walkthrough](docs/WALKTHROUGH.md) has the full story, a source map, and an offline recipe with a positive case, a refusal case (exit 24) and a tampered-pin control (exit 65).
+
 Build from exact pinned source:
 
 ```sh
@@ -56,6 +62,8 @@ quiet-build python3 tests/attachments.py
 ```
 
 See [supported features and limits](docs/CAPABILITIES.md), [caller ABI and ownership](docs/ABI.md), [design and study decisions](docs/DESIGN.md), and [provenance](docs/PROVENANCE.md). Text constants, floats, heap operations and other target languages are explicitly unsupported by the C/Python converters. GPU interoperability is a separate, opt-in adapter boundary (it converts no host program): see [GPU adapter](docs/GPU-ADAPTER.md) and the [support matrix](docs/GPU-SUPPORT-MATRIX.md). Python/C input conversion is not implemented. The Python test harness is infrastructure; all conversion logic and both runtime emitters are in [src/toc.om](src/toc.om).
+
+PyTorch: `torch.compile(model, backend="omega")` runs a small set of float32 core-ATen ops (mm, addmm, 2-D transpose, add, relu, softmax) on CPU through Omega-generated AArch64 kernels called via the native call ABI, and refuses everything else. The Python under `pytorch/omega_torch/` is interim glue that computes no tensor value. Exercised on CPU against PyTorch eager only; see [docs/OMEGA-TORCH.md](docs/OMEGA-TORCH.md).
 
 DeepInfer (deepseek-ai/DeepInfer) is a proposed translation and attachment target; its inventory, measured import coverage and extension plan are in [DeepInfer as a bridge target](docs/DEEPINFER.md).
 

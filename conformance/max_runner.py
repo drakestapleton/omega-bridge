@@ -84,7 +84,6 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    f = json.load(open(args.fixture))
     if args.device == "gpu":
         # Refuse before constructing Accelerator: construction itself opens the
         # reserved chip (REVIEW B-01).
@@ -93,7 +92,18 @@ def main():
             return 3
         dev = Accelerator()
     else:
+        # MAX 26.7.0 Graph() creates an Accelerator() (a CUDA context) whenever one is
+        # visible, even for an all-CPU graph (max-cpu/run.sh). A CPU run must not open
+        # the chip, so refuse unless the GPU is hidden: run.sh exports
+        # CUDA_VISIBLE_DEVICES= for its CPU calls.
+        from max.driver import accelerator_count
+
+        if accelerator_count() != 0:
+            print("cpu run refused: an accelerator is visible; export CUDA_VISIBLE_DEVICES= "
+                  "(a CPU run must not open the GPU)", file=sys.stderr)
+            return 2
         dev = CPU()
+    f = json.load(open(args.fixture))
     session = InferenceSession(devices=[dev])
     t0 = time.perf_counter()
 
