@@ -238,9 +238,13 @@ reentry state, TLS, setjmp/longjmp, libc calls or host imports in generated code
 The output includes only the standard integer type header and pure local
 helpers; it is not a call into AArch64 machine code.
 
-The checked runtime-view subset accepts the hosted runtime-view element kinds
-(`uchar`, `ushort`, `uint`, `ulong`, `f32`), fixed-capacity and unsized borrowed
-views, local arrays, checked integer arithmetic/conversions, floats, bounded
+The checked borrowed-view subset accepts the hosted view element kinds
+(`uchar`, `ushort`, `uint`, `ulong`, `f32`). Units without an `om2` header retain
+the default hosted exact-count contract: a declared extent of 32 requires a
+caller count of 32, not 31. A seed-validated `om2` header explicitly selects
+the runtime-view contract, where numeric extents are capacities and `*` is
+unsized. This selection applies to both C and header output and needs no
+command-line flag. The subset includes local arrays, checked arithmetic/conversions, floats, bounded
 loops and internal calls accepted by the seeded C converter. It retains the
 hosted result-first ABI, scalar canonical bits/float types, capacity/count,
 NULL/zero, alignment, address-overflow and alias checks. It does not add globals,
@@ -258,11 +262,13 @@ the hosted seeded converter; the caller enables FP and supplies valid storage.
 Host/compiler/header dependencies are unchanged verification/conversion tools,
 not runtime imports into the generated object.
 
-`tests/freest_views.py` copies the CUDApp attention-set/fill source shapes,
-compares hosted and freestanding output on deterministic randomized and boundary
-inputs, checks partial-write/refusal behavior and fixed/unsized views, compiles
-O0/O2 objects with an empty `nm -u` set and no TLS, and kills six mutations in
-the new Omega emitter path. It also checks a seeded-valid unsupported `part`
+`tests/freest_views.py` copies the CUDApp attention-set/fill, fixed launch-record
+and runtime-copy source shapes. It compares hosted and freestanding output on
+deterministic randomized and boundary inputs, checks partial-write/refusal
+behavior, exact-count and capacity/unsized views, pointer/result aliases and
+unchanged storage on admission refusal. It compiles O0/O2 objects with an empty
+`nm -u` set and no TLS, and kills seven mutations in the new Omega emitter
+path, including removal of the fixed-extent check. It also checks a seeded-valid unsupported `part`
 unit refuses without output. Run on the host after `tools/build.sh` with
 `OMEGA_SEED` and `OMEGA_SEEDED_OMC` configured; ctypes is test infrastructure,
 not an emitted-code dependency.

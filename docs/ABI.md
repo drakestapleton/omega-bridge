@@ -13,7 +13,10 @@ packed little-endian elements of 2, 4 and 4 bytes, respectively; `f32` is raw
 IEEE-754 bits, including NaN payloads and signed zero. Python conversion does
 not gain float support. The checked borrowed-view profile of `bridge-freest`
 shares this ABI and scalar float lowering without importing a hosted runtime;
-its original no-view scalar subset remains unchanged.
+its original no-view scalar subset remains unchanged. Borrowed signatures
+without an `om2` header require exact declared counts, like default hosted C.
+A seed-validated `om2` header selects hosted runtime-view capacities/unsized
+counts instead. Invalid extents or aliases return 32 before any writes.
 
 Python exports take the same scalar bits and array/count arguments, without the result pointer, and return (status, value). On failure value is None. uchar arrays must be bytearray and ulong arrays must be plain lists containing valid unsigned 64-bit integers. Signed arguments and results use canonical bits here too, not negative Python integers. The generated module checks argument types, values and lengths before entering Omega code.
 

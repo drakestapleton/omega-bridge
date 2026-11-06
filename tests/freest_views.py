@@ -21,10 +21,10 @@ def run(args, **kw):
     return p.stdout
 
 
-def emit(src, mode='c', hosted=False):
+def emit(src, mode='c', hosted=False, runtime=True):
     tool = 'bridge-seeded' if hosted else 'bridge-freest'
     args = [ROOT / 'tools' / tool]
-    if hosted:
+    if hosted and runtime:
         args.append('--runtime-views')
     return run([*args, mode, src])
 
@@ -265,7 +265,8 @@ def reference_views(t):
     for typ in ('uchar', 'ushort', 'uint', 'ulong', 'f32'):
         for unsized in (False, True):
             src = t / 'reference.om'
-            src.write_text(reference.unit(typ, unsized))
+            source = reference.unit(typ, unsized)
+            src.write_text(source if unsized else 'om2\n' + source)
             code, header = emit(src), emit(src, 'h')
             cap = 0 if unsized else 256
             name = 'reference-' + typ + ('-unsized' if unsized else '-fixed')
@@ -320,10 +321,97 @@ def mutants(t, src, args):
             raise AssertionError('survived emitter mutant ' + name)
 
 
+def pack_case(f, pn=32, an=32, alias=False, result_alias=False):
+    p, a, out = (U * 40)(*([17] * 40)), (C.c_uint32 * 40)(*([41] * 40)), U(99)
+    before = bytes(p), bytes(a)
+    result = C.cast(p, C.POINTER(U)) if result_alias else C.byref(out)
+    rc = f(result, p, pn, p if alias else a, an, 0, 0)
+    if pn != 32 or an != 32 or alias or result_alias:
+        assert rc == 32, ('fixed-view admission', pn, an, alias, result_alias, rc)
+        assert out.value == 99 and (bytes(p), bytes(a)) == before
+    else:
+        assert rc == 0 and out.value == 0
+    return rc, out.value, bytes(p), bytes(a)
+
+
+def fixed_profile(t):
+    src = ROOT / 'tests/freest-fixtures/attn_args.om'
+    code = emit(src)
+    assert code == emit(src) and emit(src, 'h') == emit(src, 'h')
+    hosted = build(t, 'fixed-args-host', emit(src, hosted=True, runtime=False), freest=False)
+    params = [P, U, P, U, U, U]
+    g = fn(hosted, 'av_pack', params)
+    for opt in ('0', '2'):
+        f = fn(build(t, 'fixed-args-free-' + opt, code, opt), 'av_pack', params)
+        assert pack_case(f, pn=31) == pack_case(g, pn=31)
+        for pn in (0, 1, 31, 32, 33):
+            for an in (31, 32, 33):
+                assert pack_case(f, pn, an) == pack_case(g, pn, an)
+        assert pack_case(f, alias=True) == pack_case(g, alias=True)
+        assert pack_case(f, result_alias=True) == pack_case(g, result_alias=True)
+    print('PASS fixed declared counts: attn_args p[31]/p[33] refuse 32 before writes; fixed aliases/result unchanged; hosted default differential')
+
+
+def runtime_aliases(t):
+    src = ROOT / 'tests/freest-fixtures/attn_buf.om'
+    params = [P, U, P, U, U]
+    g = fn(build(t, 'copy-alias-host', emit(src, hosted=True), freest=False), 'av_copy', params)
+    def call(f, sn, dn, n, offset, overlap=False, wrap=False, empty=False):
+        bank, out = (C.c_ubyte * 64)(*range(64)), U(99)
+        before = bytes(bank)
+        result = C.cast(bank, C.POINTER(U)) if overlap else C.byref(out)
+        s = None if empty else P(C.c_uint64(-2).value) if wrap else bank
+        d = None if empty else C.byref(bank, offset)
+        rc = f(result, s, sn, d, dn, n)
+        if rc == 32:
+            assert bytes(bank) == before
+        if rc:
+            assert out.value == 99
+        return rc, out.value, bytes(bank)
+    cases = (
+        ((0, 0, 0, 0), {'empty': True}, 0),
+        ((16, 16, 16, 1), {}, 32),
+        ((16, 16, 16, 16), {}, 0),
+        ((8, 8, 8, 16), {'overlap': True}, 32),
+        ((3, 3, 3, 16), {'wrap': True}, 32),
+        ((2, 2, 3, 16), {}, 3),
+    )
+    for opt in ('0', '2'):
+        f = fn(build(t, 'copy-alias-free-' + opt, emit(src), opt), 'av_copy', params)
+        for args, kw, expected in cases:
+            actual, reference = call(f, *args, **kw), call(g, *args, **kw)
+            assert actual == reference and actual[0] == expected
+    print('PASS runtime copy: overlap/result aliases/wrapping refuse32; adjacent ranges pass; bounds3 retains partial writes and result')
+
+
+def fixed_mutant(t):
+    original = (ROOT / 'src/toc.om').read_text()
+    old = 'uint64_t z=t==11?4:t==12?8:o_width(t)/8;return p&&n==want&&'
+    new = 'uint64_t z=t==11?4:t==12?8:o_width(t)/8;return p&&(want||1)&&'
+    runtime = next(line for line in original.splitlines() if line.startswith('text fsrun '))
+    assert runtime.count(old) == 1
+    mutated = original.replace(runtime, runtime.replace(old, new))
+    converter = t / 'converter-fixed-extent'
+    converter.write_bytes(run([os.environ['OMEGA_SEED']], input=mutated.encode()))
+    converter.chmod(0o755)
+    src = ROOT / 'tests/freest-fixtures/attn_args.om'
+    code = run([converter], input=b'W' + src.read_bytes())
+    f = fn(build(t, 'mutant-fixed-extent', code), 'av_pack', [P, U, P, U, U, U])
+    try:
+        pack_case(f, pn=31)
+    except AssertionError:
+        print('PASS killed emitter mutant fixed-extent-check')
+    else:
+        raise AssertionError('survived fixed-extent-check mutant')
+
+
 def main():
     assert not os.environ.get('FREEST_RUNNER'), 'ctypes differential runs on the host only'
     with tempfile.TemporaryDirectory(prefix='bridge-freest-views-') as td:
         t = Path(td)
+        fixed_profile(t)
+        runtime_aliases(t)
+        fixed_mutant(t)
         attention(t, 'attn_set', C.c_ubyte, C.c_uint64)
         attention(t, 'attn_fill', C.c_uint32, C.c_uint64)
         src, args = probes(t)

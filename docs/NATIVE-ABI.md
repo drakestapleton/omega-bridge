@@ -1351,10 +1351,13 @@ hosted checked runtime. `tools/bridge-freest c|h SOURCE.om` now additionally
 supports these borrowed-view signatures with the same checked ABI and refusal
 codes, using stack-local explicit status/depth propagation instead of
 TLS/setjmp/longjmp. Its generated object has an empty allowed undefined-symbol
-set: no libc/POSIX, TLS, int128, abort or printf imports. Both fixed-capacity
-and unsized views retain the count, bounds and alias semantics above, including
-partial writes before a refusal and result storage only on success. This does
-not extend `tools/native --freestanding` or change the hosted profile. A
+set: no libc/POSIX, TLS, int128, abort or printf imports. Units without `om2`
+retain exact declared counts, matching the default hosted checked profile;
+the seed-validated `om2` header selects numeric capacities and unsized runtime
+views, matching hosted `--runtime-views`. No invocation flag is required.
+Both preserve bounds and alias semantics, partial writes before a refusal and
+result storage only on success; argument refusal 32 changes neither result
+nor buffers. This does not extend `tools/native --freestanding` or change the hosted profile. A
 view-taking unit with an unsupported capability refuses without output and
 never retries the legacy scalar profile. See CAPABILITIES.md for the exact
 subset and `tests/freest_views.py` for differential/import/mutation acceptance.
