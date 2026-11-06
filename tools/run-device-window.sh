@@ -80,6 +80,7 @@ if [ "$dry" = 1 ]; then
   need "$cudapp/build/cubin_probe"; need "$mm_cubin"; need "$gqa_cubin"
   need "$here/conformance/run.sh"; need "$here/conformance/max_runner.py"
   need "$here/attach/torch/test_cudapp_torch.py"; need "$torchlib"
+  need "${MAXPY:-$HOME/workspace/maxinterop/venv/bin/python}"; need "$cudapp/build/libomega_gpu.a"
   echo "ROWS $n (2 cubin + 1 conformance + $pairs paired + 1 torch); GPU rows NOT_RUN"
   if [ "$missing" = 1 ]; then echo "DRY-RUN INCOMPLETE: build missing inputs before the window"; exit 1; fi
   echo "DRY-RUN PASS: plan complete, no device opened"
