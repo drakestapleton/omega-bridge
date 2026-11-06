@@ -699,7 +699,7 @@ run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loo
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
 context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
-compiler sha256 is `d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765`.
+compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -733,6 +733,18 @@ bind retires its token only after successful cleanup, otherwise quarantines it.
 No arbitrary syscall, executable mapping or GPU
 qualification is admitted. Traps do not implicitly release mappings.
 
+This strict AArch64 context profile additionally admits exactly these aien-gpu
+ABI1 `devctl` requests: INFO `0x80704110`/112 bytes, MEM_ALLOC
+`0xc0304121`/48, MEM_FREE `0xc0184122`/24, CHAN_CREATE `0xc0484123`/72,
+and CHAN_DESTROY `0xc0184124`/24. The whole request (including type, direction
+and encoded size) is allowlisted. The compiler's `seed/host/MAPPING.md` and
+`aien-ioctl-matrix.json` record the UAPI pin and Wolfram recomputation.
+No BOOT, ARENA_READ or RM_INIT request is added. Exact writable counts are
+required; short and long counts trap3 without changing a result output.
+Device identity, ABI/state and payload validation stay with the caller/driver.
+This is a trust-surface draft: **Drake must approve the contract before merge**.
+It does not authorize opening a device or establish driver/GPU behavior.
+
 CPU-only qualification: `python3 tests/native/v2/dev/run.py [OUTDIR]`, also called by the
 v2 suite, compares FIONREAD on a pipe and three ioctl paths on `/dev/null` against libc;
 maps a memfd and publishes payload plus doorbell to a C consumer thread; checks stale
@@ -750,6 +762,14 @@ production generation hashes the actual compiler. This is host evidence only;
 chip and NVIDIA driver behavior are NOT_RUN. The runner needs the compiler source
 beside the selected fixpoint binary (or `OMEGA_NATIVE_OMC2_SOURCE` explicitly) and
 first confirms that source rebuilds the exact selected compiler fingerprint.
+
+The additional `aien.c` caller compares all five requests against libc on fd-1
+and checks short/long counts using an oversized backing view, so generic view
+bounds cannot conceal a missing exact-length guard. Its guard-removal mutant
+must fail specifically at the short-count assertion (exit42), not merely exit
+nonzero. This qualifies AArch64 function-mode execution only. X86 kernel,
+driver and hardware integration remain NOT_RUN; the separate compiler program
+gate labels its QEMU results EMULATED.
 
 #### Function-table export design (PROPOSED, not implemented)
 

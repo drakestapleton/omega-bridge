@@ -81,6 +81,12 @@ A worked integration: [examples/deepinfer](examples/deepinfer/README.md) replace
 
 `tools/native --host` admits nine OM-2 file/identity words, three clocks and twelve bounded device words with the staged context-format compiler. Without the flag every host word is refused. Mapping libraries retain default128-slot exports and add C exports selecting explicit contexts with capacity1..4098. Owned fixed bind replaces only a PROT_NONE reservation; failure retires the token after successful cleanup or quarantines its droppable owner after cleanup failure. This is a **draft contract requiring Drake approval before merge**. Compiler custody, generation ownership and destruction rules are in `docs/NATIVE-ABI.md`.
 
+The staged AArch64 profile also admits five exact aien-gpu ABI1 ioctl requests,
+not the whole `'A'` family. CPU-only callers use fd-1 and check exact-length
+guards against libc; device, driver and GPU integration remain NOT_RUN.
+This trust-surface draft also requires Drake approval before merge. See the
+exact compiler fingerprint and request list in `docs/NATIVE-ABI.md`.
+
 The native target defaults to `aarch64linux`. Hosted x86-64 SysV Linux bindings
 are selected explicitly; there is no build-host architecture inference:
 
