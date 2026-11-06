@@ -15,6 +15,8 @@ OMC2=${OMEGA_NATIVE_OMC2:?set OMEGA_NATIVE_OMC2 to omega-mv hoist/865-main @7286
 HOST_OMC2=${OMEGA_NATIVE_HOST_OMC2:?set OMEGA_NATIVE_HOST_OMC2 to omega-mv #1008 @2992a68b seed/out/omc}
 OMC2_PIN=078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7
 HOST_OMC2_PIN=c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911
+DEVICE_OMC2=${OMEGA_NATIVE_DEVICE_OMC2:?set OMEGA_NATIVE_DEVICE_OMC2 to the context-format device compiler}
+DEVICE_OMC2_PIN=b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195
 export OMEGA_NATIVE_OMC OMEGA_NATIVE_OMC2="$OMC2"
 got=$(sha256sum < "$OMC" | cut -d' ' -f1)
 [ "$got" = "$PIN" ] || { echo "FAIL omc sha256 $got, pinned $PIN"; exit 1; }
@@ -23,6 +25,8 @@ for role in hoist host; do
   digest=$(sha256sum < "$compiler" | cut -d' ' -f1)
   [ "$digest" = "$pin" ] || { echo "FAIL $role OM-2 compiler sha256 $digest, pinned $pin"; exit 1; }
 done
+digest=$(sha256sum < "$DEVICE_OMC2" | cut -d' ' -f1)
+[ "$digest" = "$DEVICE_OMC2_PIN" ] || { echo "FAIL device OM-2 compiler sha256 $digest, pinned $DEVICE_OMC2_PIN"; exit 1; }
 rm -rf "$O"; mkdir -p "$O"
 fails=0; notrun=""
 pass() { echo "PASS $1"; }
@@ -528,14 +532,14 @@ if [ "$(diff "$ROOT/src/native.om" "$M/native.om" | grep -c '^<' || true)" = 1 ]
   if [ $rc = 0 ]; then pass "mutant hscan-off caught: paren case exits 0 without host (the check above wants 110)"
   else fail "mutant hscan-off not caught (exit $rc)"; fi
 else fail "mutant hscan-off did not apply"; fi
-if python3 "$T/test_single_edit.py" "$O/single-edit" > "$O/single-edit.log" 2>&1; then
+if OMEGA_NATIVE_OMC2="$DEVICE_OMC2" python3 "$T/test_single_edit.py" "$O/single-edit" > "$O/single-edit.log" 2>&1; then
   cat "$O/single-edit.log"
   pass "single-edit spans: four profiles, exact initialization counts and warning mutant"
 else
   cat "$O/single-edit.log"
   fail "single-edit span qualification"
 fi
-if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
+if OMEGA_NATIVE_OMC2="$DEVICE_OMC2" python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
   cat "$O/device.log"
   pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls, 5 ioctl controls and 11 mutants"
 else

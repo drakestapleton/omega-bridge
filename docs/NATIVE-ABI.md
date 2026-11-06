@@ -869,15 +869,6 @@ function and can be linked into a freestanding binding. The prototypes stay thos
 memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in the seeded compiler
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
-<<<<<<< HEAD
-**Host words** (`tools/native --host`; omega-mv #1008, `fn hostval` in `seed/omc/omc.om`). The OM-2
-compiler of omega-mv #1008 (historically tested head `78fa7ec3`: omc sha256
-`3988c31f9697a01f1436b7a75f6c956b37bc5301155b3ec8ca1b06b92118f7c4`; section 11 now uses
-`2992a68b7a3bc1fa8b322924c3b3e786bebc9ee4`, rebuilt and exercised with sha256
-`c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911`)
-lets an OM-2 function unit use nine host words: `fclose fopen fstat stat getuid geteuid getgid getegid
-lstat`. Every other host word stays refused in function mode by the compiler, and OM-1 units get none.
-=======
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
 context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
 compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
@@ -885,7 +876,6 @@ It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid g
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
 Other host words stay refused in function mode. OM-1 units get none.
->>>>>>> origin/main
 The bridge admits such a unit only when the caller asks: without `--host`, a unit whose source names any
 of the host words (outside a note line) is refused with status110 and nothing is installed; with
 `--host`, these words are admitted in an OM-2 unit and every other host word, or any host word in an
@@ -903,9 +893,6 @@ the unit closes it, and a trap between `fopen` and `fclose` leaks it (write unit
 them can trap). Out buffers still live on the Omega stack until the copy after status 0: a unit that
 returns a secret leaves a copy there until the thread's next call overwrites it.
 
-<<<<<<< HEAD
-### AArch64 qualification
-=======
 Generate one native library per architecture from all device-word units in one
 invocation; multiple `.om` inputs are supported:
 
@@ -1096,7 +1083,6 @@ claimed by this bridge.
 
 
 ### AArch64 qualification (`OMEGA_NATIVE_OMC=<seed omc> OMEGA_NATIVE_OMC2=<OM-2 omc> sh tests/native/v2/run.sh [measure]`)
->>>>>>> origin/main
 
 Current invocation (all callers require their toolchains on `PATH`):
 
@@ -1104,16 +1090,19 @@ Current invocation (all callers require their toolchains on `PATH`):
 OMEGA_NATIVE_OMC=/path/to/pinned-generator-omc \
 OMEGA_NATIVE_OMC2=/path/to/omega-hoist/seed/out/omc \
 OMEGA_NATIVE_HOST_OMC2=/path/to/omega-host/seed/out/omc \
+OMEGA_NATIVE_DEVICE_OMC2=/path/to/context-compiler/seed/out/omc \
+OMEGA_NATIVE_OMC2_SOURCE=/path/to/context-compiler/seed/omc/omc.om \
 sh tests/native/v2/run.sh # optional argument: measure
 ```
 
-`OMEGA_NATIVE_OMC` retains the `734f0a39...` pin above. The runner checks both OM-2 digests before
+`OMEGA_NATIVE_OMC` retains the `734f0a39...` pin above. The runner checks all three OM-2 digests before
 building or replacing its output directory:
 
 | Role | omega-mv source | Required `seed/out/omc` sha256 |
 |---|---|---|
 | ABI and loop hoisting (`OMEGA_NATIVE_OMC2`) | `hoist/865-main` @ `7286d61d23c2b92ef6606c6b66072335e6a09813` (#865 port onto main `9920aab1`) | `078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7` |
 | Function-mode host subset (`OMEGA_NATIVE_HOST_OMC2`) | `feat/om2-fn-host-words` @ `2992a68b7a3bc1fa8b322924c3b3e786bebc9ee4` (#1008; feature introduced by `dbc72448`) | `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911` |
+| Device and single-edit phases (`OMEGA_NATIVE_DEVICE_OMC2`) | Context-format compiler described above; source supplied with `OMEGA_NATIVE_OMC2_SOURCE` for mutant rebuilding | `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195` |
 
 Rebuild each compiler from its own checkout, on AArch64 Linux. The script grows seed0, hex1, asm2,
 and om4, then requires om4-built, self-built, and second-self-built compilers to match:
@@ -1134,6 +1123,8 @@ identity. Its host-free `--host` parity control still uses the hoist compiler on
 so all nine files must remain byte-identical. No hoist, refusal, identity, caller, or mutant
 expectation is relaxed. See `evidence/native-v2-compiler-profile/` for the full PASS and pin-refusal
 controls.
+The single-edit and device phases explicitly select the context compiler; they do not
+inherit the ABI/hoist compiler. Its source must rebuild the exact selected fingerprint.
 
 The older PASS at bridge `2954d46` with compiler `13ce76c2...`, and the original freestanding PASS
 with `2c824805...`, exercised older runners, not this feature set. The hoist gate entered bridge
