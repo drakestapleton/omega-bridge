@@ -1,0 +1,438 @@
+INFO control evidence: ~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863
+PASS failed-toolchain control ZIG
+PASS failed-toolchain control GO
+PASS missing Zig and Go refuse aggregate PASS (#34)
+PASS unknown OMEGA_NATIVE_X86_EXEC refused before any caller ran
+PASS known-bad QEMU refused before any caller ran
+PASS Python is ELF64 x86-64, not the host interpreter
+PASS generator compiler pin
+PASS x86 compiler pin
+INFO qemu executable=~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64
+INFO qemu sha256=f06a88cc85fad35abf71ad9ca49ec3caa966a896aef2c5839124081429b6d3f4
+INFO qemu version=qemu-x86_64 version 10.0.14
+INFO qemu oracle maps ok
+INFO qemu oracle sigframe ok
+INFO x86 compiler sha256=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
+INFO generator compiler sha256=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
+PASS x86 Python interpreter and ctypes runtime
+PASS tools/native built mixed OM-1/OM-2 x86 library and all bindings
+PASS x86 floor uses actual usable stack base, independent of out carve
+PASS library ELF machine is x86-64
+PASS original source/compiler identity madd
+PASS source snapshot excludes target directive madd
+PASS compiler bytes reproduce madd
+PASS embedded bytes unchanged madd
+PASS original source/compiler identity vec
+PASS source snapshot excludes target directive vec
+PASS compiler bytes reproduce vec
+PASS six-byte JMP/NOP entry slots vec
+PASS independent x86 instruction oracle vec
+PASS embedded bytes unchanged vec
+PASS original source/compiler identity lay
+PASS source snapshot excludes target directive lay
+PASS compiler bytes reproduce lay
+PASS six-byte JMP/NOP entry slots lay
+PASS independent x86 instruction oracle lay
+PASS embedded bytes unchanged lay
+PASS original source/compiler identity one
+PASS source snapshot excludes target directive one
+PASS compiler bytes reproduce one
+PASS embedded bytes unchanged one
+PASS exact public ABI symbol set
+PASS all runtime/code/entry symbols private
+PASS no caller hand-declares Omega ABI
+PASS target-independent declarations h
+PASS target-independent declarations python
+PASS target-independent declarations rust
+PASS target-independent declarations zig
+PASS target-independent declarations go
+PASS target-independent declarations api
+PASS target-independent declarations apih
+PASS target-independent declarations apic
+PASS AArch64 byte parity f637021 big.om c
+PASS AArch64 byte parity f637021 big.om h
+PASS AArch64 byte parity f637021 big.om python
+PASS AArch64 byte parity f637021 big.om rust
+PASS AArch64 byte parity f637021 big.om zig
+PASS AArch64 byte parity f637021 big.om go
+PASS AArch64 byte parity f637021 big.om api
+PASS AArch64 byte parity f637021 big.om apih
+PASS AArch64 byte parity f637021 big.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0080.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0081.log
+PASS AArch64 byte parity f637021 big.om freest
+PASS AArch64 byte parity f637021 fill.om c
+PASS AArch64 byte parity f637021 fill.om h
+PASS AArch64 byte parity f637021 fill.om python
+PASS AArch64 byte parity f637021 fill.om rust
+PASS AArch64 byte parity f637021 fill.om zig
+PASS AArch64 byte parity f637021 fill.om go
+PASS AArch64 byte parity f637021 fill.om api
+PASS AArch64 byte parity f637021 fill.om apih
+PASS AArch64 byte parity f637021 fill.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0100.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0101.log
+PASS AArch64 byte parity f637021 fill.om freest
+PASS AArch64 byte parity f637021 fsum.om c
+PASS AArch64 byte parity f637021 fsum.om h
+PASS AArch64 byte parity f637021 fsum.om python
+PASS AArch64 byte parity f637021 fsum.om rust
+PASS AArch64 byte parity f637021 fsum.om zig
+PASS AArch64 byte parity f637021 fsum.om go
+PASS AArch64 byte parity f637021 fsum.om api
+PASS AArch64 byte parity f637021 fsum.om apih
+PASS AArch64 byte parity f637021 fsum.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0120.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0121.log
+PASS AArch64 byte parity f637021 fsum.om freest
+PASS AArch64 byte parity f637021 g1/calc.lowered.om c
+PASS AArch64 byte parity f637021 g1/calc.lowered.om h
+PASS AArch64 byte parity f637021 g1/calc.lowered.om python
+PASS AArch64 byte parity f637021 g1/calc.lowered.om rust
+PASS AArch64 byte parity f637021 g1/calc.lowered.om zig
+PASS AArch64 byte parity f637021 g1/calc.lowered.om go
+PASS AArch64 byte parity f637021 g1/calc.lowered.om api
+PASS AArch64 byte parity f637021 g1/calc.lowered.om apih
+PASS AArch64 byte parity f637021 g1/calc.lowered.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0140.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0141.log
+PASS AArch64 byte parity f637021 g1/calc.lowered.om freest
+PASS AArch64 byte parity f637021 g1/calc.om c
+PASS AArch64 byte parity f637021 g1/calc.om h
+PASS AArch64 byte parity f637021 g1/calc.om python
+PASS AArch64 byte parity f637021 g1/calc.om rust
+PASS AArch64 byte parity f637021 g1/calc.om zig
+PASS AArch64 byte parity f637021 g1/calc.om go
+PASS AArch64 byte parity f637021 g1/calc.om api
+PASS AArch64 byte parity f637021 g1/calc.om apih
+PASS AArch64 byte parity f637021 g1/calc.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0160.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0161.log
+PASS AArch64 byte parity f637021 g1/calc.om freest
+PASS AArch64 byte parity f637021 halve.om c
+PASS AArch64 byte parity f637021 halve.om h
+PASS AArch64 byte parity f637021 halve.om python
+PASS AArch64 byte parity f637021 halve.om rust
+PASS AArch64 byte parity f637021 halve.om zig
+PASS AArch64 byte parity f637021 halve.om go
+PASS AArch64 byte parity f637021 halve.om api
+PASS AArch64 byte parity f637021 halve.om apih
+PASS AArch64 byte parity f637021 halve.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0180.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0181.log
+PASS AArch64 byte parity f637021 halve.om freest
+PASS AArch64 byte parity f637021 hsum.om c
+PASS AArch64 byte parity f637021 hsum.om h
+PASS AArch64 byte parity f637021 hsum.om python
+PASS AArch64 byte parity f637021 hsum.om rust
+PASS AArch64 byte parity f637021 hsum.om zig
+PASS AArch64 byte parity f637021 hsum.om go
+PASS AArch64 byte parity f637021 hsum.om api
+PASS AArch64 byte parity f637021 hsum.om apih
+PASS AArch64 byte parity f637021 hsum.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0200.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0201.log
+PASS AArch64 byte parity f637021 hsum.om freest
+PASS AArch64 byte parity f637021 madd.om c
+PASS AArch64 byte parity f637021 madd.om h
+PASS AArch64 byte parity f637021 madd.om python
+PASS AArch64 byte parity f637021 madd.om rust
+PASS AArch64 byte parity f637021 madd.om zig
+PASS AArch64 byte parity f637021 madd.om go
+PASS AArch64 byte parity f637021 madd.om api
+PASS AArch64 byte parity f637021 madd.om apih
+PASS AArch64 byte parity f637021 madd.om apic
+PASS AArch64 byte parity f637021 madd.om freest
+PASS AArch64 byte parity f637021 mix.om c
+PASS AArch64 byte parity f637021 mix.om h
+PASS AArch64 byte parity f637021 mix.om python
+PASS AArch64 byte parity f637021 mix.om rust
+PASS AArch64 byte parity f637021 mix.om zig
+PASS AArch64 byte parity f637021 mix.om go
+PASS AArch64 byte parity f637021 mix.om api
+PASS AArch64 byte parity f637021 mix.om apih
+PASS AArch64 byte parity f637021 mix.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0240.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0241.log
+PASS AArch64 byte parity f637021 mix.om freest
+PASS AArch64 byte parity f637021 smadd.om c
+PASS AArch64 byte parity f637021 smadd.om h
+PASS AArch64 byte parity f637021 smadd.om python
+PASS AArch64 byte parity f637021 smadd.om rust
+PASS AArch64 byte parity f637021 smadd.om zig
+PASS AArch64 byte parity f637021 smadd.om go
+PASS AArch64 byte parity f637021 smadd.om api
+PASS AArch64 byte parity f637021 smadd.om apih
+PASS AArch64 byte parity f637021 smadd.om apic
+PASS AArch64 byte parity f637021 smadd.om freest
+PASS AArch64 byte parity f637021 spin.om c
+PASS AArch64 byte parity f637021 spin.om h
+PASS AArch64 byte parity f637021 spin.om python
+PASS AArch64 byte parity f637021 spin.om rust
+PASS AArch64 byte parity f637021 spin.om zig
+PASS AArch64 byte parity f637021 spin.om go
+PASS AArch64 byte parity f637021 spin.om api
+PASS AArch64 byte parity f637021 spin.om apih
+PASS AArch64 byte parity f637021 spin.om apic
+PASS AArch64 byte parity f637021 spin.om freest
+PASS AArch64 byte parity f637021 v2/fsout.om c
+PASS AArch64 byte parity f637021 v2/fsout.om h
+PASS AArch64 byte parity f637021 v2/fsout.om python
+PASS AArch64 byte parity f637021 v2/fsout.om rust
+PASS AArch64 byte parity f637021 v2/fsout.om zig
+PASS AArch64 byte parity f637021 v2/fsout.om go
+PASS AArch64 byte parity f637021 v2/fsout.om api
+PASS AArch64 byte parity f637021 v2/fsout.om apih
+PASS AArch64 byte parity f637021 v2/fsout.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0300.log
+PASS AArch64 freest v2/fsout.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/hoist.om c
+PASS AArch64 byte parity f637021 v2/hoist.om h
+PASS AArch64 byte parity f637021 v2/hoist.om python
+PASS AArch64 byte parity f637021 v2/hoist.om rust
+PASS AArch64 byte parity f637021 v2/hoist.om zig
+PASS AArch64 byte parity f637021 v2/hoist.om go
+PASS AArch64 byte parity f637021 v2/hoist.om api
+PASS AArch64 byte parity f637021 v2/hoist.om apih
+PASS AArch64 byte parity f637021 v2/hoist.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0320.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0321.log
+PASS AArch64 freest v2/hoist.om: refused by f637021 and now (exit 110, no output)
+PASS AArch64 byte parity f637021 v2/lay.om c
+PASS AArch64 byte parity f637021 v2/lay.om h
+PASS AArch64 byte parity f637021 v2/lay.om python
+PASS AArch64 byte parity f637021 v2/lay.om rust
+PASS AArch64 byte parity f637021 v2/lay.om zig
+PASS AArch64 byte parity f637021 v2/lay.om go
+PASS AArch64 byte parity f637021 v2/lay.om api
+PASS AArch64 byte parity f637021 v2/lay.om apih
+PASS AArch64 byte parity f637021 v2/lay.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0340.log
+PASS AArch64 freest v2/lay.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/one.om c
+PASS AArch64 byte parity f637021 v2/one.om h
+PASS AArch64 byte parity f637021 v2/one.om python
+PASS AArch64 byte parity f637021 v2/one.om rust
+PASS AArch64 byte parity f637021 v2/one.om zig
+PASS AArch64 byte parity f637021 v2/one.om go
+PASS AArch64 byte parity f637021 v2/one.om api
+PASS AArch64 byte parity f637021 v2/one.om apih
+PASS AArch64 byte parity f637021 v2/one.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0360.log
+PASS AArch64 freest v2/one.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/sha256-om2.om c
+PASS AArch64 byte parity f637021 v2/sha256-om2.om h
+PASS AArch64 byte parity f637021 v2/sha256-om2.om python
+PASS AArch64 byte parity f637021 v2/sha256-om2.om rust
+PASS AArch64 byte parity f637021 v2/sha256-om2.om zig
+PASS AArch64 byte parity f637021 v2/sha256-om2.om go
+PASS AArch64 byte parity f637021 v2/sha256-om2.om api
+PASS AArch64 byte parity f637021 v2/sha256-om2.om apih
+PASS AArch64 byte parity f637021 v2/sha256-om2.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0380.log
+PASS AArch64 freest v2/sha256-om2.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om c
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om h
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om python
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om rust
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om zig
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om go
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om api
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om apih
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0400.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0401.log
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om freest
+PASS AArch64 byte parity f637021 v2/vec.om c
+PASS AArch64 byte parity f637021 v2/vec.om h
+PASS AArch64 byte parity f637021 v2/vec.om python
+PASS AArch64 byte parity f637021 v2/vec.om rust
+PASS AArch64 byte parity f637021 v2/vec.om zig
+PASS AArch64 byte parity f637021 v2/vec.om go
+PASS AArch64 byte parity f637021 v2/vec.om api
+PASS AArch64 byte parity f637021 v2/vec.om apih
+PASS AArch64 byte parity f637021 v2/vec.om apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0420.log
+PASS AArch64 freest v2/vec.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v1-set c
+PASS AArch64 byte parity f637021 v1-set h
+PASS AArch64 byte parity f637021 v1-set python
+PASS AArch64 byte parity f637021 v1-set rust
+PASS AArch64 byte parity f637021 v1-set zig
+PASS AArch64 byte parity f637021 v1-set go
+PASS AArch64 byte parity f637021 v1-set api
+PASS AArch64 byte parity f637021 v1-set apih
+PASS AArch64 byte parity f637021 v1-set apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0440.log
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0441.log
+PASS AArch64 byte parity f637021 v1-set freest
+PASS AArch64 byte parity f637021 v2-set c
+PASS AArch64 byte parity f637021 v2-set h
+PASS AArch64 byte parity f637021 v2-set python
+PASS AArch64 byte parity f637021 v2-set rust
+PASS AArch64 byte parity f637021 v2-set zig
+PASS AArch64 byte parity f637021 v2-set go
+PASS AArch64 byte parity f637021 v2-set api
+PASS AArch64 byte parity f637021 v2-set apih
+PASS AArch64 byte parity f637021 v2-set apic
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0460.log
+PASS AArch64 freest v2-set: f637021 refused OM-2, now accepted
+PASS c caller built
+PASS c caller EMULATED
+PASS cpp caller built
+PASS cpp caller EMULATED
+PASS go caller built
+PASS go caller EMULATED
+PASS python caller EMULATED
+PASS rust caller built
+PASS rust caller EMULATED
+PASS rust-2024 caller EMULATED
+PASS zig caller built
+PASS zig caller EMULATED
+PASS SysV AMD64 saved-register oracle EMULATED
+PASS stale source mutation changes bytes
+PASS stale h generated
+PASS stale python generated
+INFO exit=3 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0480.log
+PASS stale C identity refused
+PASS fresh C identity control
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0483.log
+PASS stale Python import refused for identity
+PASS v1 refusal binding generated h
+PASS v1 refusal binding generated python
+PASS v1 refusal binding generated rust
+PASS v1 refusal binding generated zig
+PASS v1 refusal binding generated go
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0490.log
+PASS c refuses old v1 symbol
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0491.log
+PASS cpp refuses old v1 symbol
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0492.log
+PASS go refuses old v1 symbol
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0493.log
+PASS python refuses old v1 symbol
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0494.log
+PASS rust refuses old v1 symbol
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0495.log
+PASS zig refuses old v1 symbol
+PASS generator accepts refusal control
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0497.log
+PASS generator refuses missing identity
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0498.log
+PASS generator refuses short digest
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0499.log
+PASS generator refuses nonhex digest
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0500.log
+PASS generator refuses invalid unit name
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0501.log
+PASS generator refuses repeated unit
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0502.log
+PASS generator refuses repeated export
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0503.log
+PASS generator refuses diag
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0504.log
+PASS generator refuses eight slots
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0505.log
+PASS generator refuses unknown layout
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0506.log
+PASS generator refuses oversized out
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0507.log
+PASS generator refuses uint scalar
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0508.log
+PASS generator refuses uint result
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0509.log
+PASS generator refuses reserved len name
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0510.log
+PASS generator refuses short six-byte entry table
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0511.log
+PASS generator refuses unknown c-type layout
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0512.log
+PASS generator refuses argument vector []
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0513.log
+PASS generator refuses argument vector ['java', 'x86linux']
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0514.log
+PASS generator refuses argument vector ['c', 'unknown']
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0515.log
+PASS generator refuses argument vector ['c', 'x86linux', 'extra']
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0516.log
+PASS mismatched x86 compiler refuses before creating outputs
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0518.log
+PASS mismatched x86 compiler preserves previous outputs
+INFO exit=110 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0519.log
+PASS tools/native refusal preserves previous outputs and removes scratch
+PASS wrap mutant generated c
+PASS wrap mutant generated h
+PASS wrap mutant differs
+INFO exit=-11 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0525.log
+PASS wrap mutant caught by existing boundary oracle
+PASS overlap mutant generated c
+PASS overlap mutant generated h
+PASS overlap mutant differs
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0531.log
+PASS overlap mutant caught by existing boundary oracle
+PASS outcopy mutant generated c
+PASS outcopy mutant generated h
+PASS outcopy mutant differs
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0537.log
+PASS outcopy mutant caught by existing boundary oracle
+PASS private fixture generated madd
+PASS separate object private locals madd
+PASS private fixture generated smadd
+PASS separate object private locals smadd
+PASS separate bindings and TLS isolation EMULATED
+PASS private fixture generated madd
+PASS private fixture generated smadd
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0555.log
+PASS global helper mutant rejected at link
+PASS prototype-only API has no libc imports
+PASS out-of-line API owns abort and definitions
+PASS inline API import negative control
+PASS out-of-line API EMULATED
+INFO exit=-6 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0565.log
+PASS out-of-line API trap aborts
+PASS apih API mutant generated
+PASS prototype-only API mutant caught
+PASS api API mutant generated
+PASS inline API mutant caught
+PASS nested explicit trap uses ESI and runtime table slot 2
+PASS legacy basic write remains permitted in bare code
+INFO exit=9 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0576.log
+PASS advanced bare host helper remains compiler refusal 9
+PASS trap control generated c
+PASS trap control generated h
+PASS trap: status 5, sentinel, saved regs and subsequent call EMULATED
+PASS zero-code control generated c
+PASS zero-code control generated h
+PASS zero-code: status 34, sentinel, saved regs and subsequent call EMULATED
+PASS wrong-slot control generated c
+PASS wrong-slot control generated h
+PASS wrong-slot: status 34, sentinel, saved regs and subsequent call EMULATED
+PASS xsave-stack control generated c
+PASS xsave control bounds only owned runtime stack
+PASS xsave-stack control generated h
+PASS xsave-stack: status 6, sentinel, saved regs and subsequent call EMULATED
+PASS freestanding result-store mutant applies once to xfasm
+PASS freestanding-x86 object is x86-64 with only GPU_FS_LINK imports
+PASS freestanding x86 epoch/MAX trap, nested and signed trap, four threads EMULATED
+PASS freestanding-x86-mutant object is x86-64 with only GPU_FS_LINK imports
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0604.log
+PASS freestanding x86 result-store mutant caught by caller EMULATED
+PASS freestanding-om2-x86 omega_native.o is x86-64 ELF
+PASS freestanding-om2-x86 omega_api_defs.o is x86-64 ELF
+PASS freestanding-om2-x86 objects import only GPU_FS_LINK names
+PASS freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED
+INFO exit=-4 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0612.log
+PASS freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED
+PASS freestanding-om2-x86-mutant omega_native.o is x86-64 ELF
+PASS freestanding-om2-x86-mutant omega_api_defs.o is x86-64 ELF
+PASS freestanding-om2-x86-mutant objects import only GPU_FS_LINK names
+PASS freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED
+PASS direct floor oracle generated c
+PASS direct floor oracle generated h
+PASS direct floor oracle finds one true-floor argument
+PASS actual R15 mapping floor with ABI-v2 out buffer EMULATED
+INFO exit=1 log=~/work/cudastack/lanes/BridgeViews/build/native-x86-controls/20261106T042955Z-3730863/positive/0625.log
+PASS carved-top floor mutant rejected without crash EMULATED
+NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)
+NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)
+NATIVE-X86 CONTROLS PASS (EMULATED; native x86 NOT_RUN)

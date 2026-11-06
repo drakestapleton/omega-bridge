@@ -284,6 +284,7 @@ elements, 2-byte alignment), for example binary16 bits that the Omega code conve
 declarations stay `void *` / `const void *`; the generated library checks the element size, alignment,
 length and overlap. Python ctypes uses `c_float` and `c_uint16`. Rust and Zig declarations type these
 arrays as byte pointers (`*mut u8` / `*const u8`, Zig `?[*]u8`); Go stays `unsafe.Pointer`.
+
 `OMEGA_NATIVE_OMC=<seed omc> sh tests/native/kinds.sh` binds `fsum.om` and `halve.om`, compares every
 lane to a C `_Float16` oracle, refuses misaligned, wrong-length, overlapping and null arrays (status
 32), and requires a mutant that changes fsum's `add` to `sub` to fail. The same script calls both units
@@ -294,6 +295,60 @@ compiler enters function-mode code at the unit's last function (the leading entr
 binding exports that one and the earlier functions stay private helpers, called directly inside the
 embedded code, with any Omega types. Only the last function's signature must be supported
 (`tests/native/hsum.om`: two helpers, one of which traps).
+
+### Additive public float scalar profile
+
+`tools/native --float OUTDIR unit.om...` selects the exact seeded compiler
+omega-mv `e5b32567` for OM-1 units through `OMEGA_NATIVE_FLOAT_OMC`, sha256
+`2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`.
+The baseline `OMEGA_NATIVE_OMC` still builds the generator and its pin does not
+change. Compiler custody records the selected digest in `work/ident.txt`.
+The profile is hosted AArch64 only; `--float --freestanding` and
+`--float --target x86linux` refuse before installing outputs.
+Direct framed-generator use must likewise select the optional `float` argument
+(or `fhost` with the existing host-word capability). Without it, every binding
+mode refuses public float signatures with exit 110 and no stdout. The checked
+wrapper selects these tokens; it does not broaden the default profile.
+
+`--float-next` is an explicit draft profile, selected through
+`OMEGA_NATIVE_FLOAT_NEXT_OMC`; it pins the omega-mv #1049 candidate at
+`7e93ca8e29b3fe81314a88c9f1cb70666fca27f5`, executable sha256
+`d89bdc08ca21ea9726f1117adc791f683287d3698ea112a9db5519df2e79aeec`.
+It adds the compiler's scalar `fma` and correctly rounded decimal literals;
+it has the same hosted AArch64 OM-1 restriction. It is not an implicit refresh
+of the e5, OM-2, baseline generator, or BridgeHost's integrated compiler pins.
+
+Public parameters/results may be `f32` or `f64` in addition to the existing
+integer signatures. C uses `float`/`double`, Rust and Zig `f32`/`f64`, Go
+`float32`/`float64`, and Python ctypes `c_float`/`c_double`. The result pointer
+has the matching scalar type. No arithmetic conversion is used for the native
+frame: the adapter copies the IEEE bits to/from its canonical integer slots.
+A float result occupies 4 bytes, not 8, for alignment, overlap and store checks;
+a double occupies 8. Invalid arguments and traps leave the result unchanged.
+Python callers can pass a ctypes scalar and inspect result storage with
+`from_buffer_copy` to retain signaling-NaN payloads without Python float conversion.
+The caller must retain the seeded floating environment (round-to-nearest-even,
+subnormals enabled); changing FPCR or using fast-math is outside the contract.
+
+`tests/native/float.py` calls the same f32/f64 identity units from C, Python,
+Rust, Zig and Go, comparing raw NaN payload, signed-zero, denormal and infinity
+bits. It also checks mixed f32 scalar/view/edit frame slots, array counts, result
+and mutable-view alias refusals, null results, unsupported profile combinations
+before output, unprofiled framed-generator refusals, explicit `--host` C
+marshalling, and kills one result-marshalling mutant per float width. Missing
+language toolchains are explicitly NOT_RUN, not PASS.
+OM-2/v2 float signatures and freestanding floats remain outside this profile.
+
+Run both profiles with the baseline generator compiler and available toolchains:
+
+```sh
+export OMEGA_NATIVE_OMC=/path/to/baseline-734f0a39-omc
+export OMEGA_NATIVE_FLOAT_OMC=/path/to/e5b32567-omc
+export OMEGA_NATIVE_FLOAT_NEXT_OMC=/path/to/draft-1049-omc
+# RUSTC, ZIG and GO may name installed executables not on PATH.
+bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 python3 tests/native/float.py
+bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 env OMEGA_NATIVE_FLOAT_PROFILE=next python3 tests/native/float.py
+```
 
 ## Freestanding integer-scalar output
 

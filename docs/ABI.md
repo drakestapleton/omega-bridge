@@ -4,6 +4,15 @@ A unit with no main is a library. Its generated public functions are named omega
 
 C exports return uint32_t status and take a first uint64_t *result argument. Each scalar argument occupies uint64_t, holding the canonical bits of its declared type. Signed negative inputs use sign-extended two's-complement bits. Arrays cross as void * followed by uint64_t element count; exported arrays are limited to uchar and ulong. Output scalars are written only on success; void functions write zero. Read the generated declarations directly, as examples/caller.c does. ABI v0 is experimental and has no compatibility promise.
 
+The additive `tools/bridge-seeded c|h` profile keeps integer scalars in this
+canonical-bit ABI but also exposes `f32` as C `float` and `f64` as C `double`,
+including a correspondingly typed result pointer. It admits `ushort`, `uint`
+and `f32` view/edit arrays in addition to uchar/ulong. Arrays still cross as
+borrowed `void *`/`const void *` and an exact element count. Their storage is
+packed little-endian elements of 2, 4 and 4 bytes, respectively; `f32` is raw
+IEEE-754 bits, including NaN payloads and signed zero. No array or scalar float
+support is added to Python conversion or the import-free `bridge-freest` profile.
+
 Python exports take the same scalar bits and array/count arguments, without the result pointer, and return (status, value). On failure value is None. uchar arrays must be bytearray and ulong arrays must be plain lists containing valid unsigned 64-bit integers. Signed arguments and results use canonical bits here too, not negative Python integers. The generated module checks argument types, values and lengths before entering Omega code.
 
 Status zero is success. Runtime statuses 1 through 7 are the language traps (overflow, divide-by-zero, bounds, loop bound, conversion, resource, shift). Status 8 rejects invalid foreign arguments; status 9 rejects reentry on the active boundary. C catches internal traps with setjmp/longjmp entirely inside the exported wrapper; Python catches a private runtime exception. Neither mechanism crosses the caller boundary. Program mode continues to exit on traps.

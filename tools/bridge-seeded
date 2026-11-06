@@ -1,15 +1,28 @@
 #!/bin/sh
-# Additive checked frontend for omega-mv@e5b32567; baseline tools/bridge remains required.
+# Explicit checked frontends: frozen e5b32567 or --float-next draft #1049.
 # Authorized by Main acting for Drake for CUDApp native x86 portability.
 set -eu
-case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; *) echo 'usage: tools/bridge-seeded c|python|h source.om' >&2; exit 64;; esac
+next=0
+if [ "${1-}" = --float-next ]; then next=1; shift; fi
+case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; *) echo 'usage: tools/bridge-seeded [--float-next] c|python|h source.om' >&2; exit 64;; esac
+if [ "$next" = 1 ]; then
+  case $mode in D) mode=E;; H) mode=J;; *) echo 'next float profile supports c|h only' >&2; exit 24;; esac
+fi
 [ "$#" = 2 ] || exit 64
 input=$(realpath -- "$2")
 cd "$(dirname "$0")/.."
 sha256sum --status -c build/compiler.sha256 || { echo 'rebuild required: tools/build.sh' >&2; exit 65; }
-seed=${OMEGA_SEEDED_OMC:-}
-[ -n "$seed" ] && [ -f "$seed" ] || { echo 'NOT_RUN: set OMEGA_SEEDED_OMC' >&2; exit 3; }
-[ "$(sha256sum "$seed" | cut -d' ' -f1)" = 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f ] || { echo 'seeded frontend fingerprint mismatch' >&2; exit 65; }
+want=2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+if [ "$next" = 1 ]; then
+  seed=${OMEGA_SEEDED_NEXT_OMC:-}
+  want=d89bdc08ca21ea9726f1117adc791f683287d3698ea112a9db5519df2e79aeec
+  label=OMEGA_SEEDED_NEXT_OMC
+else
+  seed=${OMEGA_SEEDED_OMC:-}
+  label=OMEGA_SEEDED_OMC
+fi
+[ -n "$seed" ] && [ -f "$seed" ] || { echo "NOT_RUN: set $label" >&2; exit 3; }
+[ "$(sha256sum "$seed" | cut -d' ' -f1)" = "$want" ] || { echo 'seeded frontend fingerprint mismatch' >&2; exit 65; }
 tmp=$(mktemp -d build/seeded-request.XXXXXX)
 trap 'find "$tmp" -type f -delete; rmdir "$tmp"' EXIT HUP INT TERM
 cat "$input" > "$tmp/input.om"

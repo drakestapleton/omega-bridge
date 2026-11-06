@@ -126,6 +126,7 @@ r = w64 bitcast ulong mul x y
 r = w64 bitcast ulong div x y
 r = w64 bitcast ulong neg x
 r = w64 bitcast ulong fabs x
+r = w64 bitcast ulong fsqrt x
 ''' + compares('x', 'y') + '''ret 0
 end
 fn f32ops a uint b uint to ulong
@@ -137,6 +138,7 @@ r = w64 ulong bitcast uint mul x y
 r = w64 ulong bitcast uint div x y
 r = w64 ulong bitcast uint neg x
 r = w64 ulong bitcast uint fabs x
+r = w64 ulong bitcast uint fsqrt x
 ''' + compares('x', 'y') + '''ret 0
 end
 fn f64cv a ulong to ulong
@@ -189,8 +191,19 @@ calls += [f'f64cv {a}' for a in F64] + [f'f32cv {a}' for a in F32] + [f'sgn {s}'
 groups, names = grouped('g', calls)
 source += groups + 'fn main to int\n' + ''.join(f'r = {n}\n' for n in names) + 'ret 0\nend\n'
 f, c, expected = differential('ops', source)
-records = (len(F64) ** 2) * 7 + (len(F32) ** 2) * 7 + len(F64) * 13 + len(F32) * 7 + len(SIGNED) * 3 + 7
+records = (len(F64) ** 2) * 8 + (len(F32) ** 2) * 8 + len(F64) * 13 + len(F32) * 7 + len(SIGNED) * 3 + 7
 assert len(expected) == 8 * records, (len(expected), records)
+# Each square-root width is exercised on both hosts above and has an independent mutant.
+sqrt_text = c.read_text()
+for width in (32, 64):
+    site = f'case 20:z=o_sqrt{width}(x);break;'
+    assert sqrt_text.count(site) == 1
+    bad = b / f'sqrt{width}-mutant.c'
+    bad.write_text(sqrt_text.replace(site, 'case 20:z=x;break;'))
+    exe = b / f'sqrt{width}-mutant'
+    checked(['gcc', '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', bad, '-o', exe])
+    assert checked([exe]) != expected, ('sqrt mutant survived', width)
+    print(f'PASS killed fsqrt{width} mutant')
 # Integer literals under a float conversion are typed long and rounded to nearest even (omc SCVTF).
 lits = [struct.pack('<d', float(v)) for v in (1, -1, 9007199254740993, 9223372036854775807, -9223372036854775807)]
 lits += [struct.pack('<f', float(v)) + bytes(4) for v in (16777217, -3)]
@@ -250,9 +263,6 @@ assert checked([b / 'consts-mutant']) != expected
 
 # 3. Fail-closed converter checks (seeded C frontend only, after the seeded omc accepts).
 for name, body in {
-    'public_f32': 'fn root x f32 to f32\nret x\nend\n',
-    'public_f64': 'fn root x f64 to ulong\nret bitcast ulong x\nend\n',
-    'f32_array': 'fn root x view f32 2 to uint\nret 0\nend\n',
     'f64_array': 'fn root x view f64 2 to uint\nret 0\nend\n',
 }.items():
     f = b / (name + '.om')
@@ -294,5 +304,5 @@ for name, body, code in [
     o = run([seed], (body + 'fn main to int\nret 0\nend\n').encode())
     assert o.returncode == code if o.returncode else code in (14, 24), (name, o.returncode, code)
 print('PASS seeded binary32/binary64 byte differential (native/C' + ('/x86' if x86 else '') +
-      ', %d constants vs exact oracle, one-ulp mutant detected); baseline/Python/public-float/array/'
+      ', %d constants vs exact oracle, one-ulp mutant detected); baseline/Python/f64-array/'
       'converter refusals' % (len(D) + len(S) + 2) + ('' if x86 else '; x86 NOT_RUN'))
