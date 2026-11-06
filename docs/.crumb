@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T07:56:53Z",
+      "compiled_at": "2026-11-06T08:14:09Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:9fc7ec76004e7d32ea9edb05a87a7fe86878d4b09fd177ec99c42cad71f1b04a",
+      "digest": "sha256:1a0f738e02f82d3e5e4a4ae789cef1831f4e415070e652834aae05f1009eaec0",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 18,
-      "generated_at_commit": "12f8132c2fe0ad240430583c85e0d9c4f7bd1c33",
-      "source_tree": "sha256:ac80ddb208985881fded4204aedb573474cc9feab894e41879b64e1774e2fce0"
+      "generated_at_commit": "30fba61c836d34af5b3d4f2ed002d4938f606f0b",
+      "source_tree": "sha256:1883170bf9ebefaac4618725a5db081785256d30f18e11567fed8428491ad5c6"
     }
   },
   "name": "native-contract",

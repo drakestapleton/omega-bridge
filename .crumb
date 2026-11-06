@@ -3,8 +3,8 @@
     "generated": {
       "children": [
         {
-          "digest": "9fc7ec76004e7d32ea9edb05a87a7fe86878d4b09fd177ec99c42cad71f1b04a",
-          "last_commit": "12f8132",
+          "digest": "1a0f738e02f82d3e5e4a4ae789cef1831f4e415070e652834aae05f1009eaec0",
+          "last_commit": "30fba61",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -16,7 +16,7 @@
         },
         {
           "digest": "d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
-          "last_commit": "",
+          "last_commit": "30fba61",
           "name": "evidence/native-freestanding-f32",
           "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition a"
         },
@@ -40,13 +40,13 @@
         },
         {
           "digest": "412fde1f3bd9581e0fcd7cdbf5d80ed6b8e5aa605278a19c57621352a7bb0618",
-          "last_commit": "12f8132",
+          "last_commit": "30fba61",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
         {
-          "digest": "d526a441f763e70cfe34efe5a45b183a7e3dca4d2a95bb1177dc3eeb29bc71c7",
-          "last_commit": "12f8132",
+          "digest": "3a1409c71ed647da0ae7dae923a033cdc8d6eeaf653a57775d3e460c136ce381",
+          "last_commit": "30fba61",
           "name": "tests/native/freestanding",
           "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point"
         },
@@ -58,20 +58,20 @@
         },
         {
           "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
-          "last_commit": "12f8132",
+          "last_commit": "30fba61",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:6ad38d229299cac97f153b045a00372eeb117b63ec4c1f846db014963da5ccc8",
-      "compiled_at": "2026-11-06T07:56:53Z",
+      "children_root": "sha256:e4e7e05ad5047ac0a65dc10716193f541f169293b0aaf19a3878f47f979d88f0",
+      "compiled_at": "2026-11-06T08:15:36Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:9f1aa9c034e09d831f295e1b14b4e2b93d3d787925d315682633c5ce88bf9c21",
+      "digest": "sha256:7eb3bbea1a37faf4ec1c8c8a2de82722805fe01bba7cd00f5875291c6799b569",
       "evidence_files": 478,
       "evidence_root": "sha256:7fc63c5e4d41e8456b97b25904ddc8c1a2b7c68933ffc1bf61941a06e8d8133b",
-      "files": 823,
-      "generated_at_commit": "12f8132c2fe0ad240430583c85e0d9c4f7bd1c33",
-      "source_tree": "sha256:03dd790cfefa76dcb89506c34a7442bf1e8e2a10416f32848c82ec7eaf6a5f23"
+      "files": 825,
+      "generated_at_commit": "30fba61c836d34af5b3d4f2ed002d4938f606f0b",
+      "source_tree": "sha256:c8effb9096fdf815d1857bc2f68bdfb4cbc84a84286bdc69aa4a95a0974b75bd"
     }
   },
   "name": "BridgeHostAienX86",

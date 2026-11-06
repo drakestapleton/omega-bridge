@@ -425,6 +425,10 @@ fi
 # out-buffer rules, threads, the trap wrapper and the copy-back-dropped mutant.
 if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
 else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
+# 10c. Freestanding borrowed-byte view (pathlen.om): bounded NUL scan, empty NULL, nonempty NULL
+# refusal, guard page, six source mutants and one binding mutant, on A64 and under x86 QEMU.
+if python3 "$T/../test_freestanding_pathlen.py" > "$O/pathlen.log" 2>&1; then pass "freestanding pathlen: $(grep -c '^PASS' "$O/pathlen.log") checks"
+else fail "freestanding pathlen"; cat "$O/pathlen.log"; fi
 # 11. Host words (docs/NATIVE-ABI.md, "Host words"). An OM-2 function unit may use the nine file and
 # identity host words (omega-mv om2 function mode) only when tools/native gets --host; native.om judges
 # the source (note lines skipped, blank and parenthesis separators), the shell only sequences.

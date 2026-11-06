@@ -350,6 +350,17 @@ cannot substitute libc calls. The copy source is the entry's private out frame, 
 the checked caller destinations; the existing caller-overlap refusal and status-0 copy-back
 rule are unchanged.
 
+A borrowed byte view (`view uchar *`) is admitted on this profile, on both targets, with no libc.
+The scan never inspects past the bound: an index at or past `len` traps inside the unit, and the
+wrapper does not walk the pointer. An empty view is admitted, including a NULL pointer with length
+0, and its length is 0. A nonempty NULL pointer is refused with status 32 before the unit runs, and
+the result slot is left unchanged. `tests/native/freestanding/pathlen.om` is that scan (`omega2_pathlen`).
+`tests/native/test_freestanding_pathlen.py` compares it with a bounded `memchr` for every length
+0..256 and every terminator position in that window (WolframLanguageEvaluator:
+`Sum[n + 1, {n, 0, 256}] + 2` -> 33155), plus three guard pages placed on the next byte, and kills
+six source mutants and one generated nonempty-NULL mutant on AArch64 and under x86 QEMU. That is
+host and EMULATED evidence, not chip qualification.
+
 Private `f32` and `f64` use the target's hardware floating-point instructions. The caller
 must enable hardware FP and provide its normal ABI control modes; the wrapper does not
 configure FPCR/MXCSR control bits. FP exception/status-flag preservation is not promised.
