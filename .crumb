@@ -4,7 +4,7 @@
       "children": [
         {
           "digest": "6cabb0de82f5fe7a2dc7fea9b71c8b828c06e51a28190c4e06c9ca07e2eed3ab",
-          "last_commit": "7099da7",
+          "last_commit": "1f938e1",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -64,14 +64,14 @@
         }
       ],
       "children_root": "sha256:bc5967597f31254111beef8133807e9e608baa871eebb8bd8bed1951cfc44f10",
-      "compiled_at": "2026-11-06T13:06:55Z",
+      "compiled_at": "2026-11-06T13:07:25Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:993ce62824f1ad50332ae75ddc6520b76512cd92d9283d2a93b03df8fc6e9c7e",
+      "digest": "sha256:0d0812050a0a41576dbea1b4a1ba701e7985741816e78524c627cceeb99284e9",
       "evidence_files": 605,
       "evidence_root": "sha256:50f21840b16010b0ce91506f49417cbbed838817978052e04754ef4101d8f52a",
       "files": 962,
-      "generated_at_commit": "7099da7461396918ac6cf0dfff85327266989505",
-      "source_tree": "sha256:965e6b501276c540c74bba00f69fbb3d3ca473176fd8824d30735d411ef68567"
+      "generated_at_commit": "1f938e188f3ec47a4af57f60caa0d4833fdc5b6b",
+      "source_tree": "sha256:41bd6342cd6e0a9e03814e03b8586bd122a43c055602ae5c3ea613ac778d0c6c"
     }
   },
   "name": "BridgeHostAienX86",
