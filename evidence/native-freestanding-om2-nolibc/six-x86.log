@@ -1,0 +1,15 @@
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target x86linux --freestanding /tmp/bh/freestanding-six-x86-new/freestanding /tmp/bh/freestanding-six-x86-new/sources/regalloc.om /tmp/bh/freestanding-six-x86-new/sources/regalloc_ir.om /tmp/bh/freestanding-six-x86-new/sources/regalloc_live.om /tmp/bh/freestanding-six-x86-new/sources/native.om /tmp/bh/freestanding-six-x86-new/sources/cubin.om /tmp/bh/freestanding-six-x86-new/sources/ampere.om
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target x86linux /tmp/bh/freestanding-six-x86-new/hosted /tmp/bh/freestanding-six-x86-new/sources/regalloc.om /tmp/bh/freestanding-six-x86-new/sources/regalloc_ir.om /tmp/bh/freestanding-six-x86-new/sources/regalloc_live.om /tmp/bh/freestanding-six-x86-new/sources/native.om /tmp/bh/freestanding-six-x86-new/sources/cubin.om /tmp/bh/freestanding-six-x86-new/sources/ampere.om
++ x86_64-linux-gnu-gcc -r -nostdlib /tmp/bh/freestanding-six-x86-new/freestanding/omega_native.o /tmp/bh/freestanding-six-x86-new/freestanding/omega_api_defs.o -o /tmp/bh/freestanding-six-x86-new/freestanding.o
++ x86_64-linux-gnu-nm -u /tmp/bh/freestanding-six-x86-new/freestanding.o
++ x86_64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -DOMEGA_AGGREGATE_BARE=1 -I /tmp/bh/freestanding-six-x86-new/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/aggregate.c /tmp/bh/freestanding-six-x86-new/freestanding.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bh/freestanding-six-x86-new/bare
++ x86_64-linux-gnu-nm -u /tmp/bh/freestanding-six-x86-new/bare
++ readelf -lW /tmp/bh/freestanding-six-x86-new/bare
++ readelf -SW /tmp/bh/freestanding-six-x86-new/bare
++ ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -L /usr/x86_64-linux-gnu /tmp/bh/freestanding-six-x86-new/bare
++ x86_64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -I /tmp/bh/freestanding-six-x86-new/hosted ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/aggregate.c -L /tmp/bh/freestanding-six-x86-new/hosted -Wl,-rpath,/tmp/bh/freestanding-six-x86-new/hosted -lomega_native -o /tmp/bh/freestanding-six-x86-new/hosted-caller
++ ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -L /usr/x86_64-linux-gnu /tmp/bh/freestanding-six-x86-new/hosted-caller
++ x86_64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -DOMEGA_AGGREGATE_BARE=1 -DOMEGA_AGGREGATE_WRONG=1 -I /tmp/bh/freestanding-six-x86-new/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/aggregate.c /tmp/bh/freestanding-six-x86-new/freestanding.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bh/freestanding-six-x86-new/wrong
++ ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -L /usr/x86_64-linux-gnu /tmp/bh/freestanding-six-x86-new/wrong
+PASS aggregate bare ELF: no undefined symbols, interpreter, TLS or libc; hosted bytes identical
+PASS allocator, IR, liveness, graph, private f64, padded NOP and CUBIN refusal; bad span untouched; wrong-result control exits 90

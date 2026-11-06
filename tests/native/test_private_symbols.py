@@ -61,9 +61,10 @@ def main():
                            "ombr_entry_" + name, "ombr_active", "ombr_stk", "ombr_rt_table"):
                 assert helper in private and private[helper].islower(), (helper, private)
         print(run([str(tmp / "normal/caller")], text=True).stdout, end="")
-        # Restore just the original defect, not arbitrary code or public wrappers.
-        mutant = source.replace(b".local ombr_enter", b".globl ombr_enter")
-        assert mutant != source, "missing local helper directive"
+        # Restore just the original defect, not arbitrary code or public wrappers: ombr_enter's ELF
+        # spelling OMBR_LOCAL(ombr_enter) becomes a literal .globl directive.
+        mutant = source.replace(b"OMBR_LOCAL(ombr_enter)", b'\\".globl ombr_enter\\\\n\\"')
+        assert source.count(b"OMBR_LOCAL(ombr_enter)") == 1 and mutant != source, "missing local helper directive"
         linked, _ = build(generator(mutant, tmp / "mutant"), tmp / "global")
         assert linked.returncode != 0 and b"multiple definition" in linked.stderr and b"ombr_enter" in linked.stderr, linked.stderr
         print("PRIVATE-SYMBOLS PASS: nm public ABI unchanged, private locals; .globl mutant rejected")

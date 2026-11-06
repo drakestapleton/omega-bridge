@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T06:29:13Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
+      "evidence_files": 30,
+      "evidence_root": "sha256:f1c4a9ed1050ae08d7bfc621306c86d93b680f2cba965a191a399847a93fd209",
+      "files": 30,
+      "generated_at_commit": "a4dd96cb9ead7fccb1bcf47ff8cd2cd402fa8a8c",
+      "source_tree": "sha256:6fe1875a2f6501159071a016ead76e43f41bedbba6fce4081c8b8b3b3cef085d"
+    }
+  },
+  "layer": "evidence",
+  "name": "native-freestanding-om2-nolibc",
+  "purpose": "Device-free host and emulated receipts for pure OM2 arrays, private f64 and six-unit no-libc composition",
+  "schema_version": "1.0.0"
+}

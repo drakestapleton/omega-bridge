@@ -35,6 +35,8 @@ Build (source-only, pinned seed):
 ```sh
 sh tools/build-gpu-adapter.sh          # uses build/omc or $OMEGA_SEED
 python3 tests/gpu/test_gpu_adapter.py  # 47 checks, no device
+# With --artifact PREFIX (a CUDApp exported manifest) the test adds one ACCEPT
+# verdict worth 2 checks: 49, as recorded in evidence/MAX-INTEROP/3/tests.log.
 ```
 
 ## 3. Wire format

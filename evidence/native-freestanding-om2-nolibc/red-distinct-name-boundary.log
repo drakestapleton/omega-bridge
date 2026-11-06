@@ -1,0 +1,16 @@
+rc 1
+PASS OM-2 freestanding no-libc link: native + API objects have no runtime imports
+PASS OM-2 freestanding: FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads
+PASS OM-2 freestanding outputs exactly match hosted FIPS/out/trap/thread controls
+PASS fapic wrapper traps on a nonzero status (exit 133)
+PASS mutant runtime (copy-back dropped) leaves the pre-call fill in every digest
+PASS wrong-zero runtime mutant caught by exact witness: outok 0 2 7 0
+PASS copy-on-trap runtime mutant caught by exact witness: outtrap 5 0
+PASS libc-copy import mutant refused by nm gate; installed object unchanged
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_om2.py", line 222, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_om2.py", line 189, in main
+    assert result.returncode == 0 and result.stdout, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('duplicate-at-capacity', 110, b'', b'')

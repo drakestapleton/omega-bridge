@@ -1,0 +1,7 @@
+const N ulong 4
+fn f buf edit ulong N k ulong to ulong
+for i ulong N
+put buf i add get buf i k
+end
+ret get buf 3
+end

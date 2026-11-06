@@ -16,7 +16,7 @@ count=0; receipts=[]
 for target,name,old,new in [
     ('c','num_ulong_add','(a+b)&mask','(a-b)&mask'),
     ('python','num_ulong_add','elif op == 1: z=x+y','elif op == 1: z=x-y'),
-    ('c','t_bounds','if(i>=n)o_trap(3);switch','switch'),
+    ('c','t_bounds','if(i>=n)o_trap(3);unsigned','unsigned'),
     ('python','t_bounds','if i>=n: o_trap(3)','if False: o_trap(3)'),
     ('c','order_calls','o_op(2, 5, _a,_b)','o_op(2, 5, _b,_a)'),
     ('python','order_calls','o_op(2, 5, v1, v0)','o_op(2, 5, v0, v1)'),

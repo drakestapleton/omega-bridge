@@ -13,7 +13,8 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 - `tools/`: shell entry points (`bootstrap.sh`, `build.sh`, `test.sh`, `bridge`, `native`, `build-gpu-adapter.sh`, `run-device-window.sh`).
 - `tests/`: Python test harness (infrastructure only), fixtures, refusal cases, native callers in six languages, GPU adapter protocol tests.
 - `conformance/`: separate-process Omega versus Modular MAX harness. `evidence/`: raw logs and result manifests.
-- No compiler binary is stored here. Python/C input conversion is not implemented. Text constants, floats, heap operations and other target languages are refused by the C/Python converters.
+- `pytorch/`: `torch.compile` backend `"omega"` (docs/OMEGA-TORCH.md). Kernels are `.om` (`pytorch/kernels/`); `pytorch/omega_torch/` is interim Python glue that registers the backend, walks the FX graph and calls units through the native ABI. It must never compute a tensor value; an unsupported op raises, and eager fallback only happens for ops the caller names, counted.
+- No compiler binary is stored here. Python/C input conversion is not implemented. Text constants, heap operations and other target languages are refused by the C/Python converters. Floats are refused by the baseline `tools/bridge` and by Python; only the additive seeded C frontend (`tools/bridge-seeded c`) lowers internal f32/f64 scalars, float constants and float ops (see `docs/CAPABILITIES.md`; run `python3 tests/seeded_float.py`).
 
 ## Installation
 
@@ -86,7 +87,7 @@ python3 tests/gpu/test_gpu_adapter.py
 - Keep red before green: add the failing log beside the passing one in `evidence/` when you fix a defect. Never rewrite an existing evidence log.
 - Generated C targets GNU C11 and POSIX; generated Python targets Python 3. Callers must supply an eight-MiB stack (see `docs/CAPABILITIES.md`).
 - Native output defaults to `aarch64linux`; keep its compiler inputs and `native-gen OUTPUT` calls unchanged. For x86, compile `target x86linux\n` plus the source snapshot and invoke `native-gen OUTPUT x86linux`. Never put the prefix into framed source or source identity. X86 OM-2 export entries occupy six bytes, not AArch64's four-byte words.
-- `tools/native --freestanding` remains AArch64-only; x86 freestanding output refuses before creating OUTDIR. Cross-builds and QEMU runs do not qualify native x86 execution: label emulator evidence explicitly and unexecuted native callers NOT_RUN. Do not run the AArch64 BTI-specific caller as an x86 qualification requirement.
+- `tools/native --freestanding` supports AArch64 and x86 pure units: OM-1 integer scalars, or OM-2 views/layouts/local/out arrays and private f32/f64 behind an integer-only public ABI. No host/TLS/heap/libc imports; only the `_GLOBAL_OFFSET_TABLE_` linker marker may remain unresolved. Private floats require caller-enabled hardware FP and inherit its control state. FP32 arithmetic NaNs compare by class only; integer-ABI outputs must never be canonicalized. Cross-builds and QEMU runs do not qualify native x86 execution: label emulator evidence explicitly and unexecuted native callers NOT_RUN. Do not run the AArch64 BTI-specific caller as an x86 qualification requirement.
 
 ## Safety and approvals
 

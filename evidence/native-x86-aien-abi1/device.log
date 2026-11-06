@@ -1,0 +1,46 @@
+COMMAND bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 python3 tests/native/x86/device.py /tmp/bh/x86-aien-device
+QEMU sha256=f06a88cc85fad35abf71ad9ca49ec3caa966a896aef2c5839124081429b6d3f4
+x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+NATIVE-DEVICE PASS pipe/ioctl C differential, memfd doorbell, stale/exhaustion, clocks
+PASS context capacity4098, exhaustion, reuse, cross-context and live-destroy controls
+PASS owned fixed bind, foreign/data-map refusal, failed-bind retirement and cleanup controls
+NATIVE-CONTEXT PASS capacity4098, owned fixed bind, retirement, context ownership and concurrent contexts
+NATIVE-CONTEXT-RO PASS default and explicit dispatch tables reject writes
+NATIVE-AIEN-IOCTL EMULATED PASS (five exact ENOTTY C differentials, short/long traps; native/driver NOT_RUN)
+PASS ten exact QEMU ioctl traversals; invalid counts trap before ioctl
+NATIVE-MULTI-UNIT PASS three Omega inputs, one library, shared default/explicit contexts and foreign-handle refusals
+PASS three-unit context library has one context API and refuses no-host mode
+COMPILER sha256=c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e
+PASS incompatible mapping-compiler format refused
+PASS context-export namespace collision refused
+PASS hosted freestanding combination refused before output
+PASS no-host negative control monons
+PASS no-host negative control realns
+PASS no-host negative control sleepns
+PASS no-host negative control devctl
+PASS no-host negative control mapnew
+PASS no-host negative control mapdrop
+PASS no-host negative control mapread
+PASS no-host negative control mapwrite
+PASS no-host negative control devcall
+PASS no-host negative control uvmctl
+PASS no-host negative control mapaddr
+PASS no-host negative control mapget
+PASS no-host negative control mapset
+PASS no-host negative control maphold
+PASS no-host negative control mapbind
+PASS entry31 mutant killed rc=-6
+PASS context-generation mutant killed rc=-6
+PASS live-destroy mutant killed rc=-6
+PASS readonly-dispatch mutant killed rc=-6
+PASS wrong-ioctl mutant killed rc=-6
+PASS bind-ownership mutant killed rc=-6
+PASS context-capacity mutant killed rc=-6
+PASS failed-bind-retirement mutant killed rc=-6
+PASS ABI1 exact-length guard mutant killed at short-count assertion rc=42
+PASS missing-fence mutant killed by instruction oracle (not WC timing)
+NATIVE-X86-CLEANUP PASS quarantine before failing cleanup, access refused, drop retry
+PASS quarantine read-guard mutant killed rc=-11
+PASS late-quarantine mutant killed rc=-6
+NATIVE-X86-DEVICE EMULATED PASS shared fixtures, 15 word controls, 5 ABI1 controls, 3-unit context ABI, 12 mutants; native/driver/chip NOT_RUN
+RC=0

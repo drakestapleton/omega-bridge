@@ -133,7 +133,6 @@ int main(void) {
         refusals = {
             'loop': hidden('for i ulong 1\nx = add x 1\nend\nret x'),
             'while': hidden('while false bound 1\nx = add x 1\nend\nret x'),
-            'array-param': 'fn hidden x view ulong 1 to ulong\nret get x 0\nend\n' + root,
             'array-local': hidden('a = new ulong 1 0\nret x'),
             'global': 'global state ulong 1\n' + root,
             'text': 'text msg "x"\n' + root,

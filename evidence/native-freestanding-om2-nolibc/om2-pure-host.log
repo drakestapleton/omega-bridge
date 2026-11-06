@@ -1,0 +1,12 @@
+rc 0
+PASS OM-2 freestanding no-libc link: native + API objects have no runtime imports
+PASS OM-2 freestanding: FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads
+PASS OM-2 freestanding outputs exactly match hosted FIPS/out/trap/thread controls
+PASS fapic wrapper traps on a nonzero status (exit 133)
+PASS mutant runtime (copy-back dropped) leaves the pre-call fill in every digest
+PASS wrong-zero runtime mutant caught by exact witness: outok 0 2 7 0
+PASS copy-on-trap runtime mutant caught by exact witness: outtrap 5 0
+PASS libc-copy import mutant refused by nm gate; installed object unchanged
+PASS distinct-name boundary, duplicate at full capacity, repeated assignments and named/fresh extents
+PASS name-dedup mutant restores repeated-name refusal and is caught
+PASS OM-2 public floats, private f32, malformed literal, unused host helper and storage refused before output

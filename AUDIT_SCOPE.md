@@ -1,9 +1,12 @@
 # Audit scope
 
 Written for an outside, independent security audit. Revision described:
-`9532044efb80cc88d36af0f3fbc1744ee599c63a` on `main`, 2026-10-31. Everything below is taken from
-the repository's own files at that revision; items marked NOT_RUN were not executed while writing
-this document.
+`2954d46866f9867dea6d62853f68273773f01805`, which is `main` at
+`4ad48c45` plus the conformance change that keeps the CPU run off the GPU, 2026-11-05. Everything
+below is taken from the repository's own files at that revision. Every command under "Run every
+test" was run from a clean clone of that revision on 2026-11-05; the logs, the exit-code table and
+the tool versions are in `evidence/audit/2026-11-05-2954d46/`. Items marked NOT_RUN were not
+executed.
 
 ## What this repository is
 
@@ -11,12 +14,13 @@ Omega Bridge is a compiler written in Omega that emits executable C (GNU C11, PO
 from a checked, bounded subset of Omega (ABI v0). `src/native.om` generates C bindings so C, C++,
 Python, Rust, Zig and Go can call machine code produced by the seeded Omega compiler (native call
 ABI v1 for OM-1 units and ABI v2 for OM-2 units, `docs/NATIVE-ABI.md`). `tools/native
---freestanding` emits an AArch64 object for pure integer-scalar OM-1 units with no hosted runtime.
+--freestanding` emits an AArch64 object with no hosted runtime for pure integer-scalar OM-1 units
+and, since #45, for OM-2 units without host effects (outputs `freest` and `fapic`).
 `tools/native --target x86linux` emits hosted x86-64 SysV Linux bindings from a separately pinned
 x86 compiler; that path is EXERCISED under emulation only (`evidence/native-x86-be8c5130.json`)
 and native x86-64 execution is NOT_RUN. `src/gpu_adapter.om` is an opt-in GPU adapter that
 negotiates and admits artifacts; it opens no device and converts no host program. `max-cpu/` runs
-an Omega kernel as a Modular MAX 26.7.0 CPU custom op (status EXERCISED on a host CPU, draft;
+an Omega kernel as a Modular MAX 26.7.0 CPU custom op (status EXERCISED on a host CPU;
 `evidence/MAX-CPU/README.md`). The default target is Linux AArch64. There is no C or
 Python input frontend. The Python under `tests/` and `conformance/` is test infrastructure and
 does not ship. Status: local differential tests and caller demos; independent review required
@@ -105,38 +109,80 @@ with `quiet-build`; without it, run the scripts directly.
 
 ## Run every test
 
+Each command below lists every environment variable it reads; the values CI uses are in
+`.github/workflows/portable.yml`. `OMC` is omega-mv `seed/out/omc` (sha256 `734f0a39…`, the
+`PIN` line of `tools/native`), `OMC2` is the OM-2 compiler (omega-mv `om2/compiler-s4`
+`seed/out/omc`), `XOMC` is the x86 compiler (the `X86_PIN` line, `be8c5130…`), and `SOMC` is the
+seeded compiler for `tests/seeded*.py` and `tests/freest.py` (omega-mv `e5b32567`, `2c824805…`).
+
 ```sh
 tools/test.sh
 python3 tests/attachments.py
-OMEGA_NATIVE_OMC=/path/to/omega-mv/seed/out/omc sh tests/native/run.sh
-OMEGA_NATIVE_OMC=/path/to/omega-mv/seed/out/omc sh tests/native/v2/run.sh
-OMEGA_NATIVE_OMC=/path/to/omega-mv/seed/out/omc sh tests/native/kinds.sh
-OMEGA_NATIVE_X86_OMC=/path/to/x86/omc sh tests/native/x86/run.sh
-sh tests/native/test_build_failures.sh
+OMEGA_NATIVE_OMC=$OMC sh tests/native/run.sh
+OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_OMC2=$OMC2 sh tests/native/v2/run.sh
+python3 tests/native/v2/test_verdict.py
+OMEGA_NATIVE_OMC=$OMC sh tests/native/kinds.sh
+OMEGA_NATIVE_OMC=$OMC sh tests/native/g1/run.sh
+OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_X86_OMC=$XOMC QEMU_X86_64=/path/to/qemu-10.0.14/qemu-x86_64 \
+  OMEGA_NATIVE_X86_PYTHON=/path/to/x86/python3.12 OMEGA_NATIVE_X86_LIBPATH=/path/to/x86/python/lib \
+  sh tests/native/x86/run.sh
+OMEGA_NATIVE_OMC=$OMC ZIG=/path/to/zig GO=/path/to/go sh tests/native/test_build_failures.sh
+<same five x86 variables> OMEGA_NATIVE_X86_BAD_QEMU=/path/to/qemu-8.2.2/qemu-x86_64 \
+  python3 tests/native/x86/test_build_failures.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/seeded.py
+OMEGA_SEEDED_OMC=$SOMC python3 tests/seeded_float.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc FREEST_CUDAPP_ROOT=/path/to/CUDApp \
+  python3 tests/freest.py
+<same three> CC=x86_64-linux-gnu-gcc FREEST_RUNNER='qemu-x86_64 -L /usr/x86_64-linux-gnu' \
+  python3 tests/freest.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/freest_views.py
 OMEGA_SEED=build/bootstrap/omc sh tools/build-gpu-adapter.sh
 python3 tests/gpu/test_gpu_adapter.py
-MAXPY=/path/to/venv/bin/python conformance/run.sh
+MAXPY=/path/to/venv/bin/python conformance/run.sh      # needs ../../cudapp built: make all
 python3 max-cpu/test_run_evidence.py
-max-cpu/run.sh
+MAXPY=/path/to/venv/bin/python OMEGA_REPO=/path/to/omega-mv max-cpu/run.sh
 conformance/run.sh --device
 tools/run-device-window.sh --ledger <ID>
 ```
 
-- `tools/test.sh`: build plus differential, refusals, attachments, controls and robustness; ends
-  with `ALL SUITES RC=0`. `evidence/README.md` records 397 cases, 0 failures. NOT_RUN here.
-- `tests/native/run.sh`: prints `NATIVE-CALL PASS` only after all seven required callers build
-  and run; missing toolchains print NOT_RUN and exit nonzero. NOT_RUN here.
-- `tests/native/v2/run.sh`: ABI v2 (OM-2) bindings and the `--freestanding` object. NOT_RUN here.
-- `tests/native/kinds.sh`: f32 and ushort array kinds called from C, their refusals, and a
-  negative control (fsum's add turned into sub) that must fail. NOT_RUN here.
-- `tests/native/x86/run.sh`: x86linux bindings under a QEMU user-mode oracle (`QEMU_X86_64`);
-  EMULATED only, physical x86-64 NOT_RUN. NOT_RUN here.
-- `tests/gpu/test_gpu_adapter.py`: 47 checks, no device. NOT_RUN here.
-- `conformance/run.sh` needs a Modular MAX 26.7 venv (`modular==26.7.0`); CPU only without
-  `--device`. NOT_RUN here.
-- `max-cpu/run.sh` needs the same MAX 26.7.0 venv; host CPU only. NOT_RUN here.
+- `tests/native/run.sh` prints `NATIVE-CALL PASS` only after all seven required callers build and
+  run; a missing toolchain prints NOT_RUN and exits nonzero.
+- `tests/native/v2/run.sh` covers ABI v2 (OM-2) bindings and the `--freestanding` objects
+  (`tests/native/test_freestanding_om2.py`, step 10b). Without `OMEGA_NATIVE_OMC2` it exits 2.
+- `tests/native/x86/run.sh` and its controls are EMULATED only; physical x86-64 is NOT_RUN. The
+  suite refuses a QEMU that fails its `/proc/self/maps` and signal-frame probes; Ubuntu's
+  QEMU 8.2.2 is the known-bad oracle used by the refusal control.
+- `conformance/run.sh` without `--device` runs the CPU fixtures with `CUDA_VISIBLE_DEVICES=` and
+  `conformance/max_runner.py` refuses (exit 2) a CPU run that can see an accelerator. Before
+  `2954d46` the CPU run used whatever GPU was visible. `conformance/build.sh` exits 1 with
+  `CUDApp library missing` unless the sibling CUDApp (`CUDAPP`, default `../../cudapp`) is built.
+- `max-cpu/run.sh` needs `OMEGA_REPO`, an omega-mv clone containing `55f9b0af` and `ec07d25d`.
+  `max-cpu/mogg-cache-repro.sh` is an observation script, not a test.
 - `conformance/run.sh --device` and `tools/run-device-window.sh` need the NVIDIA GB10 on a DGX
-  Spark inside an authorized window plus a sibling CUDApp build. NOT_RUN on a plain host.
+  Spark inside an authorized window.
+
+Results from a clean clone of `2954d46` on 2026-11-05 (Linux AArch64 host, rustc 1.98.1, Go
+1.27.3, Zig 0.13.0, GCC 13.3.0, MAX 26.7.0; `evidence/audit/2026-11-05-2954d46/`):
+
+| Command | Exit | Final line |
+|---|---|---|
+| `tools/test.sh` | 0 | `ALL SUITES RC=0` (113 + 50 + 2 + 7 + 225 = 397 cases, 0 failures) |
+| `tests/attachments.py` | 0 | `attachment cases=2 failures=0 RC=0` |
+| `tests/native/run.sh` | 0 | `NATIVE-CALL PASS (not run: none)` |
+| `tests/native/v2/run.sh` | 0 | `NATIVE-V2 PASS (not run: none)` |
+| `tests/native/v2/test_verdict.py` | 0 | 5 tests OK |
+| `tests/native/kinds.sh` | 0 | `NATIVE-KINDS PASS` |
+| `tests/native/g1/run.sh` | 0 | `G1-CALC PASS (not run: none)` |
+| `tests/native/x86/run.sh` | 0 | `NATIVE-X86 EMULATED PASS`; native x86 NOT_RUN |
+| `tests/native/test_build_failures.sh` | 0 | `PASS native callers: Zig and Go built and executed` |
+| `tests/native/x86/test_build_failures.py` | 0 | `NATIVE-X86 CONTROLS PASS (EMULATED; native x86 NOT_RUN)` |
+| `tests/seeded.py` | 0 | `SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS; device NOT_RUN` |
+| `tests/seeded_float.py` | 0 | `PASS seeded binary32 byte differential; …` |
+| `tests/freest.py`, AArch64 and x86 user-mode | 0, 0 | `PASS direct structural converter refusals …` |
+| `tools/build-gpu-adapter.sh`, `tests/gpu/test_gpu_adapter.py` | 0, 0 | `{"checks": 47, "fail": 0}` |
+| `conformance/run.sh` | 0 | `CONFORMANCE HARNESS PASS`; device runs NOT_RUN |
+| `max-cpu/test_run_evidence.py`, `max-cpu/run.sh` | 0, 0 | `OMEGA MAX CPU: PASS (controls green, negatives red as expected)` |
+| `conformance/run.sh --device`, `tools/run-device-window.sh` | — | NOT_RUN (GPU window not authorized for this refresh) |
 
 ## Known limitations and NOT_RUN
 
@@ -154,8 +200,9 @@ tools/run-device-window.sh --ledger <ID>
 - No lockfile. No compiler binary is committed; the bootstrap rebuilds it from source.
 - `src/toc.om` was recovered from omega `seed/toc/toc.om` at the pinned commit; original digest in
   `docs/RECOVERY.json`. Inherited fixtures come from omega `seed/rung4/tests/` at the same commit.
-- Test oracles: GCC with UBSan and ASan, Python 3, and Modular MAX for conformance. They do not
-  ship.
+- Test oracles: GCC with UBSan and ASan, Python 3, Modular MAX for conformance and `max-cpu/`,
+  the Rust, Zig, Go and C++ caller toolchains, `x86_64-linux-gnu-gcc`, the QEMU 10.0.14 x86
+  user-mode oracle and the sibling CUDApp build. They do not ship.
 - External services: GitHub fetch of the pinned Omega commit at bootstrap; Python package index
   for the MAX venv, if built.
 
@@ -163,7 +210,8 @@ tools/run-device-window.sh --ledger <ID>
 
 Raw logs and manifests live in `evidence/` (numbered red and green logs, `manifest.json`,
 `differential-results.json`, `control-results.json`, `files.sha256`, `native-call-v1/`,
-`MAX-INTEROP/`). AGENTS.md: keep the failing log beside the passing one, and never rewrite an
+`MAX-INTEROP/`, and the clean-clone runs of this document in `audit/2026-11-05-2954d46/`).
+AGENTS.md: keep the failing log beside the passing one, and never rewrite an
 existing evidence log. Cross-repository receipts, where filed, belong under
 `aien-dev/aien-receipts` `omega-bridge/<sha>/`; whether any exist is unknown from the repository.
 Receipts are append-only and never edited.
