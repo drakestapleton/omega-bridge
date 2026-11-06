@@ -54,8 +54,8 @@ BASELINE = "f637021"
 # and tb). PREOBJ's texts equal BASELINE's for all six names.
 PREOBJ = "7af4d11"
 OBJFMT = "3eece7baf184ac38b102e7edd7b120f41f225e78"
-# OM-2 units that output freest refuses (docs/NATIVE-ABI.md, freestanding: no f64/f32 and no
-# arrays): hoist.om uses both, so the baseline and this generator must both refuse it.
+# hoist.om exports float arrays; private f64 behind an integer public ABI is separately admitted.
+# Both the historical baseline and this generator still refuse its freestanding public interface.
 FREEST_REFUSED = {"v2/hoist.om"}
 SPELLED = (b"pre", b"fp", b"fr", b"fv", b"xjmp")
 LOADER = ((rb"import ctypes, os\n", rb"import ctypes, os, sys\n"),
@@ -726,7 +726,7 @@ class Suite:
             obj = lib / "omega_native.o"
             elf = obj.read_bytes()
             imports = {line.split()[-1] for line in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if line.split()}
-            self.check(name + " object is x86-64 with only GPU_FS_LINK imports",
+            self.check(name + " object is x86-64 with no runtime imports (GOT marker only)",
                        elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00"
                        and not imports - test_freestanding.ALLOWED)
             caller = tree / "caller.c"
@@ -748,7 +748,7 @@ class Suite:
         sys.path.insert(0, str(N))
         import test_freestanding_om2 as om2
         good = (ROOT / "src/native.om").read_text()
-        units = [N / "v2/sha256-om2.om", N / "v2/fsout.om"]
+        units = list(om2.UNITS)
         for name, source in (("freestanding-om2-x86", good), ("freestanding-om2-x86-mutant", om2.drop_copyback(good))):
             tree = self.out / name
             (tree / "tools").mkdir(parents=True)
@@ -764,7 +764,7 @@ class Suite:
                 self.check(name + " " + obj.name + " is x86-64 ELF", elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00")
                 imports |= {l.split()[-1] for l in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if l.split()}
                 defined |= {l.split()[-1] for l in self.must(self.nm + ["--defined-only", "-g", str(obj)]).decode().splitlines() if l.split()}
-            self.check(name + " objects import only GPU_FS_LINK names", not imports - om2.ALLOWED - defined)
+            self.check(name + " objects have no runtime imports (GOT marker only)", not imports - om2.ALLOWED - defined)
             self.must_build(self.call(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread",
                                                  "-I", str(lib), str(N / "v2/fsom2.c"), *map(str, objs),
                                                  "-o", str(tree / "fsom2")]))
@@ -774,7 +774,8 @@ class Suite:
             if source is good:
                 self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
                            result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
-                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines and "threads 1" in lines)
+                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines
+                           and "threads 1" in lines and "floatbits 1" in lines)
                 # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
                 result = self.call(self.guest(tree / "fsom2", "trap"))
                 self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",

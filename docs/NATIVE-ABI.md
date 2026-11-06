@@ -295,12 +295,12 @@ binding exports that one and the earlier functions stay private helpers, called 
 embedded code, with any Omega types. Only the last function's signature must be supported
 (`tests/native/hsum.om`: two helpers, one of which traps).
 
-## Freestanding integer-scalar output
+## Pure freestanding output
 
 `OMEGA_NATIVE_OMC=<seed omc> tools/native --freestanding OUTDIR unit.om...` installs
 `omega_native.c`, `omega_native.h`, `omega_native.o` and compiler-custody `work/` files.
 Direct framed-input users select generator output `freest`; declarations remain output `h`.
-This output is supported only for the default `aarch64linux` target.
+Both the default `aarch64linux` target and `--target x86linux` support this output.
 The public ABI is unchanged: `uint32_t omega_<name>(uint64_t *result, ...)`, with
 `ulong`/`long` scalar arguments and `ulong`, `long` or `void` results. Compiler bytes
 are embedded unchanged. A trap returns its status and leaves `*result` unchanged;
@@ -310,24 +310,25 @@ Unlike hosted output `c`, this mode runs on the caller's stack and needs no pthr
 mmap, heap, TLS or mutable runtime state. Its private trampolines and read-only runtime
 table have translation-unit-local linkage. Nested traps unwind to that call's saved
 frame, so independent calls and threads do not share trap or stack state. The caller
-must provide sufficient stack for the compiled scalar functions; there is no separate
+must provide sufficient stack for the compiled functions and their local/out arrays; there is no separate
 guarded stack, stack-allocation status or hosted reentry restriction.
 
-The emitter validates every source token, including unused helpers, against the bounded
-function-mode integer-scalar subset: integer/bool types, decimal integer literals,
-scalar locals, functions, arithmetic, comparisons, control flow, contracts and traps.
-Arrays (including local arrays), globals, text, host words and floating-point operations
-are refused with exit 110 and no output, as is an OM-2 frame without its `omega-unit`
-trailer. Ordinary compiler source
+The emitter validates every source token, including unused helpers. An OM-1 unit remains
+integer-scalar only: integer/bool types, decimal integer literals, scalar locals, functions,
+arithmetic, comparisons, control flow, contracts and traps. Its arrays and floating-point
+operations remain refused. OM-2 additionally admits views, layouts, local/out arrays, unrolling,
+rotations and private `f64` operations with an integer public ABI; public floats, `f32`, globals,
+text and host words remain refused with exit 110 and no output. An OM-2 frame without its
+`omega-unit` trailer is also refused. Ordinary compiler source
 validation still applies. As with hosted transport, framed source and machine bytes
 must come from the same pinned compiler invocation; this is not an arbitrary-bytecode
 sandbox. `tools/native` snapshots each input once in private scratch storage; profile
 detection, compilation, framing and identity all consume that same snapshot.
 
-The object is built with `-ffreestanding -fno-builtin`, against its generated public
-header. Its undefined symbols must satisfy the GPU_FS_LINK allowlist: only
-`memcpy`, `memmove`, `memset`, `memcmp`, `strlen`, `strcmp` and the toolchain's
-`_GLOBAL_OFFSET_TABLE_` marker. Failed symbol extraction or filtering is a refusal,
+The objects are built with `-ffreestanding -fno-builtin -fno-stack-protector`, against the generated
+public header. Their unresolved imports must be empty except for the toolchain's
+`_GLOBAL_OFFSET_TABLE_` linker marker: **no libc helper is allowed**, including `memcpy`,
+`memmove` or `memset`. Failed symbol extraction or filtering is a refusal,
 not an empty accepted import set. Any refused import/inspection leaves prior outputs
 untouched. `tests/native/test_freestanding.py` exercises epoch increment/MAX refusal,
 nested trap unwind, independent scalar units, concurrent threads, non-pure source
@@ -342,7 +343,33 @@ own frame, rounded up to 16 bytes, passed in its slot and copied back to the cal
 after status 0; a nonzero status (a trap, a refused argument) leaves the caller's buffer as
 it was. The runtime table has one entry, the trap, and nothing else: no TLS, no heap, no
 stack mapping, no pthread and no stack guard, so the caller must provide a stack large
-enough for the compiled functions. The only C library calls are `memset` and `memmove`.
+enough for the compiled functions. There are no C library calls: small static byte-transport
+helpers zero and copy the private out frame through volatile byte stores so C optimization
+cannot substitute libc calls. The copy source is the entry's private out frame, disjoint from
+the checked caller destinations; the existing caller-overlap refusal and status-0 copy-back
+rule are unchanged.
+
+Private `f64` uses the target's hardware floating-point instructions. The caller must enable
+hardware FP and provide its normal ABI control modes; the wrapper does not configure
+FPCR/MXCSR control bits. FP exception/status-flag preservation is not promised. This is not
+soft-float, kernel/firmware FP-state management, or firmware
+qualification. Public arguments/results remain integer-only. Qualification compares exact
+bits against C operations for negative zero, a subnormal and a quiet-NaN payload, in addition
+to ordinary values. The x86 compiler deliberately reproduces Arm's positive default NaN:
+the C oracle corrects only its exact negative-indefinite result for signed-zero divided by
+signed-zero, never the Omega result or an operand NaN. Controls reject the negative indefinite,
+a different payload and nonzero status, and require negative operand-NaN propagation in both
+positions. Every other result is compared bit-for-bit. The source whitelist parses
+decimal/exponent/f64-suffix literals and
+function parameter names separately from their types; a private `f32` type must not become
+an accepted identifier through a malformed declaration.
+
+The bounded source-name registry contains at most 1024 **distinct spellings**, not assignment
+occurrences. Reusing a name, including at full capacity, does not consume another slot; a new
+name beyond the bound refuses with exit 110. Fixed view extents may use the same earlier
+positive `const NAME ulong DIGITS` syntax as public extents. A constant extent is consumed
+without registering a following type as a parameter name; layout views and `fresh` checks
+retain their existing boundaries.
 
 With an OM-2 unit, `--freestanding` also installs `omega_api_decl.h` and
 `omega_api_defs.{c,o}` (output `fapic`): the same prototypes as output `apih`, but each
@@ -350,18 +377,61 @@ definition calls `__builtin_trap()` on a nonzero status instead of `abort()`, so
 definition object imports no C library function either. It does not install `omega_api.h`,
 whose inline wrappers call `abort()`. The two objects are inspected together: a global
 definition in one satisfies a reference in the other (the wrappers calling `omega2_*`),
-and every other undefined symbol must be on the GPU_FS_LINK allowlist.
-`tests/native/test_freestanding_om2.py` (run by `tests/native/v2/run.sh`, step 10b) runs the
-FIPS 180-4 digests of `sha256-om2.om` (empty, abc, the 448-bit message, a million `a` through a
-split update), the untouched out buffer after a refused argument and after a trap, four threads
-hashing concurrently, and the trap wrapper (exit 133, SIGTRAP); a mutant runtime that drops the
-copy-back must leave the caller's 0xa5 pre-call fill in all four digests.
+and every other unresolved import must be absent except `_GLOBAL_OFFSET_TABLE_`.
+`tests/native/test_freestanding_om2.py` (run by `tests/native/v2/run.sh`, step 10b) links the
+two objects with `-r -nostdlib`, requires no runtime imports, and compares the same caller
+against hosted output. It exercises FIPS 180-4 digests of `sha256-om2.om` (empty, abc, the
+448-bit message, a million `a` through a split update), untouched out buffers after refusal/trap,
+four hashing threads, private-f64 bit parity and the trap wrapper (exit 133, SIGTRAP).
+Attributed mutants remove copy-back, write the wrong zero fill, copy on trap, reintroduce
+a real libc import, and restore duplicate-name exhaustion. Scanner-only framed controls
+check the exact distinct-name boundary, named/fresh extents, layout-view alignment and
+private-type/host/storage refusals; deliberately reused frame code is never executed.
 With `--target x86linux --freestanding` the same OM-2 units are bound through the x86
 SysV adapter, with the same out-buffer and import rules. `tests/native/x86/suite.py`
 (step `freestanding_om2_x86`) cross-builds `fsom2.c` against that output and runs it under
 QEMU: same digests, untouched out buffers and four threads, the trap wrapper (`ud2`, SIGILL),
 and the copy-back mutant must leave the pre-call fill in all four digests. That is EMULATED
 only; native x86 is NOT_RUN.
+
+`tests/native/test_freestanding_aggregate.py --regalloc CUDAPP_REGALLOC_TREE --core
+CUDAPP_CORE_TREE --out OUTDIR [--target x86linux]` qualifies the actual six-unit composition
+without depending on an unpinned checkout location. The allocator owner’s portable
+`regalloc.om`, `regalloc_ir.om`, `regalloc_live.om` each receive exactly an `om2` line in an
+immutable input copy; the originals are unchanged. CoreUtil's `native.om`, `cubin.om` and
+`ampere.om` are already OM-2 and copied unchanged. The receipt records both original-source
+and composed-input hashes. One generated library contains all six units.
+The caller executes allocation, IR/liveness decisions, a full-size graph edit, private
+log-one, padded NOP encoding and CUBIN metadata refusal; it is not the full CUDApp test suite.
+A linked `-nostdlib -static` Linux ELF must have no undefined symbol, interpreter or TLS,
+run successfully and produce bytes identical to the same hosted caller. A wrong-length
+large fixed span must refuse with status 32 and leave outputs unchanged; the wrong-result
+control must exit 90. C in this test is only an ABI/syscall verification oracle, never the
+implementation of those algorithms.
+
+Adding `--api CUDAPP_API_TREE` composes the actual portable `api_policy.om` and
+`api_mm_plan.om` from `om/components/` with the same exact `om2` prefix, for eight
+units in one library. Portable OM-1 sources are **not** accepted by the freestanding
+array path without that explicit composition; the OM-1 scalar boundary is unchanged.
+The additional bare caller executes policy remainder acceptance/refusal and matmul
+plan edits against Wolfram-derived expected words, then checks a short view leaves
+both result and all plan words untouched. Mutating the actual policy remainder
+predicate must exit 14; mutating the matmul output write must exit 15. Both mutations
+are counted exactly once, in separate copied inputs; the baseline snapshots stay
+unchanged. The whole `api_at_plan.om` is separately copied with `om2` and must refuse
+with 110 and install no output because this profile still excludes private `f32`.
+This is an explicit limitation, not a C fallback or qualification of the attention plan.
+
+Run every acceptance command in a device-free namespace, including mutants and emulation:
+`bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 COMMAND`.
+No NVIDIA, cuse or VFIO device is available inside it. Native AArch64 host evidence and
+x86 EMULATED evidence do not qualify firmware FP state, physical x86 or GPU execution.
+
+Receipt: [pure freestanding OM2 qualification](../evidence/native-freestanding-om2-nolibc/README.md).
+Focused AArch64 host and x86 EMULATED tiers PASS, including the actual six-unit bare ELF
+and hosted differential on both targets. The full AArch64 V2 gate remains exactly the known
+`NATIVE-V2 FAIL 1` hoist assertion; it is not a green gate. Physical x86, firmware and chip
+qualification are NOT_RUN. Drake must review and approve this draft contract before merge.
 
 ## The declarations for each language (`tools/native`)
 

@@ -1,0 +1,56 @@
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 cc --version
+rc 0
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 x86_64-linux-gnu-gcc --version
+rc 0
+x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 nm --version
+rc 0
+GNU nm (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 readelf --version
+rc 0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 bwrap --version
+rc 0
+bubblewrap 0.9.0
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 --version
+rc 0
+qemu-x86_64 version 10.0.14
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+
+$ bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 python3 --version
+rc 0
+Python 3.12.3
+
+$ sha256sum src/native.om tools/native tests/native/test_freestanding.py tests/native/test_freestanding_om2.py tests/native/test_freestanding_aggregate.py tests/native/freestanding/aggregate.c tests/native/freestanding/f64.om tests/native/v2/fsom2.c tests/native/x86/suite.py
+rc 0
+77e494baf62dc7dd4a65c2c15085e2a9fad2d19a2f71c18037196427e4ed2fe4  src/native.om
+a08c7718633de766b8a8690dccd3809fe152b14c2c31a9f84bacf307b41c9721  tools/native
+e1be4dca03e98f1843f606b5dcb040696c941db19d74590ecb3cdfe8b7acadd6  tests/native/test_freestanding.py
+c90eaa95f9b244c41259fbc9ecce7b2d6af58fe91cbaa36009933d42bebd92b6  tests/native/test_freestanding_om2.py
+e5e256902e1aec894bce21a9287653513c67bfeb10676db3539da4db04771f15  tests/native/test_freestanding_aggregate.py
+7bb4b7f631102b1e5e77c5999dffa1886696700485f47d139c294e35d748c9c1  tests/native/freestanding/aggregate.c
+13ae0c8e31e6ce0f9753faab09734231eef7a85860432eee9ef3051c937cb765  tests/native/freestanding/f64.om
+a47eae93e300646025d8ee09c2a2caad3b3bbe177517830cd39a35c049e91b56  tests/native/v2/fsom2.c
+e4672fa5a370c292a9b0d06eef93b20d7c8c9b6b87fa0a27752babdda0e1ee1e  tests/native/x86/suite.py

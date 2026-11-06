@@ -165,15 +165,15 @@ fi
 # The library names itself (soname), so every caller records libomega_native.so and finds it via rpath.
 if [ "$CMODE" = freest ]; then
   objs=omega_native.o
-  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
     -include "$W/omega_native.h" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_native.o" "$W/omega_native.c"
   if [ $v2 = 1 ]; then
     objs="$objs omega_api_defs.o"
-    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
       -I "$W" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_api_defs.o" "$W/omega_api_defs.c"
   fi
-  # The objects are linked together, so one's reference to another's global definition (the
-  # fapic wrappers calling omega2_*) is not an import; everything else must be on the allowlist.
+  # The objects resolve each other's omega2_* definitions. The GOT marker is linker metadata;
+  # no unresolved runtime function, including a libc byte helper, is permitted.
   : > "$W/undefined.txt"; : > "$W/defined.txt"
   for o in $objs; do
     if ! nm -u "$W/$o" >> "$W/undefined.txt" || ! nm --defined-only -g "$W/$o" >> "$W/defined.txt"; then
@@ -182,7 +182,7 @@ if [ "$CMODE" = freest ]; then
     fi
   done
   if ! awk -v defs="$W/defined.txt" 'BEGIN {while ((getline l < defs) > 0) {n = split(l, f); if (n) def[f[n]] = 1}}
-    NF && !($NF in def) && $NF !~ /^(_GLOBAL_OFFSET_TABLE_|memcpy|memmove|memset|memcmp|strlen|strcmp)$/ {print $NF; bad=1} END {exit bad}' \
+    NF && !($NF in def) && $NF != "_GLOBAL_OFFSET_TABLE_" {print $NF; bad=1} END {exit bad}' \
     "$W/undefined.txt" > "$W/refused-imports.txt"; then
     echo "tools/native: freestanding imports refused by inspection; nothing installed" >&2
     cat "$W/refused-imports.txt" >&2

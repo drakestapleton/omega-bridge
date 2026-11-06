@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T06:27:24Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:1f0782702db6bff180392d493d9fee569b9a3a87a61a386e8810fe3a3a6ade64",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 2,
+      "generated_at_commit": "a4dd96cb9ead7fccb1bcf47ff8cd2cd402fa8a8c",
+      "source_tree": "sha256:5d17bcee2013b9f41b86ee06ece875df773e7f6e96e3f1bf5b2efee9cfd06647"
+    }
+  },
+  "layer": "tests",
+  "name": "native-freestanding-fixtures",
+  "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point",
+  "schema_version": "1.0.0"
+}

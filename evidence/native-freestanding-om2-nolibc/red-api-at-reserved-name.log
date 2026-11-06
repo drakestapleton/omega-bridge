@@ -1,0 +1,12 @@
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bh/freestanding-eight-a64/freestanding /tmp/bh/freestanding-eight-a64/sources/regalloc.om /tmp/bh/freestanding-eight-a64/sources/regalloc_ir.om /tmp/bh/freestanding-eight-a64/sources/regalloc_live.om /tmp/bh/freestanding-eight-a64/sources/native.om /tmp/bh/freestanding-eight-a64/sources/cubin.om /tmp/bh/freestanding-eight-a64/sources/ampere.om /tmp/bh/freestanding-eight-a64/sources/api_policy.om /tmp/bh/freestanding-eight-a64/sources/api_mm_plan.om
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux /tmp/bh/freestanding-eight-a64/hosted /tmp/bh/freestanding-eight-a64/sources/regalloc.om /tmp/bh/freestanding-eight-a64/sources/regalloc_ir.om /tmp/bh/freestanding-eight-a64/sources/regalloc_live.om /tmp/bh/freestanding-eight-a64/sources/native.om /tmp/bh/freestanding-eight-a64/sources/cubin.om /tmp/bh/freestanding-eight-a64/sources/ampere.om /tmp/bh/freestanding-eight-a64/sources/api_policy.om /tmp/bh/freestanding-eight-a64/sources/api_mm_plan.om
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bh/freestanding-eight-a64/at-refused /tmp/bh/freestanding-eight-a64/refused-api-at.om
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_aggregate.py", line 164, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_aggregate.py", line 91, in main
+    run(out, [ROOT / 'tools/native', '--target', args.target, '--freestanding',
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_aggregate.py", line 28, in run
+    assert p.returncode == expected, (args, p.returncode, expected, p.stdout, p.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (['~/work/cudastack/lanes/BridgeHostFreestanding/tools/native', '--target', 'aarch64linux', '--freestanding', '/tmp/bh/freestanding-eight-a64/at-refused', '/tmp/bh/freestanding-eight-a64/refused-api-at.om'], 9, 110, b'', b'omc: line 117: error 9\n')
