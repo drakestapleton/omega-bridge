@@ -1,0 +1,71 @@
+COMMAND tools/native --host --target x86linux /tmp/bh/x86-aien-before/good ~/work/cudastack/lanes/BridgeHostAienX86/tests/native/v2/dev/hdev.om
+RC 0
+tools/native: 1 unit(s) -> /tmp/bh/x86-aien-before/good/libomega_native.so + omega_native.{c,h,py,rs,zig,go} + omega_api.h, omega_api_decl.h, omega_api_defs.c (+ work/)
+
+COMMAND x86_64-linux-gnu-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -pthread -I/tmp/bh/x86-aien-before/good ~/work/cudastack/lanes/BridgeHostAienX86/tests/native/v2/dev/aien.c -L/tmp/bh/x86-aien-before/good -Wl,-rpath,/tmp/bh/x86-aien-before/good -lomega_native -o /tmp/bh/x86-aien-before/aien
+RC 0
+
+COMMAND ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -strace -L /usr/x86_64-linux-gnu /tmp/bh/x86-aien-before/aien
+RC 44
+2740110 brk(NULL) = 0x000055555555b000
+2740110 mmap(NULL,8192,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0) = 0x0000fd1a6fc4c000
+2740110 access("/etc/ld.so.preload",R_OK) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/tmp/bh/x86-aien-before/good/glibc-hwcaps/x86-64-v3/libomega_native.so",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/tmp/bh/x86-aien-before/good/glibc-hwcaps/x86-64-v3/",0x0000fd1a66dfeb80,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/tmp/bh/x86-aien-before/good/glibc-hwcaps/x86-64-v2/libomega_native.so",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/tmp/bh/x86-aien-before/good/glibc-hwcaps/x86-64-v2/",0x0000fd1a66dfeb80,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/tmp/bh/x86-aien-before/good/libomega_native.so",O_RDONLY|O_CLOEXEC) = 3
+2740110 read(3,0xfd1a66dfece8,832) = 832
+2740110 fstat(3,0x0000fd1a66dfeb80) = 0
+2740110 mmap(NULL,65888,PROT_READ,MAP_PRIVATE|MAP_DENYWRITE,3,0) = 0x0000fd1a6fc0c000
+2740110 mmap(0x0000fd1a6fc0e000,45056,PROT_EXEC|PROT_READ,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0x2000) = 0x0000fd1a6fc0e000
+2740110 mmap(0x0000fd1a6fc19000,4096,PROT_READ,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0xd000) = 0x0000fd1a6fc19000
+2740110 mmap(0x0000fd1a6fc1a000,8192,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0xe000) = 0x0000fd1a6fc1a000
+2740110 mmap(0x0000fd1a6fc1c000,352,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0) = 0x0000fd1a6fc1c000
+2740110 close(3) = 0
+2740110 openat(-100,"/tmp/bh/x86-aien-before/good/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/etc/ld.so.cache",O_RDONLY|O_CLOEXEC) = 3
+2740110 fstat(3,0x0000fd1a66dfea90) = 0
+2740110 mmap(NULL,87775,PROT_READ,MAP_PRIVATE,3,0) = 0x0000fd1a6ee8f000
+2740110 close(3) = 0
+2740110 openat(-100,"/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/lib/x86_64-linux-gnu/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/lib/x86_64-linux-gnu/",0x0000fd1a66dfeb60,0) = 0
+2740110 openat(-100,"/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/usr/lib/x86_64-linux-gnu/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/usr/lib/x86_64-linux-gnu/",0x0000fd1a66dfeb60,0) = 0
+2740110 openat(-100,"/lib/glibc-hwcaps/x86-64-v3/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/lib/glibc-hwcaps/x86-64-v3/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/lib/glibc-hwcaps/x86-64-v2/libc.so.6",O_RDONLY|O_CLOEXEC) = -1 errno=2 (No such file or directory)
+2740110 newfstatat(-100,"/lib/glibc-hwcaps/x86-64-v2/",0x0000fd1a66dfeb60,0) = -1 errno=2 (No such file or directory)
+2740110 openat(-100,"/lib/libc.so.6",O_RDONLY|O_CLOEXEC) = 3
+2740110 read(3,0xfd1a66dfecc8,832) = 832
+2740110 pread64(3,0x0000fd1a66dfe730,784,64) = 784
+2740110 fstat(3,0x0000fd1a66dfeb60) = 0
+2740110 pread64(3,0x0000fd1a66dfe7b0,784,64) = 784
+2740110 mmap(NULL,2170256,PROT_READ,MAP_PRIVATE|MAP_DENYWRITE,3,0) = 0x0000fd1a66200000
+2740110 mmap(0x0000fd1a66228000,1605632,PROT_EXEC|PROT_READ,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0x28000) = 0x0000fd1a66228000
+2740110 mmap(0x0000fd1a663b0000,323584,PROT_READ,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0x1b0000) = 0x0000fd1a663b0000
+2740110 mmap(0x0000fd1a663ff000,24576,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_DENYWRITE|MAP_FIXED,3,0x1fe000) = 0x0000fd1a663ff000
+2740110 mmap(0x0000fd1a66405000,52624,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0) = 0x0000fd1a66405000
+2740110 close(3) = 0
+2740110 mmap(NULL,12288,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0) = 0x0000fd1a6fc49000
+2740110 arch_prctl(4098,278289986131776,-278289986134224,34,4294967295,0) = 0
+2740110 set_tid_address(0xfd1a6fc49a10) = 2740110
+2740110 set_robust_list(0xfd1a6fc49a20,24) = -1 errno=38 (Function not implemented)
+2740110 rseq(0xfd1a6fc4a060,32,0,0x53053053) = -1 errno=38 (Function not implemented)
+2740110 mprotect(0x0000fd1a663ff000,16384,PROT_READ) = 0
+2740110 mprotect(0x0000fd1a6fc1a000,4096,PROT_READ) = 0
+2740110 mprotect(0x0000555555559000,4096,PROT_READ) = 0
+2740110 mprotect(0x0000fd1a6eedb000,8192,PROT_READ) = 0
+2740110 prlimit64(0,RLIMIT_STACK,NULL,0x0000fd1a66dff6d0) = 0 ({rlim_cur=8388608,rlim_max=-1})
+2740110 munmap(0x0000fd1a6ee8f000,87775) = 0
+2740110 ioctl(-1,0x80704110,0x66dfe970) = -1 errno=25 (Inappropriate ioctl for device)
+2740110 exit_group(44)
+

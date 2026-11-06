@@ -870,16 +870,21 @@ OMEGA_NATIVE_X86_OMC=/path/to/hosted-x86/omc \
 OMEGA_NATIVE_X86_SOURCE=/path/to/hosted-x86/seed/omc/omc.om \
 QEMU_X86_64=/path/to/qemu-10.0.14/build/qemu-x86_64 \
 X86_CC=x86_64-linux-gnu-gcc \
-python3 tests/native/x86/device.py build/native-x86-device
+bwrap --dev-bind / / --dev /dev --proc /proc -- \
+  taskset -c 10-14 nice -n 10 \
+  python3 tests/native/x86/device.py build/native-x86-device
 ```
 
 The conductor reuses `tests/native/v2/dev/{hdev.om,dcall.c,context.c,context-ro.c}`
-unchanged. It runs pipe/ioctl C differentials, a memfd producer/consumer, default128
-and explicit4098 mapping exhaustion, stale/foreign handles, owned fixed binding,
-clocks and read-only dispatch controls under QEMU. Negative controls include
-wrong-ioctl-syscall behavior, missing MFENCE instruction structure, invalid
-runtime entry31, context generation/capacity/destruction, fixed-map ownership,
-failed-bind retirement and forced cleanup failure with late quarantine.
+unchanged, adds the explicit QEMU10 oracle for the five exact ABI1 requests, and
+generates one library from ctxnew, ctxput and ctxget with one shared context API.
+It runs pipe/ioctl C differentials, a memfd producer/consumer, default128 and
+explicit4098 mapping exhaustion, stale/foreign handles, owned fixed binding,
+clocks and read-only dispatch controls under QEMU. Its12 mutants cover the wrong
+ioctl syscall, missing MFENCE instruction structure, invalid runtime entry31,
+context generation/capacity/destruction, read-only publication, fixed-map
+ownership, failed-bind retirement, forced cleanup failure with read-guard and late-quarantine mutants,
+and an exact-length guard removed (attributed short-count assertion exit42).
 QEMU cannot qualify WC timing: the fence mutant is caught by an instruction
 oracle, not a claim that an emulator exhibited hardware reordering.
 No NVIDIA device is opened. Physical x86 and GPU qualification remain NOT_RUN.

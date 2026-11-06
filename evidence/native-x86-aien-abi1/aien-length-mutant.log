@@ -1,0 +1,4 @@
+COMMAND ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -L /usr/x86_64-linux-gnu /tmp/bh/x86-aien-device/aien-length/aien
+RC 42
+
+STDERR

@@ -1,0 +1,19 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T04:39:28Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:fad8cc5ae56a520909e58543ac2b193303478973381c5b93f7afd11985dc2aae",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 0,
+      "generated_at_commit": "3c8a93bbc3c7cf5e39b7c90e795cd2002fae4038",
+      "source_tree": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "name": "native-x86-aien-abi1",
+  "purpose": "Device-free CPU qualification of exact ABI1 plus hosted-x86 native bridge; no chip run",
+  "schema_version": "1.0.0"
+}
