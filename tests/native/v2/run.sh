@@ -61,25 +61,37 @@ basegen() {
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
-# 1. ABI v1 output unchanged: the generator of f637021 (plus the current prelude) and this one, on every
-# existing unit alone and on the v1 suite's set, for all six outputs.
+# 1. Historical ABI v1 outputs: only C admits the exact counted seven-span zero-init
+# insertion. Every other byte, including every non-C output, remains compared unchanged.
+if python3 "$T/span_compare.py" --self-test; then pass "exact span comparison controls"
+else fail "exact span comparison controls"; fi
 basegen f637021 v1
-same=0; diff=0; : > "$O/v1set.in"
+same=0; diff=0; v1units=0; : > "$O/v1set.in"
 for u in "$ROOT"/tests/native/*.om "$ROOT"/tests/native/g1/*.om; do
   "$OMC" < "$u" > "$O/one.bin" 2> /dev/null || continue
   { cat "$u"; printf '\0'; printf '%08d' "$(wc -c < "$O/one.bin")"; cat "$O/one.bin"; } > "$O/one.in"
-  case "$u" in */g1/*) ;; *) cat "$O/one.in" >> "$O/v1set.in";; esac
+  case "$u" in */g1/*) ;; *) cat "$O/one.in" >> "$O/v1set.in"; v1units=$((v1units + 1));; esac
   for w in c h python rust zig go; do
     a=0; "$O/gen-v1" $w < "$O/one.in" > "$O/a.out" 2> /dev/null || a=$?
     b=0; "$GEN" $w < "$O/one.in" > "$O/b.out" 2> /dev/null || b=$?
-    if [ $a = $b ] && cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF $u $w ($a/$b)"; fi
+    equal=0
+    if [ $a = $b ]; then
+      if [ "$w" = c ] && [ $a = 0 ]; then
+        python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" 1 && equal=1
+      elif cmp -s "$O/a.out" "$O/b.out"; then equal=1; fi
+    fi
+    if [ $equal = 1 ]; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF $u $w ($a/$b)"; fi
   done
 done
 for w in c h python rust zig go; do
   "$O/gen-v1" $w < "$O/v1set.in" > "$O/a.out"; "$GEN" $w < "$O/v1set.in" > "$O/b.out"
-  if cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
+  equal=0
+  if [ "$w" = c ]; then
+    python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" "$v1units" && equal=1
+  elif cmp -s "$O/a.out" "$O/b.out"; then equal=1; fi
+  if [ $equal = 1 ]; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
 done
-if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to f637021's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
+if [ $diff = 0 ]; then pass "ABI v1 historical bindings equal except counted C span zero-init (1 per unit; $v1units in set; existing runtime/private normalization): $same cases"
 else fail "ABI v1 bindings changed in $diff cases"; fi
 
 # 2. Identity: each v2 unit's embedded source digest equals sha256sum of its file (oracle), the omc digest
@@ -351,14 +363,18 @@ for k in pre fp; do
 done
 
 # 10a. The C API out of line (outputs apih, apic) for freestanding consumers. The inline header
-# (output api) and the out-of-line pair stay byte for byte what f637021's generator (with the current
-# prelude) wrote, as does every other output.
+# (output api) and the out-of-line pair stay byte for byte what f637021's generator
+# (with the current prelude) wrote. Only output c admits 14 exact span initializers.
 ok=1
 for w in c h python rust zig go api apih apic; do
   "$O/gen-v1" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
-  cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
+  if [ "$w" = c ]; then
+    python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" 14 || { ok=0; echo "DIFF $w"; }
+  else
+    cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
+  fi
 done
-if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
+if [ $ok = 1 ]; then pass "historical v2-set outputs equal (only c: 14 counted span zero-inits; existing runtime/private normalization)"
 else fail "an existing output changed against f637021"; fi
 FS=$O/fs; mkdir -p "$FS"
 FSCF="-std=gnu11 -ffreestanding -fno-builtin -O2 -Wall -Wextra -Werror -c"
@@ -409,6 +425,10 @@ fi
 # out-buffer rules, threads, the trap wrapper and the copy-back-dropped mutant.
 if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
 else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
+# 10c. Freestanding borrowed-byte view (pathlen.om): bounded NUL scan, empty NULL, nonempty NULL
+# refusal, guard page, six source mutants and one binding mutant, on A64 and under x86 QEMU.
+if python3 "$T/../test_freestanding_pathlen.py" > "$O/pathlen.log" 2>&1; then pass "freestanding pathlen: $(grep -c '^PASS' "$O/pathlen.log") checks"
+else fail "freestanding pathlen"; cat "$O/pathlen.log"; fi
 # 11. Host words (docs/NATIVE-ABI.md, "Host words"). An OM-2 function unit may use the nine file and
 # identity host words (omega-mv om2 function mode) only when tools/native gets --host; native.om judges
 # the source (note lines skipped, blank and parenthesis separators), the shell only sequences.
@@ -425,7 +445,7 @@ tnat() {
 }
 tnat nohost 110 "$H/nohost" "$HU" || true
 tnat hostfs 110 --host --freestanding "$H/hostfs" "$HU" || true
-tnat hostx86 110 --target x86linux --host "$H/hostx86" "$HU" || true
+tnat hostx86fs 110 --target x86linux --host --freestanding "$H/hostx86fs" "$HU" || true
 if tnat hostok 0 --host "$H/hostok" "$ROOT/tests/native/madd.om" "$HU"; then
   want="omega-ident 1 unit=hfile abi=2 profile=OM-2 src=$(sha256sum < "$HU" | cut -d' ' -f1) omc=$(sha256sum < "$OMC2" | cut -d' ' -f1) host=$hw"
   if grep -q -F "OMEGA2_IDENT_hfile \"$want\"" "$H/hostok/omega_native.h" && grep -q -F "\"$want\"" "$H/hostok/omega_native.c" \
@@ -497,6 +517,20 @@ if [ "$(diff "$ROOT/src/native.om" "$M/native.om" | grep -c '^<' || true)" = 1 ]
   if [ $rc = 0 ]; then pass "mutant hscan-off caught: paren case exits 0 without host (the check above wants 110)"
   else fail "mutant hscan-off not caught (exit $rc)"; fi
 else fail "mutant hscan-off did not apply"; fi
+if python3 "$T/test_single_edit.py" "$O/single-edit" > "$O/single-edit.log" 2>&1; then
+  cat "$O/single-edit.log"
+  pass "single-edit spans: four profiles, exact initialization counts and warning mutant"
+else
+  cat "$O/single-edit.log"
+  fail "single-edit span qualification"
+fi
+if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
+  cat "$O/device.log"
+  pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls, 5 ioctl controls and 11 mutants"
+else
+  cat "$O/device.log"
+  fail "device-word qualification"
+fi
 
 # 10. Cost (HOST): call overhead, stack switch, copies, small and large views.
 if [ "${1:-}" = measure ]; then

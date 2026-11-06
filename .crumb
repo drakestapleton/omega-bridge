@@ -1,0 +1,80 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [
+        {
+          "digest": "18a58c2657f6cb620d04ad1d9401d64fc40472d6a74d373c8861524f04c5b317",
+          "last_commit": "79e8c36",
+          "name": "docs",
+          "purpose": "Native ABI contracts and qualification boundaries"
+        },
+        {
+          "digest": "7c14a81f63904b84316ff03ec3eb080eb86f108f2d12ae70b01e61880c1edd26",
+          "last_commit": "7af4d11",
+          "name": "evidence/deepinfer-flops-pairs",
+          "purpose": "Run log, overflow measurement, Wolfram checks and hashes for examples/deepinfer"
+        },
+        {
+          "digest": "d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
+          "last_commit": "",
+          "name": "evidence/native-freestanding-f32",
+          "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition a"
+        },
+        {
+          "digest": "f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
+          "last_commit": "",
+          "name": "evidence/native-freestanding-om2-nolibc",
+          "purpose": "Device-free host and emulated receipts for pure OM2 arrays, private f64 and six-unit no-libc com"
+        },
+        {
+          "digest": "5c547f5fa713650855d8c5a5ba21273086c987609351ddb42c652a444c279e46",
+          "last_commit": "",
+          "name": "evidence/native-x86-aien-abi1",
+          "purpose": "Device-free CPU qualification of exact ABI1 plus hosted-x86 native bridge; no chip run"
+        },
+        {
+          "digest": "02850208ca19d8939d5f648383cd4a33230305b7b0d8524d4618d5ac1bcd2dc5",
+          "last_commit": "7af4d11",
+          "name": "examples/deepinfer",
+          "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
+        },
+        {
+          "digest": "3f1166ffd1174c3dc4a3161931d6d7ce9d3731a59063976164caf7b359575b2a",
+          "last_commit": "620241d",
+          "name": "src",
+          "purpose": "Seeded native bridge generator and strict compiler pins"
+        },
+        {
+          "digest": "3a1409c71ed647da0ae7dae923a033cdc8d6eeaf653a57775d3e460c136ce381",
+          "last_commit": "",
+          "name": "tests/native/freestanding",
+          "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point"
+        },
+        {
+          "digest": "eaf4b68cbe6feb6e4236ccc49de28597dc6776a9cbf21392ea59d0d19fd51d86",
+          "last_commit": "",
+          "name": "tests/native/v2/dev",
+          "purpose": "Bounded CPU-only device-word controls; no device opens"
+        },
+        {
+          "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
+          "last_commit": "b9190fe",
+          "name": "tests/native/x86",
+          "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
+        }
+      ],
+      "children_root": "sha256:aa4538ae3471fa64d2e5ad82d027094f442279032ba5140a32e188a937463982",
+      "compiled_at": "2026-11-06T08:25:16Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:0dc9960d1cd9c1faee38895fa9aeee8c796d5109ebf4c6401a0716f317367003",
+      "evidence_files": 529,
+      "evidence_root": "sha256:7fa4ab1b888387a4597d44fa9640c1778cd483f4b691efc42a864dd2fce70c02",
+      "files": 887,
+      "generated_at_commit": "79e8c3613a6f6f9e8eaaa9c013fc25bcb39e0538",
+      "source_tree": "sha256:8f3908a64dedac9258f89b668aa279ef3704d72c69f9d99c51a54baecd28a8cd"
+    }
+  },
+  "name": "BridgeHostAienX86",
+  "purpose": "Combined hosted-x86 exact ABI1 native bridge profile; CPU-only qualification",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,19 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T08:25:16Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:18a58c2657f6cb620d04ad1d9401d64fc40472d6a74d373c8861524f04c5b317",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 20,
+      "generated_at_commit": "79e8c3613a6f6f9e8eaaa9c013fc25bcb39e0538",
+      "source_tree": "sha256:18279d833843a4088daff02257dc038d3a6e815399769eca3c46235c489d6d71"
+    }
+  },
+  "name": "native-contract",
+  "purpose": "Native ABI contracts and qualification boundaries",
+  "schema_version": "1.0.0"
+}
