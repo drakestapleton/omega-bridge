@@ -808,13 +808,16 @@ Historical generated-output comparisons admit only the exact old
 `ombr_span sp[7];` paired with `ombr_span sp[7] = {{0}};` at the corresponding
 position. Every other byte is compared unchanged. The expected replacement
 counts are1 per successful OM1 fixture,9 in the current combined OM1 set
-(counted independently from the selected input fixtures), and14 in the fixed
-combined OM2 set. Missing, stray, differently spelled or differently sized
+(counted independently from the selected input fixtures), and14 in the original
+v2 runner's fixed OM2 set (madd, vec, lay, one, hoist). Missing, stray,
+differently spelled or differently sized
 initializers fail; an unrelated one-byte change in the same wrapper also fails.
 The x86 conductor reuses that exact comparator only for successful historical
 AArch64 C output. Its per-OM2-fixture count comes independently from explicit
 input exports (or the single implicit last export); OM1 counts1. It additionally
-asserts the combined input counts9 and14. Return codes, stderr, all other output
+asserts combined input counts9 and13: its unchanged combined OM2 set is madd,
+vec, lay and one; hoist remains an individual parity fixture. The original v2
+runner's14 count is unchanged. Return codes, stderr, all other output
 formats and every other C byte remain strict, and the same five refusal controls
 run inside that gate. This is gate maintenance requiring Drake's review before
 merge. The pinned compiler's pre-existing hoist failure remains exactly

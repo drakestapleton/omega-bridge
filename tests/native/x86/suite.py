@@ -633,7 +633,7 @@ class Suite:
         span_counts["v1-set"] = sum(span_counts[str(path.relative_to(N))] for path in frames if path.parent == N)
         span_counts["v2-set"] = span_counts["madd.om"] + sum(span_counts["v2/" + name + ".om"] for name in ("vec", "lay", "one"))
         self.check("AArch64 combined OM1 span count is exactly9", span_counts["v1-set"] == 9)
-        self.check("AArch64 combined OM2 span count is exactly14", span_counts["v2-set"] == 14)
+        self.check("AArch64 combined OM2 span count is exactly13", span_counts["v2-set"] == 13)
         comparisons = [(str(path.relative_to(N)), frame) for path, frame in frames.items()] + list(sets.items())
         for name, frame in comparisons:
             for word in (*OUTPUTS, "freest"):
