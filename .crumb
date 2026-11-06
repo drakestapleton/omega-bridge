@@ -3,8 +3,8 @@
     "generated": {
       "children": [
         {
-          "digest": "18a58c2657f6cb620d04ad1d9401d64fc40472d6a74d373c8861524f04c5b317",
-          "last_commit": "79e8c36",
+          "digest": "4f81828ba15bfc6a992bfe01847226e0e7a6d0247791763cbff4df5d62bea476",
+          "last_commit": "6afaec6",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -16,19 +16,19 @@
         },
         {
           "digest": "d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
-          "last_commit": "",
+          "last_commit": "30fba61",
           "name": "evidence/native-freestanding-f32",
           "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition a"
         },
         {
           "digest": "f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
-          "last_commit": "",
+          "last_commit": "12f8132",
           "name": "evidence/native-freestanding-om2-nolibc",
           "purpose": "Device-free host and emulated receipts for pure OM2 arrays, private f64 and six-unit no-libc com"
         },
         {
           "digest": "5c547f5fa713650855d8c5a5ba21273086c987609351ddb42c652a444c279e46",
-          "last_commit": "",
+          "last_commit": "dead63c",
           "name": "evidence/native-x86-aien-abi1",
           "purpose": "Device-free CPU qualification of exact ABI1 plus hosted-x86 native bridge; no chip run"
         },
@@ -39,39 +39,39 @@
           "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
         },
         {
-          "digest": "3f1166ffd1174c3dc4a3161931d6d7ce9d3731a59063976164caf7b359575b2a",
-          "last_commit": "620241d",
+          "digest": "9fbe843c0cbf0dd19d0584fa3d6a8d2ff790d021fdb47b61b73310851cf8df8b",
+          "last_commit": "6afaec6",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
         {
           "digest": "3a1409c71ed647da0ae7dae923a033cdc8d6eeaf653a57775d3e460c136ce381",
-          "last_commit": "",
+          "last_commit": "6a8f009",
           "name": "tests/native/freestanding",
           "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point"
         },
         {
           "digest": "eaf4b68cbe6feb6e4236ccc49de28597dc6776a9cbf21392ea59d0d19fd51d86",
-          "last_commit": "",
+          "last_commit": "c1282b2",
           "name": "tests/native/v2/dev",
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
           "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
-          "last_commit": "b9190fe",
+          "last_commit": "30fba61",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:aa4538ae3471fa64d2e5ad82d027094f442279032ba5140a32e188a937463982",
-      "compiled_at": "2026-11-06T08:25:16Z",
+      "children_root": "sha256:ccc4df7269b126529ba5dc928f27f549b2a72775ad914bcda098c76f6fcb6a5d",
+      "compiled_at": "2026-11-06T08:28:48Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:0dc9960d1cd9c1faee38895fa9aeee8c796d5109ebf4c6401a0716f317367003",
+      "digest": "sha256:404271510a41fe8fa66fee21e0c5a777268c0b49c2f8429a9259ad64f4ba5c92",
       "evidence_files": 529,
       "evidence_root": "sha256:7fa4ab1b888387a4597d44fa9640c1778cd483f4b691efc42a864dd2fce70c02",
-      "files": 887,
-      "generated_at_commit": "79e8c3613a6f6f9e8eaaa9c013fc25bcb39e0538",
-      "source_tree": "sha256:8f3908a64dedac9258f89b668aa279ef3704d72c69f9d99c51a54baecd28a8cd"
+      "files": 881,
+      "generated_at_commit": "6afaec6d618920a54e25a0194a75484f13bf22aa",
+      "source_tree": "sha256:693b37078a76c0d66a045310f14c8944322c894e52b2059994fca406f0fd99f0"
     }
   },
   "name": "BridgeHostAienX86",

@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T08:25:16Z",
+      "compiled_at": "2026-11-06T08:28:48Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:3f1166ffd1174c3dc4a3161931d6d7ce9d3731a59063976164caf7b359575b2a",
+      "digest": "sha256:9fbe843c0cbf0dd19d0584fa3d6a8d2ff790d021fdb47b61b73310851cf8df8b",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 7,
-      "generated_at_commit": "79e8c3613a6f6f9e8eaaa9c013fc25bcb39e0538",
-      "source_tree": "sha256:ec8296e614b0ebda31f066e2e52431e7e19610e124f4e56a7a794d8c4cd0a2ce"
+      "files": 5,
+      "generated_at_commit": "6afaec6d618920a54e25a0194a75484f13bf22aa",
+      "source_tree": "sha256:f415767ef0e72fc015a2fa583eca8b82a4f332d68ceb345bb6012e13f7a4f73d"
     }
   },
   "name": "native-source",
