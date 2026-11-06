@@ -725,7 +725,9 @@ owned slots; see **Explicit mapping contexts** below for the draft C API,
 capacity, generation partition and exact layout. Ordinary exports use a128-slot
 default context; each generated `omega2_ctx_EXPORT` selects an explicit context.
 The per-thread reentry check precedes that context's mutex. Pure/nonmapping
-libraries keep their previous emitted bytes and acquire no context lock.
+libraries acquire no context lock. All three wrapper templates zero-initialize
+their seven span slots; this intentionally changes generated C text, not Omega
+code bytes or the public ABI.
 Dispatch tables remain read-only. `mapset` performs one aligned4- or8-byte store
 bracketed by `DSB SY`; `cpufence` orders payload writes before a doorbell.
 Fixed replacement is restricted to an entire owned PROT_NONE reservation; failed
@@ -770,6 +772,16 @@ must fail specifically at the short-count assertion (exit42), not merely exit
 nonzero. This qualifies AArch64 function-mode execution only. X86 kernel,
 driver and hardware integration remain NOT_RUN; the separate compiler program
 gate labels its QEMU results EMULATED.
+
+CPU-only single-edit qualification is
+`python3 tests/native/v2/test_single_edit.py [OUTDIR]`. It compiles and runs the
+fixed-size OM1 counterpart, dynamic OM2, mapping-default and explicit-context
+wrappers with `-O2 -Wall -Wextra -Werror`, without warning suppression.
+Exact initialized-declaration counts are respectively1,1,4,4. Reverting only
+the pure-OM2 declaration must reproduce GCC13.3's `sp[1].lo`
+`maybe-uninitialized` diagnostic (exit1); unrelated failures do not kill this
+mutant. The two mapping exports produce both default and explicit-context
+wrappers, hence four declarations per mapping fixture.
 
 #### Function-table export design (PROPOSED, not implemented)
 

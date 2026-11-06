@@ -497,6 +497,13 @@ if [ "$(diff "$ROOT/src/native.om" "$M/native.om" | grep -c '^<' || true)" = 1 ]
   if [ $rc = 0 ]; then pass "mutant hscan-off caught: paren case exits 0 without host (the check above wants 110)"
   else fail "mutant hscan-off not caught (exit $rc)"; fi
 else fail "mutant hscan-off did not apply"; fi
+if python3 "$T/test_single_edit.py" "$O/single-edit" > "$O/single-edit.log" 2>&1; then
+  cat "$O/single-edit.log"
+  pass "single-edit spans: four profiles, exact initialization counts and warning mutant"
+else
+  cat "$O/single-edit.log"
+  fail "single-edit span qualification"
+fi
 if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
   cat "$O/device.log"
   pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls and 10 mutants"
