@@ -1,0 +1,35 @@
+step	rc	wall_s	env	command
+cudapp-make	0	20		make -C ../cudapp all
+bootstrap	0	4		sh tools/bootstrap.sh
+build	0	0		tools/build.sh
+test	0	11		tools/test.sh
+attachments	0	0		python3 tests/attachments.py
+native	0	10	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f	sh tests/native/run.sh
+v2	0	21	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_OMC2=/tmp/bridge-v2-profile/omega-hoist-original/seed/out/omc OMEGA_NATIVE_HOST_OMC2=/tmp/sweep/L7/omc-c000 OMEGA_NATIVE_DEVICE_OMC2=/tmp/bridge74-device-rebuild-dbedb2ca/seed/out/omc OMEGA_NATIVE_OMC2_SOURCE=/tmp/bridge74-device-rebuild-dbedb2ca/seed/omc/omc.om	sh tests/native/v2/run.sh
+v2-verdict	0	0		python3 tests/native/v2/test_verdict.py
+kinds	0	0	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f	sh tests/native/kinds.sh
+g1	0	2	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f	sh tests/native/g1/run.sh
+x86	0	18	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_X86_OMC=/tmp/sweep/L7/omc-be8c QEMU_X86_64=~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 OMEGA_NATIVE_X86_PYTHON=/tmp/sweep/tools/py-x86/python/bin/python3.12 OMEGA_NATIVE_X86_LIBPATH=/tmp/sweep/tools/py-x86/python/lib	sh tests/native/x86/run.sh
+buildfail	0	19	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f ZIG=~/.local/opt/zig-linux-aarch64-0.13.0/zig GO=~/.local/opt/go1.27.3/bin/go	sh tests/native/test_build_failures.sh
+x86-buildfail	0	41	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_X86_OMC=/tmp/sweep/L7/omc-be8c QEMU_X86_64=~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 OMEGA_NATIVE_X86_PYTHON=/tmp/sweep/tools/py-x86/python/bin/python3.12 OMEGA_NATIVE_X86_LIBPATH=/tmp/sweep/tools/py-x86/python/lib OMEGA_NATIVE_X86_BAD_QEMU=/usr/bin/qemu-x86_64	python3 tests/native/x86/test_build_failures.py
+seeded	0	4	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc	python3 tests/seeded.py
+seeded-float	0	2	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82	python3 tests/seeded_float.py
+freest	0	1	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc FREEST_CUDAPP_ROOT=~/work/hive/BridgeCompiler/W106Audit/run/cudapp-dbb1	python3 tests/freest.py
+freest-x86	0	2	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc FREEST_CUDAPP_ROOT=~/work/hive/BridgeCompiler/W106Audit/run/cudapp-dbb1 CC=x86_64-linux-gnu-gcc FREEST_RUNNER=~/work/hive/BridgeCompiler/W106Audit/run/out/qemu-x86-L	python3 tests/freest.py
+freest-views	0	6	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc	python3 tests/freest_views.py
+seeded-views	0	34	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc	python3 tests/seeded_views.py
+seeded-runtime-views	0	3	OMEGA_SEEDED_OMC=/tmp/sweep/L7/omc-2c82 OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc	python3 tests/seeded_runtime_views.py
+native-float	1	0	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f ZIG=~/.local/opt/zig-linux-aarch64-0.13.0/zig GO=~/.local/opt/go1.27.3/bin/go	python3 tests/native/float.py
+gpu-adapter-build	0	0	OMEGA_SEED=~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/build/bootstrap/omc	sh tools/build-gpu-adapter.sh
+gpu-adapter-test	0	0		python3 tests/gpu/test_gpu_adapter.py
+conformance	0	4	MAXPY=~/workspace/maxinterop/venv/bin/python	conformance/run.sh
+max-cpu-evidence-test	0	0		python3 max-cpu/test_run_evidence.py
+max-cpu	0	390	MAXPY=~/workspace/maxinterop/venv/bin/python OMEGA_REPO=~/work/cudastack/omega-mv	max-cpu/run.sh
+neg-v2-no-host	2	0	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_OMC2=/tmp/bridge-v2-profile/omega-hoist-original/seed/out/omc	sh tests/native/v2/run.sh
+conformance-device	NOT_RUN	-	-	conformance/run.sh --device (GB10 inside an authorized spark-window)
+device-window	NOT_RUN	-	-	tools/run-device-window.sh --ledger <ID> (GB10 inside an authorized spark-window)
+native-float+float	0	5	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_FLOAT_OMC=/tmp/sweep/L7/omc-2c82 ZIG=~/.local/opt/zig-linux-aarch64-0.13.0/zig GO=~/.local/opt/go1.27.3/bin/go	python3 tests/native/float.py
+native-float-next	0	2	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_FLOAT_PROFILE=next OMEGA_NATIVE_FLOAT_NEXT_OMC=~/work/hive/BridgeCompiler/W106Audit/omega-next/seed/out/omc ZIG=~/.local/opt/zig-linux-aarch64-0.13.0/zig GO=~/.local/opt/go1.27.3/bin/go	python3 tests/native/float.py
+seeded-next	0	2	OMEGA_SEEDED_NEXT_OMC=~/work/hive/BridgeCompiler/W106Audit/omega-next/seed/out/omc	python3 tests/seeded_next.py
+neg-float-wrong-pin	1	0	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_FLOAT_OMC=/tmp/sweep/L7/omc-734f ZIG=~/.local/opt/zig-linux-aarch64-0.13.0/zig GO=~/.local/opt/go1.27.3/bin/go	python3 tests/native/float.py
+neg-x86-bad-qemu	1	0	OMEGA_NATIVE_OMC=/tmp/sweep/L7/omc-734f OMEGA_NATIVE_X86_OMC=/tmp/sweep/L7/omc-be8c QEMU_X86_64=/usr/bin/qemu-x86_64 OMEGA_NATIVE_X86_PYTHON=/tmp/sweep/tools/py-x86/python/bin/python3.12 OMEGA_NATIVE_X86_LIBPATH=/tmp/sweep/tools/py-x86/python/lib	sh tests/native/x86/run.sh ~/work/hive/BridgeCompiler/W106Audit/run/neg-x86-out

@@ -1,0 +1,12 @@
+PASS Python is ELF64 x86-64, not the host interpreter
+PASS generator compiler pin
+PASS x86 compiler pin
+INFO qemu executable=/usr/bin/qemu-x86_64
+INFO qemu sha256=120db995affa96ef3c18933813efd57029c358f6fc96f18becb773fc0fea9ccd
+INFO qemu version=qemu-x86_64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+INFO exit=-11 log=~/work/hive/BridgeCompiler/W106Audit/run/neg-x86-out/0003.log
+NOT_RUN QEMU-ORACLE-UNUSABLE maps: exit=-11 qemu-x86_64: QEMU internal SIGSEGV {code=MAPERR, addr=0x20}
+INFO exit=1 log=~/work/hive/BridgeCompiler/W106Audit/run/neg-x86-out/0004.log
+NOT_RUN QEMU-ORACLE-UNUSABLE sigframe: exit=1 QEMU-PROBE sigframe: handler entry RSP+8 misaligned by 8 bytes
+NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)
+NATIVE-X86 NOT_RUN (not run: c cpp go python qemu-oracle rust zig)

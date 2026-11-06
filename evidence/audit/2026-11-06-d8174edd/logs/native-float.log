@@ -1,0 +1,11 @@
+PASS native float unsupported target/freestanding refused before output
+Traceback (most recent call last):
+  File "~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/tests/native/float.py", line 183, in <module>
+    main()
+  File "~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/tests/native/float.py", line 107, in main
+    print(run([ROOT / "tools/native", option, out, *units]).decode().strip())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/tests/native/float.py", line 20, in run
+    assert p.returncode == 0, (cmd, p.returncode, p.stdout.decode(errors="replace"), p.stderr.decode(errors="replace"))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ([PosixPath('~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/tools/native'), '--float', PosixPath('~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-native-float-9j75om3h/out'), PosixPath('~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-native-float-9j75om3h/identity32.om'), PosixPath('~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-native-float-9j75om3h/identity64.om'), PosixPath('~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-native-float-9j75om3h/array32.om')], 2, '', '~/work/hive/BridgeCompiler/W106Audit/run/omega-bridge/tools/native: 81: OMEGA_NATIVE_FLOAT_OMC: tools/native: --float requires OMEGA_NATIVE_FLOAT_OMC (omega-mv e5b32567)\n')

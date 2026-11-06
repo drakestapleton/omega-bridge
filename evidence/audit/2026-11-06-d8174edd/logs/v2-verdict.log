@@ -1,0 +1,10 @@
+test_complete_success (__main__.VerdictTests.test_complete_success) ... ok
+test_each_missing_toolchain_is_not_run (__main__.VerdictTests.test_each_missing_toolchain_is_not_run) ... ok
+test_failure_remains_failure (__main__.VerdictTests.test_failure_remains_failure) ... ok
+test_failure_takes_precedence_over_not_run (__main__.VerdictTests.test_failure_takes_precedence_over_not_run) ... ok
+test_multiple_missing_toolchains_are_not_run (__main__.VerdictTests.test_multiple_missing_toolchains_are_not_run) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK

@@ -1,12 +1,13 @@
 # Audit scope
 
-Written for an outside, independent security audit. Revision described:
-`2954d46866f9867dea6d62853f68273773f01805`, which is `main` at
-`4ad48c45` plus the conformance change that keeps the CPU run off the GPU, 2026-11-05. Everything
-below is taken from the repository's own files at that revision. Every command under "Run every
-test" was run from a clean clone of that revision on 2026-11-05; the logs, the exit-code table and
-the tool versions are in `evidence/audit/2026-11-05-2954d46/`. Items marked NOT_RUN were not
-executed.
+Written for an outside, independent security audit. Candidate revision:
+`d8174eddf953ad53e16f19eb5841459df99e24bb` (`main` after #74 and #77, 2026-11-06). This is a
+**candidate only, pending Drake's release-candidate choice**; the outside reviewer is chosen by
+Drake and agent reviews do not count as the independent review. Everything below is taken from the
+repository's own files at that revision. Every command under "Run every test" was run from a
+clean clone of that revision on 2026-11-06; the logs, the exit-code table and the tool versions
+are in `evidence/audit/2026-11-06-d8174edd/`. The previous run, of `2954d46` on 2026-11-05, stays
+in `evidence/audit/2026-11-05-2954d46/`. Items marked NOT_RUN were not executed.
 
 ## What this repository is
 
@@ -52,8 +53,11 @@ before release.
    `tests/attachments.py`, `tests/controls.py`, `tests/robustness.py`, `tests/native/run.sh`,
    `tests/native/v2/run.sh` (ABI v2 and freestanding), `tests/native/kinds.sh` (f32 and ushort
    array kinds), `tests/native/test_freestanding.py`, `tests/native/x86/run.sh` (x86linux,
-   EMULATED), `tests/native/test_build_failures.sh`, `tests/gpu/test_gpu_adapter.py`,
-   `max-cpu/run.sh` and `max-cpu/test_run_evidence.py`.
+   EMULATED), `tests/native/test_build_failures.sh`, `tests/native/float.py`,
+   `tests/seeded.py`, `tests/seeded_float.py`, `tests/seeded_views.py`,
+   `tests/seeded_runtime_views.py`, `tests/seeded_next.py`, `tests/freest.py`,
+   `tests/freest_views.py`, `tests/gpu/test_gpu_adapter.py`, `max-cpu/run.sh` and
+   `max-cpu/test_run_evidence.py`.
 
 `.github/workflows/ci.yml` (added by the audit-readiness change) replays the compiler from
 source with `tools/bootstrap.sh` and runs `sh tools/test.sh` on a GitHub-hosted arm64 runner;
@@ -113,8 +117,10 @@ Each command below lists every environment variable it reads; the values CI uses
 `.github/workflows/portable.yml`. `OMC` is omega-mv `seed/out/omc` (sha256 `734f0a39…`, the
 `PIN` line of `tools/native`), `OMC2` is omega-mv `hoist/865-main` @ `7286d61d`
 (`07820046…`), `HOST_OMC2` is #1008 @ `2992a68b` (`c000ec02…`), `XOMC` is the x86
-compiler (the `X86_PIN` line, `be8c5130…`), and `SOMC` is the
-seeded compiler for `tests/seeded*.py` and `tests/freest.py` (omega-mv `e5b32567`, `2c824805…`).
+compiler (the `X86_PIN` line, `be8c5130…`), `SOMC` is the
+seeded compiler for `tests/seeded*.py`, `tests/freest*.py` and the `FLOAT_PIN` line of
+`tools/native` (omega-mv `e5b32567`, `2c824805…`), and `NEXT_OMC` is the draft-1049 compiler
+pinned by `tests/seeded_next.py` and `OMEGA_NATIVE_FLOAT_PROFILE=next` (`d89bdc08…`).
 The three native-v2 compiler roles are digest-checked. `DEVICE_OMC2` is the context-format
 compiler (`b8f8f137…`); `DEVICE_SOURCE` is its `seed/omc/omc.om`, checked by rebuilding the fingerprint.
 Exact pins and seed-only rebuilds: [AArch64 qualification](docs/NATIVE-ABI.md#aarch64-qualification).
@@ -142,6 +148,10 @@ OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc FREEST_CUDAPP_ROOT=/path/t
 <same three> CC=x86_64-linux-gnu-gcc FREEST_RUNNER='qemu-x86_64 -L /usr/x86_64-linux-gnu' \
   python3 tests/freest.py
 OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/freest_views.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/seeded_views.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/seeded_runtime_views.py
+OMEGA_SEEDED_NEXT_OMC=$NEXT_OMC python3 tests/seeded_next.py
+OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_FLOAT_OMC=$SOMC ZIG=/path/to/zig GO=/path/to/go python3 tests/native/float.py
 OMEGA_SEED=build/bootstrap/omc sh tools/build-gpu-adapter.sh
 python3 tests/gpu/test_gpu_adapter.py
 MAXPY=/path/to/venv/bin/python conformance/run.sh      # needs ../../cudapp built: make all
@@ -169,28 +179,39 @@ tools/run-device-window.sh --ledger <ID>
 - `conformance/run.sh --device` and `tools/run-device-window.sh` need the NVIDIA GB10 on a DGX
   Spark inside an authorized window.
 
-Results from a clean clone of `2954d46` on 2026-11-05 (Linux AArch64 host, rustc 1.98.1, Go
-1.27.3, Zig 0.13.0, GCC 13.3.0, MAX 26.7.0; `evidence/audit/2026-11-05-2954d46/`):
+Results from a clean clone of candidate `d8174edd` on 2026-11-06 (Linux AArch64 host, every step
+under `bwrap`, `taskset -c 16,17`, `CUDA_VISIBLE_DEVICES=` and `env -i`; rustc 1.98.1, Go 1.27.3,
+Zig 0.13.0, GCC 13.3.0, Python 3.12.3, QEMU 10.0.14 oracle; `evidence/audit/2026-11-06-d8174edd/`,
+which also explains every nonzero row):
 
-| Command | Exit | Final line |
-|---|---|---|
-| `tools/test.sh` | 0 | `ALL SUITES RC=0` (113 + 50 + 2 + 7 + 225 = 397 cases, 0 failures) |
-| `tests/attachments.py` | 0 | `attachment cases=2 failures=0 RC=0` |
-| `tests/native/run.sh` | 0 | `NATIVE-CALL PASS (not run: none)` |
-| `tests/native/v2/run.sh` | 0 | `NATIVE-V2 PASS (not run: none)` |
-| `tests/native/v2/test_verdict.py` | 0 | 5 tests OK |
-| `tests/native/kinds.sh` | 0 | `NATIVE-KINDS PASS` |
-| `tests/native/g1/run.sh` | 0 | `G1-CALC PASS (not run: none)` |
-| `tests/native/x86/run.sh` | 0 | `NATIVE-X86 EMULATED PASS`; native x86 NOT_RUN |
-| `tests/native/test_build_failures.sh` | 0 | `PASS native callers: Zig and Go built and executed` |
-| `tests/native/x86/test_build_failures.py` | 0 | `NATIVE-X86 CONTROLS PASS (EMULATED; native x86 NOT_RUN)` |
-| `tests/seeded.py` | 0 | `SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS; device NOT_RUN` |
-| `tests/seeded_float.py` | 0 | `PASS seeded binary32 byte differential; …` |
-| `tests/freest.py`, AArch64 and x86 user-mode | 0, 0 | `PASS direct structural converter refusals …` |
-| `tools/build-gpu-adapter.sh`, `tests/gpu/test_gpu_adapter.py` | 0, 0 | `{"checks": 47, "fail": 0}` |
-| `conformance/run.sh` | 0 | `CONFORMANCE HARNESS PASS`; device runs NOT_RUN |
-| `max-cpu/test_run_evidence.py`, `max-cpu/run.sh` | 0, 0 | `OMEGA MAX CPU: PASS (controls green, negatives red as expected)` |
-| `conformance/run.sh --device`, `tools/run-device-window.sh` | — | NOT_RUN (GPU window not authorized for this refresh) |
+| Command | Exit | Final line | Label |
+|---|---|---|---|
+| `tools/bootstrap.sh`, `tools/build.sh` | 0, 0 | `bootstrap fixpoint RC=0` | PASS |
+| `tools/test.sh` | 0 | `ALL SUITES RC=0` (113 + 50 + 2 + 7 + 225 = 397 cases, 0 failures) | PASS |
+| `tests/attachments.py` | 0 | `attachment cases=2 failures=0 RC=0` | PASS |
+| `tests/native/run.sh` | 0 | `NATIVE-CALL PASS (not run: none)` | PASS |
+| `tests/native/v2/run.sh` (all three roles) | 0 | `NATIVE-V2 PASS (not run: none)` | PASS |
+| `tests/native/v2/test_verdict.py` | 0 | 5 tests OK | PASS |
+| `tests/native/kinds.sh` | 0 | `NATIVE-KINDS PASS` | PASS |
+| `tests/native/g1/run.sh` | 0 | `G1-CALC PASS (not run: none)` | PASS |
+| `tests/native/x86/run.sh` | 0 | `NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)` | PASS (EMULATED) |
+| `tests/native/test_build_failures.sh` | 0 | `PASS native callers: Zig and Go built and executed; no missing languages` | PASS |
+| `tests/native/x86/test_build_failures.py` | 0 | `NATIVE-X86 CONTROLS PASS (EMULATED; native x86 NOT_RUN)` | PASS (EMULATED) |
+| `tests/seeded.py` | 0 | `SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS; device NOT_RUN` | PASS |
+| `tests/seeded_float.py` | 0 | `PASS seeded binary32/binary64 byte differential …` | PASS |
+| `tests/freest.py`, AArch64 and x86 user-mode | 0, 0 | `PASS direct structural converter refusals …` | PASS |
+| `tests/freest_views.py` | 0 | `FREEST-VIEWS PASS` | PASS |
+| `tests/seeded_views.py` | 0 | `SEEDED-VIEWS PASS` | PASS |
+| `tests/seeded_runtime_views.py` | 0 | `SEEDED-RUNTIME-VIEWS PASS` | PASS |
+| `tests/seeded_next.py` (`NEXT_OMC` rebuilt from omega-mv `7e93ca8e`) | 0 | `SEEDED-NEXT PASS` | PASS |
+| `tests/native/float.py`, e5 and `OMEGA_NATIVE_FLOAT_PROFILE=next` | 0, 0 | `NATIVE-FLOAT PASS` (C, Python, Rust, Zig, Go all ran) | PASS |
+| `tools/build-gpu-adapter.sh`, `tests/gpu/test_gpu_adapter.py` | 0, 0 | `SUMMARY {"checks": 47, "fail": 0}` | PASS |
+| `conformance/run.sh` | 0 | `CONFORMANCE HARNESS PASS`; device runs NOT_RUN | PASS |
+| `max-cpu/test_run_evidence.py`, `max-cpu/run.sh` | 0, 0 | `OMEGA MAX CPU: PASS (controls green, negatives red as expected)` | PASS |
+| Control: `tests/native/v2/run.sh` without `HOST_OMC2` | 2 | `set OMEGA_NATIVE_HOST_OMC2 …` | red as expected |
+| Control: `tests/native/x86/run.sh` with QEMU 8.2.2 | 1 | `NOT_RUN QEMU-ORACLE-UNUSABLE sigframe …` | red as expected |
+| Control: `tests/native/float.py` with the baseline compiler as float compiler | 1 | `float omc sha256 734f…, pinned 2c82…` | red as expected |
+| `conformance/run.sh --device`, `tools/run-device-window.sh` | — | GPU window not authorized | NOT_RUN |
 
 ## Known limitations and NOT_RUN
 
@@ -218,7 +239,8 @@ Results from a clean clone of `2954d46` on 2026-11-05 (Linux AArch64 host, rustc
 
 Raw logs and manifests live in `evidence/` (numbered red and green logs, `manifest.json`,
 `differential-results.json`, `control-results.json`, `files.sha256`, `native-call-v1/`,
-`MAX-INTEROP/`, and the clean-clone runs of this document in `audit/2026-11-05-2954d46/`).
+`MAX-INTEROP/`, and the clean-clone runs of this document in `audit/2026-11-06-d8174edd/`
+(candidate) and `audit/2026-11-05-2954d46/` (previous revision)).
 AGENTS.md: keep the failing log beside the passing one, and never rewrite an
 existing evidence log. Cross-repository receipts, where filed, belong under
 `aien-dev/aien-receipts` `omega-bridge/<sha>/`; whether any exist is unknown from the repository.

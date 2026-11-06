@@ -1,0 +1,20 @@
+PASS host/reference and x86 EMULATED uchar-bounded
+PASS host/reference and x86 EMULATED uchar-unsized
+PASS host/reference and x86 EMULATED ushort-bounded
+PASS host/reference and x86 EMULATED ushort-unsized
+PASS host/reference and x86 EMULATED uint-bounded
+PASS host/reference and x86 EMULATED uint-unsized
+PASS killed bounds-get
+PASS killed bounds-put
+PASS killed declared-overlap
+PASS killed null
+PASS killed overflow
+PASS fixed-width GCC -O2 loads/stores; byte-loop codegen mutant killed
+PASS host/reference and x86 EMULATED ulong-bounded
+PASS host/reference and x86 EMULATED ulong-unsized
+PASS host/reference and x86 EMULATED f32-bounded
+PASS host/reference and x86 EMULATED f32-unsized
+PASS bounded NUL scan reference, including absent/outside-bound terminators host
+PASS bounded NUL scan reference, including absent/outside-bound terminators x86
+PASS fixed-count compatibility, readonly aliases, pinned syntax and unsupported-subset refusals
+SEEDED-RUNTIME-VIEWS PASS

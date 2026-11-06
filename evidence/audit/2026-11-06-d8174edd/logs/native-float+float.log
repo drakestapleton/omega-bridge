@@ -1,0 +1,12 @@
+PASS native float unsupported target/freestanding refused before output
+tools/native: 3 unit(s) -> ~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-native-float-0gye12_4/out/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+PASS direct framed-generator float signatures require explicit profile
+PASS native float explicit host-profile C marshalling
+PASS native float C: NaN payloads/-0/denormals/inf/null
+PASS native float Python ctypes: NaN payloads/-0/denormals/inf
+PASS native float Rust: NaN payloads/-0/denormals/inf
+PASS native float Zig: NaN payloads/-0/denormals/inf
+PASS native float Go: NaN payloads/-0/denormals/inf
+PASS killed native float ABI marshalling mutant, bytes 4
+PASS killed native float ABI marshalling mutant, bytes 8
+NATIVE-FLOAT PASS (see per-language NOT_RUN lines)

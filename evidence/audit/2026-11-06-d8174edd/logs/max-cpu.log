@@ -1,0 +1,9 @@
+evidence=~/work/hive/BridgeCompiler/W106Audit/run/tmp/omega-max-cpu-evidence.BJXfGvA8
+/dev/shm/omega-max-cpu/omc/omc1: OK
+/dev/shm/omega-max-cpu/omc/omc2: OK
+check         OMEGA_MAX_CHECK: PASS
+neg-shape     OMEGA_MAX_NEG_SHAPE: PASS
+neg-wrongsym  OMEGA_MAX_NEG_LOAD: PASS
+neg-extcall   OMEGA_MAX_NEG_LOAD: PASS
+neg-mutant    OMEGA_MAX_CHECK: FAIL
+OMEGA MAX CPU: PASS (controls green, negatives red as expected)

@@ -1,0 +1,1 @@
+tests/native/v2/run.sh: 15: OMEGA_NATIVE_HOST_OMC2: set OMEGA_NATIVE_HOST_OMC2 to omega-mv #1008 @2992a68b seed/out/omc

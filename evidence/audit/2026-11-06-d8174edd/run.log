@@ -1,0 +1,72 @@
+2026-11-06T20:28:13Z clone
+2026-11-06T20:28:22Z start cudapp-make
+2026-11-06T20:28:42Z end cudapp-make rc=0
+2026-11-06T20:28:42Z start bootstrap
+2026-11-06T20:28:46Z end bootstrap rc=0
+2026-11-06T20:28:46Z start build
+2026-11-06T20:28:46Z end build rc=0
+2026-11-06T20:28:46Z start test
+2026-11-06T20:28:57Z end test rc=0
+2026-11-06T20:28:57Z start attachments
+2026-11-06T20:28:57Z end attachments rc=0
+2026-11-06T20:28:57Z start native
+2026-11-06T20:29:07Z end native rc=0
+2026-11-06T20:29:07Z start v2
+2026-11-06T20:29:28Z end v2 rc=0
+2026-11-06T20:29:28Z start v2-verdict
+2026-11-06T20:29:28Z end v2-verdict rc=0
+2026-11-06T20:29:28Z start kinds
+2026-11-06T20:29:28Z end kinds rc=0
+2026-11-06T20:29:28Z start g1
+2026-11-06T20:29:30Z end g1 rc=0
+2026-11-06T20:29:30Z start x86
+2026-11-06T20:29:48Z end x86 rc=0
+2026-11-06T20:29:48Z start buildfail
+2026-11-06T20:30:07Z end buildfail rc=0
+2026-11-06T20:30:07Z start x86-buildfail
+2026-11-06T20:30:48Z end x86-buildfail rc=0
+2026-11-06T20:30:48Z start seeded
+2026-11-06T20:30:52Z end seeded rc=0
+2026-11-06T20:30:52Z start seeded-float
+2026-11-06T20:30:54Z end seeded-float rc=0
+2026-11-06T20:30:54Z start freest
+2026-11-06T20:30:55Z end freest rc=0
+2026-11-06T20:30:55Z start freest-x86
+2026-11-06T20:30:57Z end freest-x86 rc=0
+2026-11-06T20:30:57Z start freest-views
+2026-11-06T20:31:03Z end freest-views rc=0
+2026-11-06T20:31:03Z start seeded-views
+2026-11-06T20:31:37Z end seeded-views rc=0
+2026-11-06T20:31:37Z start seeded-runtime-views
+2026-11-06T20:31:40Z end seeded-runtime-views rc=0
+2026-11-06T20:31:40Z start native-float
+2026-11-06T20:31:40Z end native-float rc=1
+2026-11-06T20:31:40Z start gpu-adapter-build
+2026-11-06T20:31:40Z end gpu-adapter-build rc=0
+2026-11-06T20:31:40Z start gpu-adapter-test
+2026-11-06T20:31:40Z end gpu-adapter-test rc=0
+2026-11-06T20:31:40Z start conformance
+2026-11-06T20:31:44Z end conformance rc=0
+2026-11-06T20:31:44Z start max-cpu-evidence-test
+2026-11-06T20:31:44Z end max-cpu-evidence-test rc=0
+2026-11-06T20:31:44Z start max-cpu
+2026-11-06T20:38:14Z end max-cpu rc=0
+2026-11-06T20:38:14Z start neg-v2-no-host
+2026-11-06T20:38:14Z end neg-v2-no-host rc=2
+2026-11-06T20:38:14Z start neg-x86-bad-qemu
+2026-11-06T20:38:15Z end neg-x86-bad-qemu rc=1
+2026-11-06T20:38:15Z done
+2026-11-06T20:38:29Z extra pass (same clone, after first pass)
+2026-11-06T20:38:29Z start native-float+float
+2026-11-06T20:38:34Z end native-float+float rc=0
+2026-11-06T20:38:34Z start native-float-next
+2026-11-06T20:38:36Z end native-float-next rc=0
+2026-11-06T20:38:36Z start seeded-next
+2026-11-06T20:38:38Z end seeded-next rc=0
+2026-11-06T20:38:38Z start neg-float-wrong-pin
+2026-11-06T20:38:38Z end neg-float-wrong-pin rc=1
+2026-11-06T20:38:38Z extra done
+2026-11-06T20:38:58Z extra pass 2: x86 QEMU-refusal control with an empty output directory
+2026-11-06T20:38:58Z start neg-x86-bad-qemu
+2026-11-06T20:38:58Z end neg-x86-bad-qemu rc=1
+2026-11-06T20:38:58Z extra pass 2 done
