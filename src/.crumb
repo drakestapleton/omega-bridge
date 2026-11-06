@@ -1,0 +1,19 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T04:16:47Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:73971a2ed50b0c13e89e4b36063742cbac7a6df6e9c54672259d59c1c95cc232",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 5,
+      "generated_at_commit": "248a198480485101cb6c4bb1c2c926ef3fd4ce90",
+      "source_tree": "sha256:dfa6c2a72a3a5be9f1c63a2c04e2e8cfc61b72f62a44f3107563484704237beb"
+    }
+  },
+  "name": "native-source",
+  "purpose": "Seeded native bridge generator and strict compiler pins",
+  "schema_version": "1.0.0"
+}

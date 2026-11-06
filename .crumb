@@ -1,0 +1,62 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [
+        {
+          "digest": "36cfa9647c0c2639dbf6855277c4f9804efb64c930550f2db753d2093b860e28",
+          "last_commit": "3c8a93b",
+          "name": "docs",
+          "purpose": "Native ABI contracts and qualification boundaries"
+        },
+        {
+          "digest": "7c14a81f63904b84316ff03ec3eb080eb86f108f2d12ae70b01e61880c1edd26",
+          "last_commit": "7af4d11",
+          "name": "evidence/deepinfer-flops-pairs",
+          "purpose": "Run log, overflow measurement, Wolfram checks and hashes for examples/deepinfer"
+        },
+        {
+          "digest": "fad8cc5ae56a520909e58543ac2b193303478973381c5b93f7afd11985dc2aae",
+          "last_commit": "",
+          "name": "evidence/native-x86-aien-abi1",
+          "purpose": "Device-free CPU qualification of exact ABI1 plus hosted-x86 native bridge; no chip run"
+        },
+        {
+          "digest": "02850208ca19d8939d5f648383cd4a33230305b7b0d8524d4618d5ac1bcd2dc5",
+          "last_commit": "7af4d11",
+          "name": "examples/deepinfer",
+          "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
+        },
+        {
+          "digest": "73971a2ed50b0c13e89e4b36063742cbac7a6df6e9c54672259d59c1c95cc232",
+          "last_commit": "c1282b2",
+          "name": "src",
+          "purpose": "Seeded native bridge generator and strict compiler pins"
+        },
+        {
+          "digest": "eaf4b68cbe6feb6e4236ccc49de28597dc6776a9cbf21392ea59d0d19fd51d86",
+          "last_commit": "c1282b2",
+          "name": "tests/native/v2/dev",
+          "purpose": "Bounded CPU-only device-word controls; no device opens"
+        },
+        {
+          "digest": "91839ce7b17db7d7ddd8aa4f1f4dccf07014c2f42288d7a5619c853078626a07",
+          "last_commit": "3c8a93b",
+          "name": "tests/native/x86",
+          "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
+        }
+      ],
+      "children_root": "sha256:ea02de9cbea12d2fefa0e21e0e0fbfdbe87f7a02180966399b01cc5f0c346283",
+      "compiled_at": "2026-11-06T04:39:28Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:924c6151052e188a7480dc779dfdd815fe4768a4f105560c2927836fb0f8408e",
+      "evidence_files": 413,
+      "evidence_root": "sha256:c65df0ea08455fa3e3a4dfeeacc37f9cf9554a34cd877132441de010c45bdf1d",
+      "files": 752,
+      "generated_at_commit": "3c8a93bbc3c7cf5e39b7c90e795cd2002fae4038",
+      "source_tree": "sha256:bbcac3f20eba7b43a3b20140f9a58bdb2d391679299eb703cc9290d6864a7f01"
+    }
+  },
+  "name": "BridgeHostAienX86",
+  "purpose": "Combined hosted-x86 exact ABI1 native bridge profile; CPU-only qualification",
+  "schema_version": "1.0.0"
+}

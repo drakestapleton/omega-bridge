@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T04:16:47Z",
+      "compiled_at": "2026-11-06T04:19:33Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:97683a05ad879b3a7ee117d5ed44573497fc49f7cc0cea23d63ed81b6030eafb",
+      "digest": "sha256:eaf4b68cbe6feb6e4236ccc49de28597dc6776a9cbf21392ea59d0d19fd51d86",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 11,
-      "generated_at_commit": "248a198480485101cb6c4bb1c2c926ef3fd4ce90",
-      "source_tree": "sha256:3c52b4cd720eb16157f8aeebec891f58ce4930300c57ecc9f19782fcd89ea5a0"
+      "files": 12,
+      "generated_at_commit": "c1282b204aae5b4888645f7ed45c4beff2f578aa",
+      "source_tree": "sha256:c8f72818c1bf59416cb0ed4e207d7dd4cfe6a3affc9000cc366d8058cdca3325"
     }
   },
   "name": "device-fixtures",
