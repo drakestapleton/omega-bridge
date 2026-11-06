@@ -7,6 +7,14 @@
 #include <stdio.h>
 #include <sys/ioctl.h>
 
+/* QEMU10.0.14 rejects these untranslated requests before validating fd -1.
+ * This is an explicit emulator oracle, never a native-kernel fallback. */
+#ifdef OMEGA_AIEN_QEMU10_ORACLE
+#define AIEN_EXPECT_ERRNO ENOTTY
+#else
+#define AIEN_EXPECT_ERRNO EBADF
+#endif
+
 typedef uint32_t (*call_fn)(uint64_t *, uint64_t, uint64_t);
 struct check {
     call_fn call;
@@ -27,7 +35,7 @@ int main(void) {
     for (size_t i = 0; i < sizeof checks / sizeof checks[0]; ++i) {
         const struct check *check = &checks[i];
         errno = 0;
-        if (ioctl(-1, check->request, payload) != -1 || errno != EBADF)
+        if (ioctl(-1, check->request, payload) != -1 || errno != AIEN_EXPECT_ERRNO)
             return 44;
         int64_t expected = -(int64_t)errno;
         uint64_t result = sentinel;
@@ -41,6 +49,10 @@ int main(void) {
         if (check->call(&result, -1, check->longer) != 3 || result != sentinel)
             return 43;
     }
+#ifdef OMEGA_AIEN_QEMU10_ORACLE
+    puts("NATIVE-AIEN-IOCTL EMULATED PASS (five exact ENOTTY C differentials, short/long traps; native/driver NOT_RUN)");
+#else
     puts("NATIVE-AIEN-IOCTL PASS (five invalid-fd C differentials, exact short/long traps; driver NOT_RUN)");
+#endif
     return 0;
 }

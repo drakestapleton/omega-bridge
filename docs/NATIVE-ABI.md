@@ -18,7 +18,7 @@ It builds `src/native.om` into the AArch64-hosted `work/native-gen`. With the
 default target it also compiles OM-1 units; `OMEGA_NATIVE_OMC2` compiles OM-2
 units and supplies their compiler identity, as before.
 
-For `--target x86linux`, `OMEGA_NATIVE_X86_OMC` compiles **both** OM-1 and OM-2
+For `--target x86linux` **without `--host`**, `OMEGA_NATIVE_X86_OMC` compiles **both** OM-1 and OM-2
 units and must have sha256
 `be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a`, the
 committed `seed/out/omc` of omega-mv main
@@ -33,8 +33,8 @@ the `src=` identity and `work/<unit>.om` all retain the exact original source
 bytes. The `omc=` identity records the x86 compiler's digest, not the baseline
 generator compiler's digest.
 
-The x86 generator contract is `native-gen OUTPUT x86linux` for every output,
-including the per-unit admission pass. Default AArch64 calls remain
+The x86 generator contract is `native-gen OUTPUT x86linux` for pure output and
+`native-gen OUTPUT x86host` with `--host`. Default AArch64 calls remain
 `native-gen OUTPUT`. Set `CC` to a compiler for the selected target; for example:
 
 ```sh
@@ -432,12 +432,12 @@ compiler; it is a compiler gap, not something the binding can add around the cod
 
 Host words are not an isolation boundary: permitted function-mode operations
 make Linux system calls directly in the calling process, using its descriptors.
-For the pinned x86 compiler, legacy `read`/`write` use the `om4`/`VT_SYS` path and
-`xio`, which remains permitted in bare units; it preserves the binding's R12
-native anchor and R14 runtime-table register. The separate advanced host-helper
-dispatcher `xhost` requires program mode and refuses bare units with compiler
-error 9. Do not generalize that advanced-helper refusal to legacy `read`/`write`.
-This is a compiler-source boundary, not exercised x86 syscall evidence.
+Legacy x86 `read`/`write` use the `om4`/`VT_SYS` path and `xio`, permitted in bare
+units. With the separately pinned hosted compiler, `xhost` admits the same bounded
+OM-2 subset as AArch64; OM-1 units and other host words still get compiler error9.
+Its helpers preserve the binding's R12 native anchor, R14 runtime table and R15
+stack floor, use RBX for their saved-slot snapshot and restore R13 scratch before
+returning. The program-mode syscall emitters are shared, not duplicated.
 macOS numbers its system calls differently, so an AArch64 unit whose code holds an `svc` instruction
 word is Linux-only: the generator puts `#error` for that unit under `__APPLE__` (see Platforms).
 
@@ -713,8 +713,9 @@ blanks, tabs, CR, LF and parentheses as the compiler splits them, and a line who
 literal also counts. The identity of a unit that uses any admitted host word gains ` host=w1,w2,...`
 (in compiler keyword-table order, only those used), in the embedded string and in `work/ident.txt`, which then comes
 from the generator (output word `ident`) for every OM-2 unit; a unit without host words gets the same
-bytes with and without `--host`. `--host` is AArch64 Linux only and hosted only: with `--target x86linux`
-or `--freestanding` it is refused (110) before OUTDIR is created. The words run on the calling thread
+bytes with and without `--host` when using the same compiler. `--host` supports
+AArch64 Linux and x86-64 Linux, but `--freestanding` is refused (110) before OUTDIR.
+The words run on the calling thread
 with its credentials and file descriptors; a descriptor a unit opens is the process's descriptor until
 the unit closes it, and a trap between `fopen` and `fclose` leaks it (write units so nothing between
 them can trap). Out buffers still live on the Omega stack until the copy after status 0: a unit that
@@ -746,11 +747,12 @@ libraries acquire no context lock. All three wrapper templates zero-initialize
 their seven span slots; this intentionally changes generated C text, not Omega
 code bytes or the public ABI.
 Dispatch tables remain read-only. `mapset` performs one aligned4- or8-byte store
-bracketed by `DSB SY`; `cpufence` orders payload writes before a doorbell.
+bracketed by `DSB SY` on AArch64 or `MFENCE` on x86-64; `mapget` similarly brackets
+one aligned load. `cpufence` orders payload writes before a doorbell.
 Fixed replacement is restricted to an entire owned PROT_NONE reservation; failed
-bind retires its token only after successful cleanup, otherwise quarantines it.
-No arbitrary syscall, executable mapping or GPU
-qualification is admitted. Traps do not implicitly release mappings.
+bind retires its token after successful cleanup. Failed cleanup quarantines it
+as described below. No arbitrary syscall, executable mapping or GPU qualification
+is admitted. Traps do not implicitly release mappings.
 
 This strict AArch64 context profile additionally admits exactly these aien-gpu
 ABI1 `devctl` requests: INFO `0x80704110`/112 bytes, MEM_ALLOC
@@ -786,9 +788,11 @@ The additional `aien.c` caller compares all five requests against libc on fd-1
 and checks short/long counts using an oversized backing view, so generic view
 bounds cannot conceal a missing exact-length guard. Its guard-removal mutant
 must fail specifically at the short-count assertion (exit42), not merely exit
-nonzero. This qualifies AArch64 function-mode execution only. X86 kernel,
-driver and hardware integration remain NOT_RUN; the separate compiler program
-gate labels its QEMU results EMULATED.
+nonzero. Native AArch64 requires EBADF. The explicit test-only QEMU10 profile
+requires ENOTTY: that emulator rejects untranslated requests before fd checks.
+The x86 conductor traces exactly two ioctl traversals per request (C and Omega);
+short/long counts must trap before ioctl. This is EMULATED compiler admission
+and length-guard evidence, never native-kernel, driver or hardware admission.
 
 CPU-only single-edit qualification is
 `python3 tests/native/v2/test_single_edit.py [OUTDIR]`. It compiles and runs the
@@ -809,6 +813,70 @@ combined OM2 set. Missing, stray, differently spelled or differently sized
 initializers fail; an unrelated one-byte change in the same wrapper also fails.
 This is gate maintenance requiring Drake's review before merge. The pinned
 compiler's pre-existing hoist failure remains exactly `NATIVE-V2 FAIL 1`.
+
+#### Hosted x86-64 device words (draft)
+
+`tools/native --host --target x86linux` selects the hosted context compiler in
+`OMEGA_NATIVE_X86_OMC` (not `OMEGA_NATIVE_OMC2`). This is a separate fingerprint
+from the pure x86 compiler above. The generator enforces the hosted fingerprint
+for every mapping unit, so raw128/AArch64/unknown compiler metadata cannot be
+silently combined with this runtime. `native-gen OUTPUT x86host` grants the same
+source subset as `host` while selecting SysV entry veneers and runtime assembly.
+The runtime table's entry31 is `[r14+248]`, pointing at the same header and slots
+as AArch64. The context API, capacities, generations, locking and read-only
+dispatch publication are architecture-independent.
+Its x86 hosted compiler fingerprint is
+`c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e`,
+from omega-mv `c6c30fe3`, a new seeded superset of #1047's exact ABI1
+allowlist and #1046's hosted-x86 lowerers. The frozen #1046/#68 pair is not
+modified. AArch64 remains on `b8f8f137...`; pure x86 remains on `be8c5130...`.
+The draft compiler and bridge contracts require Drake's approval before merge.
+
+The words lower through the existing x86 compiler's program-mode emitters:
+
+| Words | Linux x86-64 operation |
+| --- | --- |
+| `devctl`, `devcall`, `uvmctl` | `ioctl`, syscall16, same checked payload rules |
+| `mapnew`, `maphold`, `mapbind` | `mmap`, syscall9, unchanged flags/access/offset rules |
+| `mapdrop` | `munmap`, syscall11 |
+| `mapread`, `mapwrite` | Checked byte copies, not ordered MMIO |
+| `mapaddr` | Checked owned base address |
+| `mapget`, `mapset` | Exactly one aligned32/64-bit load/store between MFENCE instructions |
+| `cpufence`, `cpurelax` | MFENCE, PAUSE respectively |
+
+Ordinary write-back TSO and a compiler barrier do not suffice for a potentially
+write-combining doorbell mapping. Intel SDM volume2B, order253667-093US,
+**MFENCE**, page4-15, says every prior load/store becomes globally visible before
+any later load/store and explicitly addresses weakly ordered memory types.
+**SFENCE** orders stores, not loads. We keep the stronger MFENCE common path on
+both sides of ordered reads and writes instead of weakening either operation.
+Source: [Intel SDM volume2B](https://cdrdv2.intel.com/v1/dl/getContent/671241).
+This is CPU ordering, not a device-completion, cache-coherency or GPU guarantee.
+
+Run the shared fake-device fixtures and x86-specific controls with:
+
+```sh
+OMEGA_NATIVE_OMC=/path/to/baseline/omc \
+OMEGA_NATIVE_X86_OMC=/path/to/hosted-x86/omc \
+OMEGA_NATIVE_X86_SOURCE=/path/to/hosted-x86/seed/omc/omc.om \
+QEMU_X86_64=/path/to/qemu-10.0.14/build/qemu-x86_64 \
+X86_CC=x86_64-linux-gnu-gcc \
+python3 tests/native/x86/device.py build/native-x86-device
+```
+
+The conductor reuses `tests/native/v2/dev/{hdev.om,dcall.c,context.c,context-ro.c}`
+unchanged. It runs pipe/ioctl C differentials, a memfd producer/consumer, default128
+and explicit4098 mapping exhaustion, stale/foreign handles, owned fixed binding,
+clocks and read-only dispatch controls under QEMU. Negative controls include
+wrong-ioctl-syscall behavior, missing MFENCE instruction structure, invalid
+runtime entry31, context generation/capacity/destruction, fixed-map ownership,
+failed-bind retirement and forced cleanup failure with late quarantine.
+QEMU cannot qualify WC timing: the fence mutant is caught by an instruction
+oracle, not a claim that an emulator exhibited hardware reordering.
+No NVIDIA device is opened. Physical x86 and GPU qualification remain NOT_RUN.
+The preexisting pure x86 suite retains its original compiler fingerprint and
+continues to run separately with `sh tests/native/x86/run.sh`.
+
 
 #### Function-table export design (PROPOSED, not implemented)
 
@@ -871,8 +939,8 @@ prototype-only branch disabled (definitions in `omega_api_decl.h`: the freestand
 undeclared `abort`), and the inline branch disabled (`omega_api.h` loses `static inline`: caught by the
 byte-identity check).
 
-Host words (section 11): without `--host`, `tests/native/v2/host/hfile.om` (all nine words) is refused
-and nothing is installed; `--host --freestanding` and `--host --target x86linux` are refused before
+Host words (section11): without `--host`, `tests/native/v2/host/hfile.om` (all nine words) is refused
+and nothing is installed; `--host --freestanding` is refused for either target before
 OUTDIR; with `--host` its identity names the nine words, and a C caller (`hcall.c`) and a Rust caller
 (`hcall.rs`) check its results against libc and `std`: the uid/gid sum, a 5-byte read, `-ENOENT` for a
 missing path, `-ELOOP` for a symlink (`fopen` with `O_NOFOLLOW`), `st_size`. The v2 set built with

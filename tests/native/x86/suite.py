@@ -595,10 +595,13 @@ class Suite:
         frames = {}
         om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
-            # v2/host units use host words, which tools/native accepts only with --host on aarch64linux.
+            # Hosted file/device units require the separate hosted compiler and --host;
+            # their explicit AArch64/x86 device conductors cover that admission contract.
             # tests/native/macos holds #27's host-word unit, whose C output gains the intended
             # macOS #error; no baseline generator emits it, and tests/native/macos/run.sh covers it.
-            if Path(__file__).parent in path.parents or N / "v2" / "host" in path.parents or N / "macos" in path.parents:
+            if (Path(__file__).parent in path.parents
+                    or any(N / "v2" / name in path.parents for name in ("host", "dev"))
+                    or N / "macos" in path.parents):
                 continue
             text = path.read_bytes()
             # A note line is one whose first word is note (a bare `note` too), as src/native.om reads it.

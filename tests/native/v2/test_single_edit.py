@@ -31,8 +31,8 @@ v1.write_text(source.replace('om2\n', '', 1).replace('export fn ', 'fn ', 1)
 profiles = [
     ('v1', v1, False, 1, False),
     ('v2', FIX / 'oneedit.om', False, 1, False),
-    ('v2-device', FIX / 'onehost.om', True, 4, False),
-    ('v2-context', FIX / 'onehost.om', True, 4, True),
+    ('v2-device', FIX / 'dev/onehost.om', True, 4, False),
+    ('v2-context', FIX / 'dev/onehost.om', True, 4, True),
 ]
 for name, unit, host, count, context in profiles:
     directory = OUT / name

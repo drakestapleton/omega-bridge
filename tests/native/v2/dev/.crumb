@@ -1,0 +1,19 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T04:16:47Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:97683a05ad879b3a7ee117d5ed44573497fc49f7cc0cea23d63ed81b6030eafb",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 11,
+      "generated_at_commit": "248a198480485101cb6c4bb1c2c926ef3fd4ce90",
+      "source_tree": "sha256:3c52b4cd720eb16157f8aeebec891f58ce4930300c57ecc9f19782fcd89ea5a0"
+    }
+  },
+  "name": "device-fixtures",
+  "purpose": "Bounded CPU-only device-word controls; no device opens",
+  "schema_version": "1.0.0"
+}
