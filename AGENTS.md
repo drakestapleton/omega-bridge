@@ -10,7 +10,7 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 
 - Applies to the whole repository.
 - `src/`: all conversion logic and both runtime emitters (`toc.om`), the native binding generator (`native.om`) and the GPU adapter (`gpu_adapter.om`). These are Omega source; keep them Omega.
-- `tools/`: shell entry points (`bootstrap.sh`, `build.sh`, `test.sh`, `bridge`, `native`, `build-gpu-adapter.sh`, `run-device-window.sh`).
+- `tools/`: shell entry points (`bootstrap.sh`, `build.sh`, `test.sh`, `bridge`, `bridge-seeded`, `bridge-freest`, `native`, `build-gpu-adapter.sh`, `run-device-window.sh`).
 - `tests/`: Python test harness (infrastructure only), fixtures, refusal cases, native callers in six languages, GPU adapter protocol tests.
 - `conformance/`: separate-process Omega versus Modular MAX harness. `evidence/`: raw logs and result manifests.
 - `pytorch/`: `torch.compile` backend `"omega"` (docs/OMEGA-TORCH.md). Kernels are `.om` (`pytorch/kernels/`); `pytorch/omega_torch/` is interim Python glue that registers the backend, walks the FX graph and calls units through the native ABI. It must never compute a tensor value; an unsupported op raises, and eager fallback only happens for ops the caller names, counted.
@@ -102,7 +102,7 @@ python3 tests/gpu/test_gpu_adapter.py
 
 - `README.md`: build, convert and caller quick start.
 - `docs/CAPABILITIES.md`: supported features, limits and trap codes.
-- `docs/ABI.md` (ABI v0), `docs/NATIVE-ABI.md` (native call ABI v1).
+- `docs/ABI.md` (ABI v0), `docs/NATIVE-ABI.md` (native call ABI v1/v2).
 - `docs/GPU-ADAPTER.md`, `docs/GPU-SUPPORT-MATRIX.md`, `docs/MAX-INTEGRATION.md`: the GPU and MAX boundary.
 - `docs/DESIGN.md`, `docs/PROVENANCE.md`, `docs/REPRODUCE.md`: design decisions, source pins, reproduction steps.
 - `evidence/README.md`: what the local qualification ran.

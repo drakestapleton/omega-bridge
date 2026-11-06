@@ -4,6 +4,12 @@ Date: 2026-10-23. This is the consolidated report for the three branches. It
 separates what ran from what did not. Every `PASS` below has raw output in the
 named `evidence/` directory; every unexecuted device test is `NOT_RUN`.
 
+Status note (claims pass at omega-bridge `d8174edd`, DRA-107): this is a dated
+snapshot. The branch commits in section 1 are historical; the bridge evidence it
+names is committed at `evidence/MAX-INTEROP/3/` and `evidence/MAX-INTEROP/5/`.
+`omega/…` and `cudapp/…` paths live in those repositories, not here. Device rows
+remain NOT_RUN. Per-claim ledger: `evidence/release-v1/claims-ledger-d8174edd.md`.
+
 ## 1. Revisions
 
 | Repo | Branch | Review base | Latest commit |
