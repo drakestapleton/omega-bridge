@@ -1,0 +1,18 @@
+[
+  {
+    "role": "hoist",
+    "command": "bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 sh seed/omega-from-seed.sh",
+    "cwd": "/tmp/bridge-v2-profile/omega-hoist-original",
+    "rc": 0,
+    "final_line": "RC=0",
+    "sha256": "078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7"
+  },
+  {
+    "role": "host",
+    "command": "bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 sh seed/omega-from-seed.sh",
+    "cwd": "/tmp/bridge-v2-profile/omega-host",
+    "rc": 0,
+    "final_line": "RC=0",
+    "sha256": "c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911"
+  }
+]

@@ -1,0 +1,85 @@
+[
+  {
+    "compiler_rev": "25e264c6",
+    "fixture": "hoist",
+    "rc": 0,
+    "stderr": "",
+    "hoist_destinations": [
+      "   c:\td2986a34 \tmov\tx20, #0xc351                \t// #50001",
+      "  10:\td2986a15 \tmov\tx21, #0xc350                \t// #50000",
+      "  dc:\td2822e14 \tmov\tx20, #0x1170                \t// #4464",
+      "  e0:\tf2a00034 \tmovk\tx20, #0x1, lsl #16",
+      "  e4:\td28bf235 \tmov\tx21, #0x5f91                \t// #24465",
+      "  e8:\tf2a00035 \tmovk\tx21, #0x1, lsl #16",
+      "  ec:\td2871056 \tmov\tx22, #0x3882                \t// #14466",
+      "  f0:\tf2a00036 \tmovk\tx22, #0x1, lsl #16",
+      "  f4:\td29d4c77 \tmov\tx23, #0xea63                \t// #60003",
+      "  f8:\td2986a98 \tmov\tx24, #0xc354                \t// #50004",
+      "  fc:\td29388b9 \tmov\tx25, #0x9c45                \t// #40005",
+      " 100:\td28ea6da \tmov\tx26, #0x7536                \t// #30006"
+    ]
+  },
+  {
+    "compiler_rev": "25e264c6",
+    "fixture": "hfile",
+    "rc": 9,
+    "stderr": "omc: line 6: error 9\n"
+  },
+  {
+    "compiler_rev": "25e264c6",
+    "fixture": "paren",
+    "rc": 9,
+    "stderr": "omc: line 3: error 9\n"
+  },
+  {
+    "compiler_rev": "7286d61d",
+    "fixture": "hoist",
+    "rc": 0,
+    "stderr": "",
+    "hoist_destinations": [
+      "   c:\td2986a34 \tmov\tx20, #0xc351                \t// #50001",
+      "  10:\td2986a15 \tmov\tx21, #0xc350                \t// #50000",
+      "  dc:\td2822e14 \tmov\tx20, #0x1170                \t// #4464",
+      "  e0:\tf2a00034 \tmovk\tx20, #0x1, lsl #16",
+      "  e4:\td28bf235 \tmov\tx21, #0x5f91                \t// #24465",
+      "  e8:\tf2a00035 \tmovk\tx21, #0x1, lsl #16",
+      "  ec:\td2871056 \tmov\tx22, #0x3882                \t// #14466",
+      "  f0:\tf2a00036 \tmovk\tx22, #0x1, lsl #16",
+      "  f4:\td29d4c77 \tmov\tx23, #0xea63                \t// #60003",
+      "  f8:\td2986a98 \tmov\tx24, #0xc354                \t// #50004",
+      "  fc:\td29388b9 \tmov\tx25, #0x9c45                \t// #40005",
+      " 100:\td28ea6da \tmov\tx26, #0x7536                \t// #30006"
+    ]
+  },
+  {
+    "compiler_rev": "7286d61d",
+    "fixture": "hfile",
+    "rc": 9,
+    "stderr": "omc: line 6: error 9\n"
+  },
+  {
+    "compiler_rev": "7286d61d",
+    "fixture": "paren",
+    "rc": 9,
+    "stderr": "omc: line 3: error 9\n"
+  },
+  {
+    "compiler_rev": "2992a68b",
+    "fixture": "hoist",
+    "rc": 0,
+    "stderr": "",
+    "hoist_destinations": []
+  },
+  {
+    "compiler_rev": "2992a68b",
+    "fixture": "hfile",
+    "rc": 0,
+    "stderr": ""
+  },
+  {
+    "compiler_rev": "2992a68b",
+    "fixture": "paren",
+    "rc": 0,
+    "stderr": ""
+  }
+]

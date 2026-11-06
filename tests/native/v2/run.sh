@@ -1,25 +1,34 @@
 #!/bin/sh
-# Native call ABI v2 qualification (docs/NATIVE-ABI.md, ABI v2). OMEGA_NATIVE_OMC names the seeded omc
-# (pinned by tools/native); OMEGA_NATIVE_OMC2 names the OM-2 compiler that compiles this folder's OM-2
-# units; it must hoist loop constants (omega-mv hoist/865-main, the #865 port onto main 9920aab1, sha256
-# 07820046...def7, when this run was recorded; its digest is what the identities carry), or the hoist
-# check fails. A missing language toolchain is reported NOT_RUN, never PASS. Exit 0 only when every run check passed. `run.sh measure` also runs the cost
-# measurement (tests/native/v2/measure.c).
+# Native call ABI v2 qualification (docs/NATIVE-ABI.md, ABI v2). OMEGA_NATIVE_OMC builds the generator
+# (pinned by tools/native). OMEGA_NATIVE_OMC2 compiles the ABI/hoist units: omega-mv hoist/865-main
+# @7286d61d. OMEGA_NATIVE_HOST_OMC2 compiles section 11's host units: omega-mv #1008 @2992a68b.
+# Neither upstream compiler contains the other's feature; both digests are checked below. Host-free
+# --host parity still uses the hoisting compiler on both sides. No check is skipped for either role.
+# A missing language toolchain is NOT_RUN, never PASS. `run.sh measure` also runs the cost measurement.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 T=$ROOT/tests/native/v2
 O=$ROOT/build/native-v2
 PIN=$(sed -n 's/^PIN=//p' "$ROOT/tools/native")
 OMC=${OMEGA_NATIVE_OMC:?set OMEGA_NATIVE_OMC to the seeded omc (omega seed/out/omc, sha256 $PIN)}
-OMC2=${OMEGA_NATIVE_OMC2:?set OMEGA_NATIVE_OMC2 to the OM-2 compiler (omega-mv om2/compiler-s4 seed/out/omc)}
+OMC2=${OMEGA_NATIVE_OMC2:?set OMEGA_NATIVE_OMC2 to omega-mv hoist/865-main @7286d61d seed/out/omc}
+HOST_OMC2=${OMEGA_NATIVE_HOST_OMC2:?set OMEGA_NATIVE_HOST_OMC2 to omega-mv #1008 @2992a68b seed/out/omc}
+OMC2_PIN=078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7
+HOST_OMC2_PIN=c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911
 export OMEGA_NATIVE_OMC OMEGA_NATIVE_OMC2="$OMC2"
 got=$(sha256sum < "$OMC" | cut -d' ' -f1)
 [ "$got" = "$PIN" ] || { echo "FAIL omc sha256 $got, pinned $PIN"; exit 1; }
+for role in hoist host; do
+  if [ "$role" = hoist ]; then compiler=$OMC2; pin=$OMC2_PIN; else compiler=$HOST_OMC2; pin=$HOST_OMC2_PIN; fi
+  digest=$(sha256sum < "$compiler" | cut -d' ' -f1)
+  [ "$digest" = "$pin" ] || { echo "FAIL $role OM-2 compiler sha256 $digest, pinned $pin"; exit 1; }
+done
 rm -rf "$O"; mkdir -p "$O"
 fails=0; notrun=""
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
 echo "INFO omc $got; OM-2 compiler $OMC2 sha256 $(sha256sum < "$OMC2" | cut -d' ' -f1)"
+echo "INFO host OM-2 compiler $HOST_OMC2 sha256 $HOST_OMC2_PIN"
 V2="vec lay one hoist"
 units="$ROOT/tests/native/madd.om"; for u in $V2; do units="$units $T/$u.om"; done
 if "$ROOT/tools/native" "$O" $units > "$O/tools-native.log" 2>&1; then pass "tools/native: madd (OM-1) + vec, lay, one, hoist (OM-2): library, six bindings, omega_api.h"
@@ -410,15 +419,16 @@ fi
 if python3 "$T/../test_freestanding_om2.py" > "$O/fsom2.log" 2>&1; then pass "freestanding OM-2: $(grep -c '^PASS' "$O/fsom2.log") checks incl. copy-back mutant"
 else fail "freestanding OM-2"; cat "$O/fsom2.log"; fi
 # 11. Host words (docs/NATIVE-ABI.md, "Host words"). An OM-2 function unit may use the nine file and
-# identity host words (omega-mv om2 function mode) only when tools/native gets --host; native.om judges
-# the source (note lines skipped, blank and parenthesis separators), the shell only sequences.
+# identity host words (omega-mv #1008) only when tools/native gets --host; native.om judges the source
+# (note lines skipped, blank and parenthesis separators), the shell only sequences. Host-free parity
+# uses OMC2 on both sides; only actual host units and scanner fixtures use HOST_OMC2.
 H=$O/host; mkdir -p "$H"; HU=$T/host/hfile.om
 hw="fclose,fopen,fstat,stat,getuid,geteuid,getgid,getegid,lstat"
 # tnat NAME WANT ARGS...: tools/native ARGS must exit WANT; a refusal must leave nothing installed (its
 # OUTDIR absent, or empty as tools/native leaves it when the generator refuses a unit).
 tnat() {
   name=$1; want=$2; shift 2; rc=0
-  "$ROOT/tools/native" "$@" > "$H/$name.log" 2>&1 || rc=$?
+  OMEGA_NATIVE_OMC2="$HOST_OMC2" "$ROOT/tools/native" "$@" > "$H/$name.log" 2>&1 || rc=$?
   if [ $rc != "$want" ]; then fail "tools/native $name: exit $rc, want $want"; cat "$H/$name.log"; return 1; fi
   if [ "$want" != 0 ] && [ -n "$(ls -A "$H/$name" 2> /dev/null)" ]; then fail "tools/native $name refused but installed: $(ls -A "$H/$name")"; return 1; fi
   pass "tools/native $name: exit $want$( [ "$want" = 0 ] || printf ' (%s)' "$(tail -n 1 "$H/$name.log")")"
@@ -427,7 +437,7 @@ tnat nohost 110 "$H/nohost" "$HU" || true
 tnat hostfs 110 --host --freestanding "$H/hostfs" "$HU" || true
 tnat hostx86 110 --target x86linux --host "$H/hostx86" "$HU" || true
 if tnat hostok 0 --host "$H/hostok" "$ROOT/tests/native/madd.om" "$HU"; then
-  want="omega-ident 1 unit=hfile abi=2 profile=OM-2 src=$(sha256sum < "$HU" | cut -d' ' -f1) omc=$(sha256sum < "$OMC2" | cut -d' ' -f1) host=$hw"
+  want="omega-ident 1 unit=hfile abi=2 profile=OM-2 src=$(sha256sum < "$HU" | cut -d' ' -f1) omc=$HOST_OMC2_PIN host=$hw"
   if grep -q -F "OMEGA2_IDENT_hfile \"$want\"" "$H/hostok/omega_native.h" && grep -q -F "\"$want\"" "$H/hostok/omega_native.c" \
     && grep -q -F "$want path=$HU" "$H/hostok/work/ident.txt"; then pass "hfile identity names its host words: host=$hw"
   else fail "hfile identity"; grep hfile "$H/hostok/work/ident.txt" || true; fi
@@ -441,19 +451,20 @@ if tnat hostok 0 --host "$H/hostok" "$ROOT/tests/native/madd.om" "$HU"; then
   else notrun="$notrun host-rust"; fi
 fi
 # --host changes nothing for units without host words: the v2 set built with --host, every output equal.
-if tnat hostset 0 --host "$H/hostset" $units; then
+if "$ROOT/tools/native" --host "$H/hostset" $units > "$H/hostset.log" 2>&1; then
   ok=1
   for f in omega_native.c omega_native.h omega_native.py omega_native.rs omega_native.zig omega_native.go omega_api.h omega_api_decl.h omega_api_defs.c; do
     cmp -s "$O/$f" "$H/hostset/$f" || { ok=0; echo "DIFF $f"; }
   done
   if [ $ok = 1 ]; then pass "--host is inert for the v2 set (no host words): all nine generated files byte-identical"; else fail "--host changed a unit without host words"; fi
+else fail "tools/native hostset"; cat "$H/hostset.log"
 fi
-# The scanner, fed straight to native-gen: source forms the compiler accepts (OMC2 compiles each), and
+# The scanner, fed straight to native-gen: source forms HOST_OMC2 accepts (it compiles each), and
 # sources framed with a clean unit's code to reach the forms the compilers refuse (OM-1, unlink).
 # frame SRC BIN OUT: the tools/native framing, with the omega-unit line when SRC is OM-2.
 frame() {
   { cat "$1"; printf '\0'; printf '%08d' "$(wc -c < "$2")"; cat "$2"
-    [ "$(sed -n '/^ *note\( \|$\)/d; p; q' "$1")" != om2 ] || printf 'omega-unit hu %s\n' "$(sha256sum < "$OMC2" | cut -d' ' -f1)"
+    [ "$(sed -n '/^ *note\( \|$\)/d; p; q' "$1")" != om2 ] || printf 'omega-unit hu %s\n' "$HOST_OMC2_PIN"
   } > "$3"
 }
 # gcase NAME SRC BIN NOHOST HOST: native-gen c on the frame, without and with host, must exit NOHOST and
@@ -467,17 +478,17 @@ gcase() {
   if [ $a = "$4" ] && [ $b = "$5" ] && [ "$got" = "$HW" ]; then pass "native-gen $1: exit $a without host, $b with host${HW:+, host=$HW}"
   else fail "native-gen $1: exit $a/$b (want $4/$5), host=$got (want $HW)"; fi
 }
-printf 'om2\nexport fn a to ulong\nx = ulong 7\nret x\nend\n' > "$H/clean.om"; "$OMC2" < "$H/clean.om" > "$H/clean.bin"
+printf 'om2\nexport fn a to ulong\nx = ulong 7\nret x\nend\n' > "$H/clean.om"; "$HOST_OMC2" < "$H/clean.om" > "$H/clean.bin"
 printf 'fn a to ulong\nx = ulong 7\nret x\nend\n' > "$H/clean1.om"; "$OMC" < "$H/clean1.om" > "$H/clean1.bin"
 HW="" gcase clean "$H/clean.om" "$H/clean.bin" 0 0
 HW="" gcase clean1 "$H/clean1.om" "$H/clean1.bin" 0 0
 for c in paren:'x = ulong (geteuid)' tab:"$(printf 'x = ulong\tgeteuid')" cr:"$(printf 'x = ulong geteuid\r')"; do
   printf 'om2\nexport fn a to ulong\n%s\nret x\nend\n' "${c#*:}" > "$H/${c%%:*}.om"
-  if "$OMC2" < "$H/${c%%:*}.om" > "$H/${c%%:*}.bin" 2> /dev/null; then HW=geteuid gcase "${c%%:*}" "$H/${c%%:*}.om" "$H/${c%%:*}.bin" 110 0
-  else fail "OMC2 refuses the ${c%%:*} form"; fi
+  if "$HOST_OMC2" < "$H/${c%%:*}.om" > "$H/${c%%:*}.bin" 2> /dev/null; then HW=geteuid gcase "${c%%:*}" "$H/${c%%:*}.om" "$H/${c%%:*}.bin" 110 0
+  else fail "HOST_OMC2 refuses the ${c%%:*} form"; fi
 done
 printf 'om2\nnote uses unlink fopen geteuid only in a note\n  note\tlstat after blanks\nexport fn a to ulong\nx = ulong 7\nret x\nend\n' > "$H/note.om"
-"$OMC2" < "$H/note.om" > "$H/note.bin"; HW="" gcase note "$H/note.om" "$H/note.bin" 0 0
+"$HOST_OMC2" < "$H/note.om" > "$H/note.bin"; HW="" gcase note "$H/note.om" "$H/note.bin" 0 0
 printf 'om2\nexport fn a to ulong\nx = ulong 7 (note geteuid\nret x\nend\n' > "$H/pnote.om"; HW=geteuid gcase pnote "$H/pnote.om" "$H/clean.bin" 110 0
 printf 'om2\nexport fn a to ulong\nx = unlink 7\nret x\nend\n' > "$H/unlink.om"; HW="" gcase unlink "$H/unlink.om" "$H/clean.bin" 110 110
 printf 'fn a to ulong\nx = ulong geteuid\nret x\nend\n' > "$H/om1.om"; HW="" gcase om1 "$H/om1.om" "$H/clean1.bin" 110 110
