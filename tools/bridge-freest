@@ -1,7 +1,7 @@
 #!/bin/sh
-# Portable scalar-only profile; parser and emitter are implemented in src/freest.om.
+# Import-free scalar or checked borrowed-view profile; both emitters are seeded Omega.
 set -eu
-case ${1-} in c) mode=F;; h) mode=H;; *) echo 'usage: tools/bridge-freest c|h source.om' >&2; exit 64;; esac
+case ${1-} in c) mode=F; views=W;; h) mode=H; views=Y;; *) echo 'usage: tools/bridge-freest c|h source.om' >&2; exit 64;; esac
 [ "$#" = 2 ] || exit 64
 input=$(realpath -- "$2")
 cd "$(dirname "$0")/.."
@@ -17,8 +17,19 @@ cat "$input" > "$tmp/input.om"
 # The exact snapshot passes full language/type validation before the structural profile.
 "$front" < "$tmp/input.om" > "$tmp/native"
 [ -s "$tmp/native" ] || exit 65
-"$seed" < src/freest.om > "$tmp/converter"
+"$seed" < src/toc.om > "$tmp/converter"
 [ -s "$tmp/converter" ] || exit 65
 chmod +x "$tmp/converter"
-{ printf '%s' "$mode"; cat "$tmp/input.om"; } | "$tmp/converter" > "$tmp/generated"
+# The signature scan selects one profile before body conversion. A borrowed-view
+# unit never retries the scalar profile after a capability or runtime refusal.
+rc=0
+{ printf '%s' "$views"; cat "$tmp/input.om"; } | "$tmp/converter" > "$tmp/generated" || rc=$?
+if [ "$rc" = 25 ]; then
+  "$seed" < src/freest.om > "$tmp/converter"
+  [ -s "$tmp/converter" ] || exit 65
+  chmod +x "$tmp/converter"
+  { printf '%s' "$mode"; cat "$tmp/input.om"; } | "$tmp/converter" > "$tmp/generated"
+elif [ "$rc" != 0 ]; then
+  exit "$rc"
+fi
 cat "$tmp/generated"

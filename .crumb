@@ -3,7 +3,7 @@
     "generated": {
       "children": [
         {
-          "digest": "4f81828ba15bfc6a992bfe01847226e0e7a6d0247791763cbff4df5d62bea476",
+          "digest": "e65b82551df47c45a699e777816e337c031f6d2d4fc7ee01d9da7d349933d6d2",
           "last_commit": "6afaec6",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
@@ -39,8 +39,8 @@
           "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
         },
         {
-          "digest": "9fbe843c0cbf0dd19d0584fa3d6a8d2ff790d021fdb47b61b73310851cf8df8b",
-          "last_commit": "6afaec6",
+          "digest": "a4120a6870deaee9d6f8a14fa2a86325b08c061e61f66085f3e48857ce82196f",
+          "last_commit": "a215e62",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
@@ -63,15 +63,15 @@
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:ccc4df7269b126529ba5dc928f27f549b2a72775ad914bcda098c76f6fcb6a5d",
-      "compiled_at": "2026-11-06T08:28:48Z",
+      "children_root": "sha256:6083e875b6bdd98ff56e500124ab5c06e0607c53dc99075e542f7f02ca7c381f",
+      "compiled_at": "2026-11-06T11:53:10Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:404271510a41fe8fa66fee21e0c5a777268c0b49c2f8429a9259ad64f4ba5c92",
-      "evidence_files": 529,
-      "evidence_root": "sha256:7fa4ab1b888387a4597d44fa9640c1778cd483f4b691efc42a864dd2fce70c02",
-      "files": 881,
-      "generated_at_commit": "6afaec6d618920a54e25a0194a75484f13bf22aa",
-      "source_tree": "sha256:693b37078a76c0d66a045310f14c8944322c894e52b2059994fca406f0fd99f0"
+      "digest": "sha256:aab50fdeeec9ee1a8471581571152535c6141e9f5a29f0763e9c75b9c1df6523",
+      "evidence_files": 562,
+      "evidence_root": "sha256:37440c279d9f92215ff8918a6604746e65d8ca843fbe8c860e0d46e1c9a63d08",
+      "files": 914,
+      "generated_at_commit": "741c1ebb2b0fbae311a77ad2118b13d5ec7a17ee",
+      "source_tree": "sha256:e568a073adc386cae4ade12c573c619f036b625e118b98160fa8cb5e43aa258a"
     }
   },
   "name": "BridgeHostAienX86",

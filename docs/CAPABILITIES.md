@@ -98,8 +98,8 @@ qemu-x86_64), and checks out-of-range refusals, runtime boundary errors and
 per-feature killed mutants.
 The same test checks GCC `-O2` AArch64 assembly for one scalar 16/32/64-bit
 load/store at constant-width calls and kills a restored-byte-loop mutant.
-This extends the hosted `bridge-seeded` path, not `bridge-freest`'s deliberately
-integer-only, stateless and nontrapping import-free profile below.
+The checked borrowed-view profile of `bridge-freest` shares this typed C lowering
+and ABI, but uses an import-free explicit status context instead of hosted traps.
 
 Function units export only their final function, using `omega_NAME`.
 `h` validates every function body through the same emitter before emitting the
@@ -192,12 +192,14 @@ checks all 512 literal/oracle rows copied from that exact compiler revision
 and compiler-side fixpoint, seed/host gate and exact-oracle mutants are recorded
 in omega-mv #1049. Neither PR is merged or deployed.
 
-## Portable import-free scalar profile
+## Portable import-free scalar and checked borrowed-view profiles
 
-`tools/bridge-freest c|h SOURCE.om` is a separate, fail-closed profile. It
-does not replace the hosted `tools/bridge-seeded c|python|h` roots. Its parser,
-structural checks and emitter are implemented in `src/freest.om`, derived from
-the baseline converter's lexer, signature tables and typed expression nodes.
+`tools/bridge-freest c|h SOURCE.om` selects one of two fail-closed import-free
+profiles before body conversion. Borrowed-view signatures select the checked
+profile in `src/toc.om`; units without borrowed signatures select the original
+scalar parser/emitter in `src/freest.om`. A view-bearing unit never retries the
+scalar profile after a refusal. This does not replace the hosted
+`tools/bridge-seeded c|python|h` roots or change their ABI.
 The shell entrypoint only snapshots, checks compiler fingerprints, validates
 with the seeded frontend, compiles the Omega converter and publishes its output
 after success. It implements no source parser.
@@ -210,7 +212,7 @@ publishing bytes, including every unused helper. Headers cannot bypass profile
 refusal. The input bounds and scalar type/name limits remain those of the
 seeded frontend and converter tables.
 
-The accepted subset is integer-only, stateless and nontrapping: scalar
+The original scalar subset remains integer-only, stateless and nontrapping: scalar
 signatures, literal constants, scalar locals, `if`/`else`, `ret`, and acyclic
 function calls. Unsigned non-bool addition, subtraction, multiplication and
 negation wrap at the declared width. Integer comparisons and bitwise operations
@@ -235,6 +237,36 @@ profile does not probe mapped-memory permissions. There are no runtime traps,
 reentry state, TLS, setjmp/longjmp, libc calls or host imports in generated code.
 The output includes only the standard integer type header and pure local
 helpers; it is not a call into AArch64 machine code.
+
+The checked runtime-view subset accepts the hosted runtime-view element kinds
+(`uchar`, `ushort`, `uint`, `ulong`, `f32`), fixed-capacity and unsized borrowed
+views, local arrays, checked integer arithmetic/conversions, floats, bounded
+loops and internal calls accepted by the seeded C converter. It retains the
+hosted result-first ABI, scalar canonical bits/float types, capacity/count,
+NULL/zero, alignment, address-overflow and alias checks. It does not add globals,
+text, host words, I/O, `main`, `part`, ownership/out arrays or unsupported
+converter capabilities. The whole unit is checked in both `c` and `h` modes.
+Each exported call uses a stack-local status/depth context threaded through
+private functions: bounds and arithmetic refusals return the same statuses
+1–7; foreign-argument refusal is 32. Result storage changes only on success;
+earlier buffer writes remain visible after refusal. Internal calls and primitive
+checks unwind before later expressions or writes. There is no TLS, global
+reentry state, libc/POSIX call, abort, printf, setjmp/longjmp or int128 helper.
+The allowed undefined-symbol set is empty. Generated C is byte-stable and
+targets GNU C11 on the same little-endian AArch64/x86 floating environment as
+the hosted seeded converter; the caller enables FP and supplies valid storage.
+Host/compiler/header dependencies are unchanged verification/conversion tools,
+not runtime imports into the generated object.
+
+`tests/freest_views.py` copies the CUDApp attention-set/fill source shapes,
+compares hosted and freestanding output on deterministic randomized and boundary
+inputs, checks partial-write/refusal behavior and fixed/unsized views, compiles
+O0/O2 objects with an empty `nm -u` set and no TLS, and kills six mutations in
+the new Omega emitter path. It also checks a seeded-valid unsupported `part`
+unit refuses without output. Run on the host after `tools/build.sh` with
+`OMEGA_SEED` and `OMEGA_SEEDED_OMC` configured; ctypes is test infrastructure,
+not an emitted-code dependency.
+
 
 For independent integration, dispatch a future `bridge-seeded freest|freest-h`
 mode directly to `tools/bridge-freest c|h` before its hosted-mode case. Keep
