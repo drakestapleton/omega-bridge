@@ -697,15 +697,15 @@ function and can be linked into a freestanding binding. The prototypes stay thos
 memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in the seeded compiler
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
-**Host words** (`tools/native --host`; omega-mv #1008 and #1040, `fn hostval` in
-`seed/omc/omc.om`). The device-word compiler is omega-mv `268c9854`, sha256
-`153d4d37703920d74577ad5d23580a8ba7dde04e940f7a6b8d80ab1dfe04e162`. It admits
-the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid getegid lstat`,
-the clocks `monons sleepns realns`, and the device words `devctl mapnew mapdrop mapread
-mapwrite devcall uvmctl mapaddr mapget mapset`. Other host words, including the fixed-address
-words `maphold mapbind`, stay refused in function mode. OM-1 units get none.
+**Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
+context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
+compiler sha256 is `68a5d7fafa88a4cce5588b95ae7cf09675f94c038a2cecc5cd9cafbeb40deb27`.
+It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
+getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
+mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
+Other host words stay refused in function mode. OM-1 units get none.
 The bridge admits such a unit only when the caller asks: without `--host`, a unit whose source names any
-of the 83 host words (outside a note line) is refused with status 110 and nothing is installed; with
+of the host words (outside a note line) is refused with status110 and nothing is installed; with
 `--host`, these words are admitted in an OM-2 unit and every other host word, or any host word in an
 OM-1 unit, is still refused. `src/native.om` judges the source itself (`fn hscan`): words are split at
 blanks, tabs, CR, LF and parentheses as the compiler splits them, and a line whose first word is exactly
@@ -720,25 +720,32 @@ the unit closes it, and a trap between `fopen` and `fclose` leaks it (write unit
 them can trap). Out buffers still live on the Omega stack until the copy after status 0: a unit that
 returns a secret leaves a copy there until the thread's next call overwrites it.
 
-Mapping-using libraries supply runtime-table entry 31 as a zero-filled, 16-byte-aligned
-`uint64_t[512]` (128 slots of 32 bytes). Handles are opaque, generation-checked and shared by
-all units in that library. The 129th live mapping returns `-24` without an mmap syscall.
-Every call into such a library takes the library mutex **after** the per-thread reentry
-check; traps and normal returns release it, including failed stack acquisition. Libraries
-without mapping words allocate no mapping table and do not take this mutex. The runtime
-table itself remains read-only. `mapset` performs one aligned 4- or 8-byte store bracketed
-by `DSB SY`; `cpufence` orders payload writes before a doorbell. No arbitrary syscall,
-executable mapping, MAP_FIXED or GPU qualification is admitted here. A caller owns mapping
-lifetime; a trap does not automatically release mappings. Asynchronous cancellation or
-`siglongjmp` out of an active call is unsupported and may abandon the mutex.
+Mapping-using libraries provide entry31 as a context-table header followed by
+owned slots; see **Explicit mapping contexts** below for the draft C API,
+capacity, generation partition and exact layout. Ordinary exports use a128-slot
+default context; each generated `omega2_ctx_EXPORT` selects an explicit context.
+The per-thread reentry check precedes that context's mutex. Pure/nonmapping
+libraries keep their previous emitted bytes and acquire no context lock.
+Dispatch tables remain read-only. `mapset` performs one aligned4- or8-byte store
+bracketed by `DSB SY`; `cpufence` orders payload writes before a doorbell.
+Fixed replacement is restricted to an entire owned PROT_NONE reservation; failed
+bind retires its token. No arbitrary syscall, executable mapping or GPU
+qualification is admitted. Traps do not implicitly release mappings.
 
 CPU-only qualification: `python3 tests/native/v2/dev/run.py [OUTDIR]`, also called by the
 v2 suite, compares FIONREAD on a pipe and three ioctl paths on `/dev/null` against libc;
 maps a memfd and publishes payload plus doorbell to a C consumer thread; checks stale
 handles, all 128 slots plus exhaustion, and clocks bracketed by libc `clock_gettime`.
-It checks no-`--host` refusal for each of the 13 new words, refuses fixed-address words,
-and kills an emitted-runtime mutant with entry 31 removed. This is host evidence only;
-chip and NVIDIA driver behavior are NOT_RUN.
+It checks no-`--host` refusal for each of the15 new words, rejects incompatible
+compiler metadata and reserved context-export names, exercises explicit capacity4098,
+owned fixed bind, retirement, cross-context ownership and concurrent contexts,
+and checks both dispatch tables are read-only. Four C-runtime mutants and four
+compiler-lowering mutants must fail these same callers. Compiler-mutant framing
+uses the original fingerprint deliberately only inside this negative oracle;
+production generation hashes the actual compiler. This is host evidence only;
+chip and NVIDIA driver behavior are NOT_RUN. The runner needs the compiler source
+beside the selected fixpoint binary (or `OMEGA_NATIVE_OMC2_SOURCE` explicitly) and
+first confirms that source rebuilds the exact selected compiler fingerprint.
 
 #### Function-table export design (PROPOSED, not implemented)
 
@@ -850,3 +857,74 @@ NORESERVE address space per calling thread; the RSS did not change at KiB resolu
 first two calls.
 
 Not run: status 34 and 35 (as v1).
+
+### Explicit mapping contexts (contract draft; Drake approval required before merge)
+
+This stacked extension changes the function-mode entry-31 format. It must not be
+mixed with the raw 128-slot format from omega-mv#1040 / omega-bridge#66. Mapping
+units require the exact context-format compiler fingerprint recorded by the
+generator; pure/nonmapping compiler admission remains unchanged. Program-mode
+`MAPPING.md` keeps its raw128 slots, eight slot bits and existing semantics.
+
+The C compatibility API is:
+
+```c
+typedef struct omega_native_context omega_native_context;
+uint32_t omega_native_context_create(uint64_t capacity, omega_native_context **out);
+uint32_t omega_native_context_destroy(omega_native_context *context);
+/* Every OM-2 export in a mapping-using library also has: */
+uint32_t omega2_ctx_EXPORT(omega_native_context *context,
+                         uint64_t *result, /* unchanged export arguments */ ...);
+```
+
+Existing `omega2_EXPORT` calls use a default128-slot context. Explicit contexts
+admit capacity1..4098. A C NVRM context needs4096 live allocation mappings plus
+one usermode mapping and one transient slot. GPU channel VA bookkeeping is not a
+CPU mmap reservation. Context selection is explicit, never a TLS selector, and
+does not consume any of the six private Omega argument words.
+
+Mapping-using libraries reserve the `ctx_` export prefix for these generated
+wrappers and refuse an Omega export that would collide. Context pointers and
+handles belong to the generated library that created them, not another shared
+object with its own runtime. Only the C binding exposes the explicit-context
+API; the other bindings retain their default-context exports.
+
+Entry31 points at four u64 header words: capacity, generation base, generation
+limit, zero-reserved; then capacity slots of four u64 words: address, byte length,
+generation, access. A slot is live iff address is nonzero. Handle low13 bits are
+slot+1. Upper50 bits are a nonwrapping generation:24 context-ID bits followed by26
+per-slot bits. Default context ID is1; IDs2..16777215 are issued once per generated
+library and never reused, including failed creations. Each slot starts at
+`contextID<<26`; successful allocation increments it, and an exhausted slot is
+never reused. Thus a handle from another context cannot alias a local slot.
+
+WolframLanguageEvaluator:
+`{4096+1+1,2^13,2^26,2^24-1,2*2^26-1,2^50-1,32+4098*32,32+128*32}`
+-> `{4098,8192,67108864,16777215,134217727,1125899906842623,131168,4128}`.
+The last two values are table byte sizes, including the32-byte header.
+
+`maphold(address,length)` uses PROT_NONE / MAP_FIXED_NOREPLACE and returns only
+an exact reservation at the requested address. `mapbind(handle,fd,offset,access)`
+may replace only the entire live PROT_NONE reservation owned by that context;
+access is literal1 or3. It accepts no arbitrary target address. A successful bind
+changes that same slot to a shared mapping. A failed bind attempts to unmap the
+whole former reservation and retires the token. Linux may leave a gap after a
+failed MAP_FIXED: **reservation preservation is not promised**. Reusing the
+retired token, binding an ordinary mapping, and using a cross-context handle
+trap3 before replacement. External munmap/mremap/MAP_FIXED over an owned range
+is outside this ownership contract.
+
+One mutex per context serializes bridge calls, with the per-thread/per-library
+reentry guard checked before locking. The caller additionally serializes each
+multi-call allocation/bind/cleanup transaction in its NVRM context. Different
+contexts may run concurrently. Locks cover normal/trap exits and out copies.
+The dispatch table is initialized in private memory and protected read-only
+before publication; entry31 alone differs between contexts.
+
+The caller must join/drain all context users and waiters before destruction.
+Destruction refuses any live mapping/reservation with status36
+(`OMEGA_CONTEXT_BUSY`), performs no implicit unmap, and never destroys the
+default context. Null/invalid capacities return32; recursive calls return33;
+runtime allocation/lock failures return34. A destroyed pointer is invalid.
+As with the existing runtime, async cancellation/siglongjmp across a bridged
+call are unsupported. Pure/nonmapping libraries have no context overhead.

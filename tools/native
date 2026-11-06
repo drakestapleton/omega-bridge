@@ -39,9 +39,9 @@
 # OM-2 out parameter is a zero-filled buffer in the entry's frame copied back only on status 0, and
 # traps return status without TLS, heap or a hosted runtime.
 # Freestanding x86 output uses the same contract with a SysV adapter (owned-stack floor 0, as on AArch64).
-# --host lets OM-2 units use the file and identity host words (fclose fopen fstat stat lstat getuid
-# geteuid getgid getegid; docs/NATIVE-ABI.md, host words); every other host word, and any host word
-# in an OM-1 unit, is still refused. An OM-2 unit's identity then ends with host=<the words it uses>.
+# --host admits the bounded OM-2 file/identity, clock and device words documented in NATIVE-ABI.md.
+# Mapping units require the exact context-format compiler fingerprint and emit explicit-context C
+# exports; other host words and OM-1 host units remain refused. Identities end with host=<words>.
 # --host is aarch64linux only and not freestanding; either combination is refused before OUTDIR.
 set -eu
 PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
