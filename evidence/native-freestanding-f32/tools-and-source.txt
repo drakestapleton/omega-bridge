@@ -1,0 +1,27 @@
+Measured with sha256sum in the BridgeHostFreestanding worktree after final tests:
+
+d1ee759748139bb703b20e4da43d8508fe8e15a9f2bb6cdcf8e682963ec3ef3c  src/native.om
+a08c7718633de766b8a8690dccd3809fe152b14c2c31a9f84bacf307b41c9721  tools/native
+69d629df170a24ba0c2cb6d41dbfaed520e248e0d723236dd32abf0581524d84  src/toc.om
+9ee2bca5d5ac2bf43fa82073d1c4215227d05383f83ff9b436a8f7c56d179aec  tests/native/freestanding/f32.om
+ed79488abface146907929b69474234a7a297533979e5cb2431d8efb0c8972be  tests/native/freestanding/f32.c
+9776c2a2bfafea52a84c906b081cd4cda4b978150e74e4c39a8988257a3f071a  tests/native/freestanding/aggregate.c
+efc73ee5a02c24d4dbb5ea69045391c978e2252f91adc91b307faca320e76ba2  tests/native/test_freestanding_f32.py
+22ee2dd736dfbbd72d291d169494bcfc691a7529f264b581cf91bce00d5d24f4  tests/native/test_freestanding_om2.py
+3c97c48ef409c8a9d420ed5d62287f5c324fceb4c6c5f19ac840519d20270799  tests/native/test_freestanding_aggregate.py
+af0f07b277964fc714589fcd95f1b4e314a18c93a4a376b7bb21a09fde212c0d  tests/native/x86/suite.py
+
+Compiler binary identities (no compiler changes in this followup):
+734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61  ~/work/cudastack/lanes/bh-tools/omc-native
+2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f  ~/work/cudastack/omega-mv/seed/out/omc
+be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a  /tmp/sweep/L7/omc-be8c
+b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195  ~/work/cudastack/lanes/omega-mv-bh-aien/seed/out/omc
+c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e  ~/work/cudastack/lanes/omega-mv-bh-aien-x86/seed/out/omc
+
+Selected observed version lines:
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+qemu-x86_64 version 10.0.14
+GNU nm (GNU Binutils for Ubuntu) 2.42
+
+HOME prefix normalized to ~. src/toc.om is unchanged: this is native code binding, not portable conversion. Compiler/toolchain binaries remain verification/build dependencies, not a new first-party implementation language or silently adopted production dependency.

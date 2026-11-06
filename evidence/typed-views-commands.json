@@ -1,0 +1,726 @@
+{
+  "cwd": "~/work/cudastack/lanes/BridgeViews",
+  "env": {
+    "PATH": "~/.cargo/bin:~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go-1.27.3/bin:~/.local/bin:~/.opencode/bin:~/.local/bin:~/.local/bin:~/bin:~/.kimi-code/bin:~/.local/bin:~/.opencode/bin:~/.local/bin:~/max-env/bin:~/.grok/bin:~/.local/bin:~/.local/bin:~/.cargo/bin:~/.npm-global/bin:~/.npm-global/bin:/usr/local/cuda/bin:/opt/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:~/.lmstudio/bin:~/.radicle/bin:~/.lmstudio/bin",
+    "OMEGA_SEED": "~/work/cudastack/omega-bridge/build/bootstrap/omc",
+    "OMEGA_SEEDED_OMC": "~/work/cudastack/omega-mv/seed/out/omc",
+    "OMEGA_SEEDED_NEXT_OMC": "~/work/cudastack/lanes/OmcFloat/build/seed/fma/omc",
+    "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+    "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/bh-tools/omc2-c000ec02",
+    "OMEGA_NATIVE_FLOAT_OMC": "~/work/cudastack/omega-mv/seed/out/omc",
+    "OMEGA_NATIVE_FLOAT_NEXT_OMC": "~/work/cudastack/lanes/OmcFloat/build/seed/fma/omc",
+    "RUSTC": "~/.cargo/bin/rustc",
+    "ZIG": "~/.local/opt/zig-linux-aarch64-0.13.0/zig",
+    "GO": "~/.local/opt/go-1.27.3/bin/go"
+  },
+  "commands": [
+    {
+      "name": "freest",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/freest.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:10:06Z",
+      "rc": 0,
+      "final": "PASS direct structural converter refusals independently of frontend, including recursive call graph"
+    },
+    {
+      "name": "next",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_next.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:10:17Z",
+      "rc": 0,
+      "final": "SEEDED-NEXT PASS"
+    },
+    {
+      "name": "native-float-e5",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "e5"
+      },
+      "start": "2026-11-06T04:10:37Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)"
+    },
+    {
+      "name": "native-float-next",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "next"
+      },
+      "start": "2026-11-06T04:10:52Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)"
+    },
+    {
+      "name": "native-build-controls",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/test_build_failures.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:11:07Z",
+      "rc": 0,
+      "final": "PASS native callers: Zig and Go built and executed; no missing languages"
+    },
+    {
+      "name": "native-kinds",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/kinds.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:13:40Z",
+      "rc": 0,
+      "final": "NATIVE-KINDS PASS"
+    },
+    {
+      "name": "native-v2",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/v2/run.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:13:42Z",
+      "rc": 1,
+      "final": "NATIVE-V2 FAIL 1"
+    },
+    {
+      "name": "native-float-e5-final",
+      "command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "e5"
+      },
+      "start": "2026-11-06T04:19:21Z",
+      "rc": 1,
+      "final": "AssertionError: ([PosixPath('~/work/cudastack/lanes/BridgeViews/tools/native'), '--float', PosixPath('/tmp/omega-native-float-jd73pod5/out'), PosixPath('/tmp/omega-native-float-jd73pod5/identity32.om'), PosixPath('/tmp/omega-native-float-jd73pod5/identity64.om')], 3, '', 'omc: line 472: error 3\\n')",
+      "source_sha256": {
+        "src/native.om": "7f2ad0da5796981b5fb0ece7a535d4b2e22a6da41357db35701decb2975173f9",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "a75bc73e76df6c61fa264cc8535da9ca2fe94ca7bb68d07c6e2efc8642c9a10f"
+      }
+    },
+    {
+      "name": "native-float-e5-profile",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "e5"
+      },
+      "start": "2026-11-06T04:20:15Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)",
+      "source_sha256": {
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "e941cd708007e8f26673c8c2ecad1a49041e3580028cfc80a9fd778d1c20ec2a"
+      }
+    },
+    {
+      "name": "native-float-next-profile",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "next"
+      },
+      "start": "2026-11-06T04:20:26Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)",
+      "source_sha256": {
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "e941cd708007e8f26673c8c2ecad1a49041e3580028cfc80a9fd778d1c20ec2a"
+      }
+    },
+    {
+      "name": "native-build-controls-profile",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/test_build_failures.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:20:37Z",
+      "rc": 0,
+      "final": "PASS native callers: Zig and Go built and executed; no missing languages",
+      "source_sha256": {
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "e941cd708007e8f26673c8c2ecad1a49041e3580028cfc80a9fd778d1c20ec2a"
+      }
+    },
+    {
+      "name": "native-kinds-profile",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/kinds.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:22:11Z",
+      "rc": 0,
+      "final": "NATIVE-KINDS PASS",
+      "source_sha256": {
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "e941cd708007e8f26673c8c2ecad1a49041e3580028cfc80a9fd778d1c20ec2a"
+      }
+    },
+    {
+      "name": "native-v2-profile",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/v2/run.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:22:12Z",
+      "rc": 1,
+      "final": "NATIVE-V2 FAIL 1",
+      "source_sha256": {
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/native/float.py": "e941cd708007e8f26673c8c2ecad1a49041e3580028cfc80a9fd778d1c20ec2a"
+      }
+    },
+    {
+      "name": "baseline-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tools/test.sh"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:26:41Z",
+      "rc": 0,
+      "final": "ALL SUITES RC=0",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "seeded-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:27:35Z",
+      "rc": 0,
+      "final": "SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS; device NOT_RUN",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "float-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_float.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:27:58Z",
+      "rc": 0,
+      "final": "PASS seeded binary32/binary64 byte differential (native/C/x86, 132 constants vs exact oracle, one-ulp mutant detected); baseline/Python/f64-array/converter refusals",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "views-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_views.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:28:02Z",
+      "rc": 0,
+      "final": "SEEDED-VIEWS PASS",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "next-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_next.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:28:44Z",
+      "rc": 0,
+      "final": "SEEDED-NEXT PASS",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "freest-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/freest.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:28:57Z",
+      "rc": 0,
+      "final": "PASS direct structural converter refusals independently of frontend, including recursive call graph",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "native-x86-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tests/native/x86/run.sh"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_X86_OMC": "/tmp/sweep/L7/omc-be8c",
+        "CC": "x86_64-linux-gnu-gcc",
+        "CXX": "~/.local/opt/zig-linux-aarch64-0.13.0/zig c++ -target x86_64-linux-gnu",
+        "GOMAXPROCS": "2",
+        "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "OMEGA_NATIVE_X86_PYTHON": "/tmp/sweep/tools/py-x86/python/bin/python3.12",
+        "OMEGA_NATIVE_X86_LIBPATH": "/tmp/sweep/tools/py-x86/python/lib",
+        "OMEGA_NATIVE_X86_BAD_QEMU": "/usr/bin/qemu-x86_64"
+      },
+      "start": "2026-11-06T04:29:04Z",
+      "rc": 0,
+      "final": "NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "native-x86-controls-device-free",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/x86/test_build_failures.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_X86_OMC": "/tmp/sweep/L7/omc-be8c",
+        "CC": "x86_64-linux-gnu-gcc",
+        "CXX": "~/.local/opt/zig-linux-aarch64-0.13.0/zig c++ -target x86_64-linux-gnu",
+        "GOMAXPROCS": "2",
+        "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "OMEGA_NATIVE_X86_PYTHON": "/tmp/sweep/tools/py-x86/python/bin/python3.12",
+        "OMEGA_NATIVE_X86_LIBPATH": "/tmp/sweep/tools/py-x86/python/lib",
+        "OMEGA_NATIVE_X86_BAD_QEMU": "/usr/bin/qemu-x86_64"
+      },
+      "start": "2026-11-06T04:29:55Z",
+      "rc": 0,
+      "final": "NATIVE-X86 CONTROLS PASS (EMULATED; native x86 NOT_RUN)",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b"
+      }
+    },
+    {
+      "name": "float-sqrt-final",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_float.py"
+      ],
+      "extra_env": {},
+      "start": "2026-11-06T04:35:02Z",
+      "rc": 0,
+      "final": "PASS seeded binary32/binary64 byte differential (native/C/x86, 132 constants vs exact oracle, one-ulp mutant detected); baseline/Python/f64-array/converter refusals",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_float.py": "5a1f6e5c484e4b2e8f5414d39df64d66d17b0c34ddb8cbfbef34d3650017534c",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b",
+        "tests/native/float.py": "3afb869d078c7dcb9ccf31fbc6012ebb77e363a54848988107323a0967e99cbb"
+      }
+    },
+    {
+      "name": "native-float-e5-mixed-final",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "e5"
+      },
+      "start": "2026-11-06T04:35:10Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_float.py": "5a1f6e5c484e4b2e8f5414d39df64d66d17b0c34ddb8cbfbef34d3650017534c",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b",
+        "tests/native/float.py": "3afb869d078c7dcb9ccf31fbc6012ebb77e363a54848988107323a0967e99cbb"
+      }
+    },
+    {
+      "name": "native-float-next-mixed-final",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/native/float.py"
+      ],
+      "extra_env": {
+        "OMEGA_NATIVE_FLOAT_PROFILE": "next"
+      },
+      "start": "2026-11-06T04:35:21Z",
+      "rc": 0,
+      "final": "NATIVE-FLOAT PASS (see per-language NOT_RUN lines)",
+      "source_sha256": {
+        "src/toc.om": "b6abf22d1bd26da164e6b3a883806511ba3f63cfa633d832b735f4583ff3b09e",
+        "src/native.om": "62e606762de623d611d05dd8764a35d343eb82e4b625bb65643a22debdcc9913",
+        "tools/bridge-seeded": "65778db0d82c994f8606f6b868645f7b89c0a5062a1f23d1eccc65690f1b55d0",
+        "tools/native": "8ee0fc4668f2a4438a4d3f09c63da4a9993aebb054edaa3b01cec9e95c1fa873",
+        "tests/seeded_float.py": "5a1f6e5c484e4b2e8f5414d39df64d66d17b0c34ddb8cbfbef34d3650017534c",
+        "tests/seeded_views.py": "fff9b95fe209702fe35fd4ed31c63f8f46cbfd0d2552f4b2ba7d1b7699a867f7",
+        "tests/seeded_next.py": "dc6aec602a92830da4279eb3a01445acac3b0219bd01bef147ed07654760e26b",
+        "tests/native/float.py": "3afb869d078c7dcb9ccf31fbc6012ebb77e363a54848988107323a0967e99cbb"
+      }
+    }
+  ]
+}

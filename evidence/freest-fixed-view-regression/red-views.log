@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 423, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 408, in main
+    fixed_profile(t)
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 347, in fixed_profile
+    assert pack_case(f, pn, an) == pack_case(g, pn, an)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 329, in pack_case
+    assert rc == 32, ('fixed-view admission', pn, an, alias, result_alias, rc)
+           ^^^^^^^^
+AssertionError: ('fixed-view admission', 0, 31, False, False, 3)

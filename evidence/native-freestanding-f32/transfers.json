@@ -1,0 +1,134 @@
+[
+  {
+    "source": "/tmp/bh/f32-native-om1-final.log",
+    "receipt": "om1-host.log",
+    "source_bytes": 587,
+    "published_bytes": 587
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-a64-compiled14.log",
+    "receipt": "fp32-a64.log",
+    "source_bytes": 12064,
+    "published_bytes": 11247
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-x86-compiled14.log",
+    "receipt": "fp32-x86-emulated.log",
+    "source_bytes": 12355,
+    "published_bytes": 11690
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-a64.log",
+    "receipt": "nine-a64.log",
+    "source_bytes": 8670,
+    "published_bytes": 8423
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-x86.log",
+    "receipt": "nine-x86-emulated.log",
+    "source_bytes": 9489,
+    "published_bytes": 9109
+  },
+  {
+    "source": "/tmp/bh/f32-native-om2-compiled14.log",
+    "receipt": "om2-host.log",
+    "source_bytes": 13148,
+    "published_bytes": 12331
+  },
+  {
+    "source": "/tmp/bh/f32-native-v2-compiled14.log",
+    "receipt": "v2-known-fail-one.log",
+    "source_bytes": 10268,
+    "published_bytes": 10230
+  },
+  {
+    "source": "/tmp/bh/f32-native-x86-compiled14.log",
+    "receipt": "x86-emulated.log",
+    "source_bytes": 23230,
+    "published_bytes": 23211
+  },
+  {
+    "source": "/tmp/bh/f32-native-device-compiled14.log",
+    "receipt": "x86-device-emulated.log",
+    "source_bytes": 2548,
+    "published_bytes": 2548
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-red-a64.log",
+    "receipt": "red-before-private-f32.log",
+    "source_bytes": 1467,
+    "published_bytes": 1315
+  },
+  {
+    "source": "/tmp/bh/f32-native-x86-final.log",
+    "receipt": "red-x86-obsolete-hoist-expectation.log",
+    "source_bytes": 22917,
+    "published_bytes": 22898
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-a64-compiled14/commands.log",
+    "receipt": "fp32-a64-commands.log",
+    "source_bytes": 74962,
+    "published_bytes": 74107
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-a64-compiled14/sources.json",
+    "receipt": "fp32-a64-sources.json",
+    "source_bytes": 498,
+    "published_bytes": 498
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-a64/commands.log",
+    "receipt": "nine-a64-commands.log",
+    "source_bytes": 11941,
+    "published_bytes": 11694
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-a64/sources.json",
+    "receipt": "nine-a64-sources.json",
+    "source_bytes": 2703,
+    "published_bytes": 2532
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-x86-compiled14/commands.log",
+    "receipt": "fp32-x86-commands.log",
+    "source_bytes": 77808,
+    "published_bytes": 77105
+  },
+  {
+    "source": "/tmp/bh/freestanding-f32-x86-compiled14/sources.json",
+    "receipt": "fp32-x86-sources.json",
+    "source_bytes": 498,
+    "published_bytes": 498
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-x86/commands.log",
+    "receipt": "nine-x86-commands.log",
+    "source_bytes": 13326,
+    "published_bytes": 12946
+  },
+  {
+    "source": "/tmp/bh/freestanding-nine-x86/sources.json",
+    "receipt": "nine-x86-sources.json",
+    "source_bytes": 2703,
+    "published_bytes": 2532
+  },
+  {
+    "source": "/tmp/bh/f32-wolfram.txt",
+    "receipt": "wolfram-fp32.txt",
+    "source_bytes": 2546,
+    "published_bytes": 2546
+  },
+  {
+    "source": "/tmp/bh/f32-wolfram-additional.txt",
+    "receipt": "wolfram-attention.txt",
+    "source_bytes": 1371,
+    "published_bytes": 1371
+  },
+  {
+    "source": "/tmp/bh/f32-wolfram-newton.txt",
+    "receipt": "wolfram-newton.txt",
+    "source_bytes": 1214,
+    "published_bytes": 1214
+  }
+]

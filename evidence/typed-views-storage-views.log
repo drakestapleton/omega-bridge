@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeViews/tests/seeded_views.py", line 334, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeViews/tests/seeded_views.py", line 228, in main
+    generated = convert(PROGRAM)
+                ^^^^^^^^^^^^^^^^
+  File "~/work/cudastack/lanes/BridgeViews/tests/seeded_views.py", line 34, in convert
+    return run([ROOT / "tools/bridge-seeded", mode, path])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/work/cudastack/lanes/BridgeViews/tests/seeded_views.py", line 26, in run
+    assert p.returncode == ok, (cmd, p.returncode, p.stderr.decode(errors="replace"))
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ([PosixPath('~/work/cudastack/lanes/BridgeViews/tools/bridge-seeded'), 'c', PosixPath('/tmp/omega-seeded-source-0473365n/unit.om')], 65, 'rebuild required: tools/build.sh\n')

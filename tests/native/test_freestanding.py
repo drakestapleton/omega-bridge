@@ -8,7 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 OMC = os.environ['OMEGA_NATIVE_OMC']
-ALLOWED = {'_GLOBAL_OFFSET_TABLE_', 'memcpy', 'memmove', 'memset', 'memcmp', 'strlen', 'strcmp'}
+ALLOWED = {'_GLOBAL_OFFSET_TABLE_'}
 # Shared with tests/native/x86/suite.py, which runs the same caller under qemu-x86_64.
 EPOCH = 'fn guard n ulong to ulong\nif eq n 18446744073709551615\ntrap 1\nend\nret n\nend\nfn epoch n ulong to ulong\nx = guard n\nret add x 1\nend\n'
 CALLER = '''#include "omega_native.h"
