@@ -497,6 +497,13 @@ if [ "$(diff "$ROOT/src/native.om" "$M/native.om" | grep -c '^<' || true)" = 1 ]
   if [ $rc = 0 ]; then pass "mutant hscan-off caught: paren case exits 0 without host (the check above wants 110)"
   else fail "mutant hscan-off not caught (exit $rc)"; fi
 else fail "mutant hscan-off did not apply"; fi
+if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
+  cat "$O/device.log"
+  pass "device words: C differential, doorbell, 13 host controls and entry-31 mutant"
+else
+  cat "$O/device.log"
+  fail "device-word qualification"
+fi
 
 # 10. Cost (HOST): call overhead, stack switch, copies, small and large views.
 if [ "${1:-}" = measure ]; then

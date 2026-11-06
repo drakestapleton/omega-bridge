@@ -697,20 +697,21 @@ function and can be linked into a freestanding binding. The prototypes stay thos
 memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in the seeded compiler
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
-**Host words** (`tools/native --host`; omega-mv #1008, `fn hostval` in `seed/omc/omc.om`). The OM-2
-compiler of omega-mv #1008 (tested head `78fa7ec3`: omc sha256
-`3988c31f9697a01f1436b7a75f6c956b37bc5301155b3ec8ca1b06b92118f7c4`; the current draft head `2992a68b`
-records omc sha256 `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911`, not tested here)
-lets an OM-2 function unit use nine host words: `fclose fopen fstat stat getuid geteuid getgid getegid
-lstat`. Every other host word stays refused in function mode by the compiler, and OM-1 units get none.
+**Host words** (`tools/native --host`; omega-mv #1008 and #1040, `fn hostval` in
+`seed/omc/omc.om`). The device-word compiler is omega-mv `268c9854`, sha256
+`153d4d37703920d74577ad5d23580a8ba7dde04e940f7a6b8d80ab1dfe04e162`. It admits
+the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid getegid lstat`,
+the clocks `monons sleepns realns`, and the device words `devctl mapnew mapdrop mapread
+mapwrite devcall uvmctl mapaddr mapget mapset`. Other host words, including the fixed-address
+words `maphold mapbind`, stay refused in function mode. OM-1 units get none.
 The bridge admits such a unit only when the caller asks: without `--host`, a unit whose source names any
 of the 83 host words (outside a note line) is refused with status 110 and nothing is installed; with
-`--host`, the nine words are admitted in an OM-2 unit and every other host word, or any host word in an
+`--host`, these words are admitted in an OM-2 unit and every other host word, or any host word in an
 OM-1 unit, is still refused. `src/native.om` judges the source itself (`fn hscan`): words are split at
 blanks, tabs, CR, LF and parentheses as the compiler splits them, and a line whose first word is exactly
 `note` is skipped, so a note may name a host word. The scan is conservative: a host word inside a text
-literal also counts. The identity of a unit that uses any of the nine gains ` host=w1,w2,...` (the words
-in the order above, only those used), in the embedded string and in `work/ident.txt`, which then comes
+literal also counts. The identity of a unit that uses any admitted host word gains ` host=w1,w2,...`
+(in compiler keyword-table order, only those used), in the embedded string and in `work/ident.txt`, which then comes
 from the generator (output word `ident`) for every OM-2 unit; a unit without host words gets the same
 bytes with and without `--host`. `--host` is AArch64 Linux only and hosted only: with `--target x86linux`
 or `--freestanding` it is refused (110) before OUTDIR is created. The words run on the calling thread
@@ -718,6 +719,44 @@ with its credentials and file descriptors; a descriptor a unit opens is the proc
 the unit closes it, and a trap between `fopen` and `fclose` leaks it (write units so nothing between
 them can trap). Out buffers still live on the Omega stack until the copy after status 0: a unit that
 returns a secret leaves a copy there until the thread's next call overwrites it.
+
+Mapping-using libraries supply runtime-table entry 31 as a zero-filled, 16-byte-aligned
+`uint64_t[512]` (128 slots of 32 bytes). Handles are opaque, generation-checked and shared by
+all units in that library. The 129th live mapping returns `-24` without an mmap syscall.
+Every call into such a library takes the library mutex **after** the per-thread reentry
+check; traps and normal returns release it, including failed stack acquisition. Libraries
+without mapping words allocate no mapping table and do not take this mutex. The runtime
+table itself remains read-only. `mapset` performs one aligned 4- or 8-byte store bracketed
+by `DSB SY`; `cpufence` orders payload writes before a doorbell. No arbitrary syscall,
+executable mapping, MAP_FIXED or GPU qualification is admitted here. A caller owns mapping
+lifetime; a trap does not automatically release mappings. Asynchronous cancellation or
+`siglongjmp` out of an active call is unsupported and may abandon the mutex.
+
+CPU-only qualification: `python3 tests/native/v2/dev/run.py [OUTDIR]`, also called by the
+v2 suite, compares FIONREAD on a pipe and three ioctl paths on `/dev/null` against libc;
+maps a memfd and publishes payload plus doorbell to a C consumer thread; checks stale
+handles, all 128 slots plus exhaustion, and clocks bracketed by libc `clock_gettime`.
+It checks no-`--host` refusal for each of the 13 new words, refuses fixed-address words,
+and kills an emitted-runtime mutant with entry 31 removed. This is host evidence only;
+chip and NVIDIA driver behavior are NOT_RUN.
+
+#### Function-table export design (PROPOSED, not implemented)
+
+A foreign runtime that needs a C function table with more than four C arguments should
+keep its exact public C signature in a generated adapter. The adapter packs the arguments
+into a named OM-2 `layout` (fixed widths and explicit padding), passes one layout view
+plus any checked view/out ranges to an exported Omega function, and converts its status
+and result according to that public API. This does not extend the six machine-argument
+slots or place a foreign callback pointer inside Omega code. The table contains the
+typed adapter addresses, never raw embedded Omega entry addresses.
+
+The next slice must define the table schema/version, refuse duplicate emitted names and
+unsupported callback signatures, emit C declarations and definitions from the same
+schema, and compare a greater-than-four-argument call through the table against direct C.
+Negative controls must include a mismatched table version, incorrect layout size and an
+unsupported signature. Until that slice is implemented, no C function-table export is
+claimed by this bridge.
+
 
 ### AArch64 qualification (`OMEGA_NATIVE_OMC=<seed omc> OMEGA_NATIVE_OMC2=<OM-2 omc> sh tests/native/v2/run.sh [measure]`)
 
