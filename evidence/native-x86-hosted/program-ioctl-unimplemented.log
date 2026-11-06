@@ -1,0 +1,4 @@
+Command: taskset -c 10-14 nice -n 10 ~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64 -d unimp build/x86-hosted/program-regression/devcall
+Working directory: ~/work/cudastack/lanes/omega-mv-x86
+Unsupported ioctl: cmd=0xffffffffc020462b
+Exit status: 80

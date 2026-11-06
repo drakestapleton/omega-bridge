@@ -4,7 +4,7 @@
       "children": [
         {
           "digest": "2fef3d6de87d55fe49b144a65ae78e2d3e9351653ede054fe6f7a4b795c72b74",
-          "last_commit": "4ad48c4",
+          "last_commit": "97e35b1",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -16,19 +16,19 @@
         },
         {
           "digest": "d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
-          "last_commit": "",
+          "last_commit": "30fba61",
           "name": "evidence/native-freestanding-f32",
           "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition a"
         },
         {
           "digest": "f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
-          "last_commit": "",
+          "last_commit": "12f8132",
           "name": "evidence/native-freestanding-om2-nolibc",
           "purpose": "Device-free host and emulated receipts for pure OM2 arrays, private f64 and six-unit no-libc com"
         },
         {
           "digest": "5c547f5fa713650855d8c5a5ba21273086c987609351ddb42c652a444c279e46",
-          "last_commit": "",
+          "last_commit": "dead63c",
           "name": "evidence/native-x86-aien-abi1",
           "purpose": "Device-free CPU qualification of exact ABI1 plus hosted-x86 native bridge; no chip run"
         },
@@ -40,38 +40,38 @@
         },
         {
           "digest": "ed236e744dc942696b18451c368100565d5c8b00e1a0696880d54b42249e6e25",
-          "last_commit": "9629242",
+          "last_commit": "97e35b1",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
         {
           "digest": "3a1409c71ed647da0ae7dae923a033cdc8d6eeaf653a57775d3e460c136ce381",
-          "last_commit": "",
+          "last_commit": "6a8f009",
           "name": "tests/native/freestanding",
           "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point"
         },
         {
           "digest": "eaf4b68cbe6feb6e4236ccc49de28597dc6776a9cbf21392ea59d0d19fd51d86",
-          "last_commit": "",
+          "last_commit": "c1282b2",
           "name": "tests/native/v2/dev",
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
           "digest": "c05117a5ef1852f3d16215fce4a3585c78a5573baf14c0af8645ffe3043a3ad7",
-          "last_commit": "3a65531",
+          "last_commit": "30fba61",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
       "children_root": "sha256:5eab88f95411addc0b0f6f7c70d257a87cd18a6a58376b1a486c63cc7680edeb",
-      "compiled_at": "2026-11-06T13:03:52Z",
+      "compiled_at": "2026-11-06T13:37:03Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:11a16710e37fd5489a4ae0bcbeecba69d1bfbe5d692f0e2cfbd0f38219de53f7",
-      "evidence_files": 597,
-      "evidence_root": "sha256:28876b93736b9a574cc7d3aae93c29ff74bbb875f461bbf10b46f7509ca32b95",
-      "files": 955,
-      "generated_at_commit": "3a655311e2900e6f39440b1efe3b5a5a2e0011e0",
-      "source_tree": "sha256:80224a1dc1655a45962319d8b3d4da0d99d09e3d323123f57e1bac8de9c546b8"
+      "digest": "sha256:4f4291b29f9735535e5b6ea26c59fd35f5349abf0531a43d797456889baa6839",
+      "evidence_files": 601,
+      "evidence_root": "sha256:83934802463752bb2407e353deeaa895f97fc0663cae7af127108d7616e39f52",
+      "files": 959,
+      "generated_at_commit": "97e35b135464e6aaab095ebc6818a7b97271096c",
+      "source_tree": "sha256:0d89f9a90006ce8b68853ec252e2870e917aa9765d1dace5d50fdc395978af6e"
     }
   },
   "name": "BridgeHostAienX86",

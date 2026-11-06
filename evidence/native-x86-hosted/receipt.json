@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "status": "EMULATED_PASS",
+  "source_revision": "62c23a7bfdd3715fec9a4212e87092202183f6b6",
+  "stack_base": "5d6431ac7db93629d0bbd27f62646c0c3aaace24",
+  "compiler_pr": "https://github.com/aien-dev/omega-mv/pull/1046",
+  "compiler_revision": "6f60fec9",
+  "pins": {
+    "generator": "734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61",
+    "pure_x86": "be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a",
+    "hosted_a64": "d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765",
+    "hosted_x86": "cf4fcbbb4752c5dd0652b426c0f2d08f82e380e8fc6f5114acf51a4c077bb579"
+  },
+  "source_sha256": {
+    "src/native.om": "4cc2d0d7d4bef024bbdb4a5c18b129f13f99d873290229a6a129681d223ab92a",
+    "tools/native": "ce51474f7b3d9251e035578cd4fc552b2593783d8728b90a657667c5401da3ee",
+    "tests/native/x86/device.py": "a393c16dbd16445342d97977dd770143f31c0373d798c19e060aa3f52fe7286d",
+    "tests/native/x86/failed-cleanup.c": "60675a3022b93a546cfd1d98f1263bbb51312577c3cdbf034c47f49130e2368f",
+    "tests/native/x86/suite.py": "6d8a2ed685e0791066de6165a0e0aab913e1433ab4a281e49c9cdfa6917cb5f3"
+  },
+  "oracle": {
+    "qemu_version": "10.0.14",
+    "qemu_sha256": "f06a88cc85fad35abf71ad9ca49ec3caa966a896aef2c5839124081429b6d3f4",
+    "cross_cc": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "commands": [
+    {
+      "command": "taskset -c 10-14 nice -n 10 env [environment below] python3 tests/native/x86/device.py build/native-x86-device-qualified",
+      "environment": {
+        "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+        "OMEGA_NATIVE_X86_OMC": "~/work/cudastack/lanes/omega-mv-x86/seed/out/omc",
+        "OMEGA_NATIVE_X86_SOURCE": "~/work/cudastack/lanes/omega-mv-x86/seed/omc/omc.om",
+        "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64"
+      },
+      "exit": 0,
+      "last_line": "NATIVE-X86-DEVICE PASS shared fixtures, 15 word controls, context ABI, 11 mutants; chip NOT_RUN",
+      "local_logs": "build/native-x86-device-qualified/*.log"
+    },
+    {
+      "command": "taskset -c 10-14 nice -n 10 env [environment below] python3 tests/native/v2/dev/run.py build/native-a64-device-qualified",
+      "environment": {
+        "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+        "CC": "cc",
+        "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/omega-mv-bh-retire/seed/out/omc",
+        "OMEGA_NATIVE_OMC2_SOURCE": "~/work/cudastack/lanes/omega-mv-bh-retire/seed/omc/omc.om"
+      },
+      "exit": 0,
+      "last_line": "NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, cleanup-failure control, 10 mutants; chip NOT_RUN)",
+      "local_logs": "build/native-a64-device-qualified/*.log"
+    },
+    {
+      "command": "taskset -c 10-14 nice -n 10 env [environment below] sh tests/native/x86/run.sh build/native-x86-qualified",
+      "environment": {
+        "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+        "PATH": "~/.cargo/bin:~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go1.27.3/bin:/usr/local/bin:/usr/bin:/bin",
+        "OMEGA_NATIVE_X86_OMC": "/tmp/sweep/L7/omc-be8c",
+        "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "OMEGA_NATIVE_X86_PYTHON": "/tmp/sweep/tools/py-x86/python/bin/python3.12",
+        "OMEGA_NATIVE_X86_LIBPATH": "/tmp/sweep/tools/py-x86/python/lib",
+        "CC": "x86_64-linux-gnu-gcc",
+        "CXX": "x86_64-linux-gnu-g++"
+      },
+      "exit": 0,
+      "last_line": "NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)",
+      "local_logs": "build/native-x86-qualified/*.log"
+    }
+  ],
+  "log": "qualification.log",
+  "negative_controls": {
+    "wrong_ioctl_syscall": "PASS mutant killed under QEMU by shared C differential",
+    "missing_fence": "PASS mutant killed by emitted-instruction count; not a WC timing experiment",
+    "x86_mutants_killed": 11,
+    "a64_mutants_killed": 10,
+    "default_capacity": "Shared fixture checks the 129th map returns -24, then reclaims and reuses mappings",
+    "explicit_capacity": "Shared fixture checks capacity4098 and limit refusal",
+    "cleanup_failure": "Forced cleanup syscall error retains quarantined ownership; bind, copy and ordered access refuse it; real drop retry then destroy succeed"
+  },
+  "repairs_in_this_lane": [
+    "Classify new v2/dev fixtures as hosted alongside v2/host, not as old pure-x86 compiler parity inputs. The original x86 gate first failed compiling hdev.om; the corrected classification preserves the old pure compiler pin and the full gate now passes.",
+    "A second invalid-fd bind could not distinguish quarantine from a live reservation when cleanup is forced to fail. The cleanup fixture now rebinds a valid memfd and directly checks ordered store refusal; late quarantine and missing read guards are killed.",
+    "The upstream store export adds a fifth ordered operation. The instruction oracle is eleven MFENCE encodings including cpufence, rather than the former nine."
+  ],
+  "additional_program_mode_checks": "See program-regression.json: existing device/mapping/mapio programs pass under QEMU. Existing counted-devcall program is INCONCLUSIVE because QEMU rejects an unsupported ioctl with ENOTTY before fd validation; the unchanged pure compiler has the same rc80. No first-party syscall contract or verification oracle was changed.",
+  "native_x86": "NOT_RUN",
+  "gpu": "NOT_RUN",
+  "wc_timing": "NOT_RUN",
+  "merged": false,
+  "deployed": false,
+  "approval": "Draft only. Drake must approve before merge.",
+  "log_redaction": "All local /home/drakestapleton prefixes are replaced with ~; no historical receipt was edited."
+}
