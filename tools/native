@@ -46,7 +46,7 @@
 set -eu
 PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
 X86_PIN=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
-X86_HOST_PIN=2a39b8a06a11d9efc9a8ba7080f465b7c638f258a48d234842516c88ae25bb21
+X86_HOST_PIN=aaba8cd7073dd137c474fb72b0466d7a0572e05bdb49a138f5ce48233533da20
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OMC=${OMEGA_NATIVE_OMC:?set OMEGA_NATIVE_OMC to the seeded omc (omega seed/out/omc, sha256 $PIN)}
 got=$(sha256sum < "$OMC" | cut -d' ' -f1)

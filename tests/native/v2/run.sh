@@ -425,7 +425,7 @@ tnat() {
 }
 tnat nohost 110 "$H/nohost" "$HU" || true
 tnat hostfs 110 --host --freestanding "$H/hostfs" "$HU" || true
-tnat hostx86 110 --target x86linux --host "$H/hostx86" "$HU" || true
+tnat hostx86fs 110 --target x86linux --host --freestanding "$H/hostx86fs" "$HU" || true
 if tnat hostok 0 --host "$H/hostok" "$ROOT/tests/native/madd.om" "$HU"; then
   want="omega-ident 1 unit=hfile abi=2 profile=OM-2 src=$(sha256sum < "$HU" | cut -d' ' -f1) omc=$(sha256sum < "$OMC2" | cut -d' ' -f1) host=$hw"
   if grep -q -F "OMEGA2_IDENT_hfile \"$want\"" "$H/hostok/omega_native.h" && grep -q -F "\"$want\"" "$H/hostok/omega_native.c" \
