@@ -866,3 +866,87 @@ NORESERVE address space per calling thread; the RSS did not change at KiB resolu
 first two calls.
 
 Not run: status 34 and 35 (as v1).
+
+## Hosted seeded-C runtime-extent views (explicit profile)
+
+This is a converter ABI, not native ABI v2. It is selected with
+`tools/bridge-seeded --runtime-views c unit.om` or
+`tools/bridge-seeded --runtime-views h unit.om`. The unchanged e5b32567 source
+snapshot validator is required. Default `bridge-seeded` views still require
+the exact declared count; `--float-next` is not combined with this profile.
+
+| Omega declaration | Public C arguments | Live extent |
+|---|---|---|
+| `a view uchar CAP` | `const void *a, uint64_t a_n` | bytes, `0 <= a_n <= CAP` |
+| `a view ushort CAP` | `const void *a, uint64_t a_n` | 16-bit halfwords, bounded by CAP |
+| `a view uint CAP` | `const void *a, uint64_t a_n` | 32-bit words, bounded by CAP |
+| `a view ulong CAP` | `const void *a, uint64_t a_n` | 64-bit words, bounded by CAP |
+| `a view f32 CAP` | `const void *a, uint64_t a_n` | raw IEEE binary32 elements, bounded by CAP |
+| `a edit T CAP` | `void *a, uint64_t a_n` | same count/width policy, writable |
+| OM2 `a view T *` / `a edit T *` | same pointer/count pair | unsized; byte/address envelope only |
+| integer scalar/result | `uint64_t value` / `uint64_t *result` | unchanged canonical bits |
+| f32 scalar/result | `float value` / `float *result` | unchanged |
+
+For example, numeric bounded input:
+
+```text
+fn copy a view uint 256 b edit uint 256 i ulong to ulong
+put b i get a i
+ret len b
+end
+```
+
+For counts above the fixed-declaration ceiling, use the pinned seed's existing
+unsized declaration syntax:
+
+```text
+om2
+fn copy a view uint * b edit uint * i ulong to ulong
+put b i get a i
+ret len b
+end
+```
+
+Both export the same ABI shape (the generated header uses numbered arguments):
+
+```c
+uint32_t omega_copy(uint64_t *result,
+                    const void *a, uint64_t a_n,
+                    void *b, uint64_t b_n, uint64_t i);
+```
+
+The result pointer is first; other arguments retain source order. Generated
+source/header explicitly identify the runtime profile. The original source
+records numeric capacities versus `*`; consumers must pin both source and
+converter. A fixed, bounded-runtime and unsized-runtime C declaration alone
+cannot distinguish their policies.
+
+`len` returns the live element count; every access uses that count, including
+literal indices of unsized views and counts forwarded through helper calls.
+Passing any same-element array to an unsized helper is supported; a fixed
+helper still requires the declared fixed shape. Runtime-profile numeric
+declarations remain source-level capacities, not resized Omega local arrays.
+
+Nonempty arguments must be nonnull and naturally aligned. Element-count times
+element-width and pointer plus byte-length must not overflow. Empty arguments
+may be NULL or misaligned and contribute no range. Range checks use actual
+counts, not capacities: adjacent disjoint buffers and readonly/readonly
+aliases are allowed; any overlap involving a writable view is refused. All
+views, including readonly ones, must be disjoint from nonempty result storage.
+Result-pointer checks are unchanged, even when all view counts are zero.
+Invalid admission returns 32, access outside the live count returns trap 3,
+reentry returns 33, and success returns 0. Only success writes the result;
+earlier view writes remain visible after a trap.
+
+Six source parameters are available. Numeric views take one native seed
+slot each, so five numeric views can generate ten C pointer/count arguments.
+Unsized views take two native slots each, with six slots total; the original
+seed rejects larger signatures. Only the bare `om2` header and unsized views
+are added, not arbitrary OM2 layouts/contracts/exports/part syntax. Other
+converter limits and iteration guards are unchanged. Dimension products and
+strides remain the caller/unit's responsibility: checked view admission does
+not validate a wrapping dimension formula. Use `-ffp-contract=off` for
+sequential floating arithmetic.
+
+`tests/seeded_runtime_views.py` is the host/reference, emulated x86 and
+mutation acceptance path. No GPU or hardware qualification is claimed.

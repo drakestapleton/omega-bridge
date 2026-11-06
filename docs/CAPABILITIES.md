@@ -132,6 +132,44 @@ and NaN inputs for f32 and f64, 132 constants against an exact round-to-nearest-
 It includes baseline/Python, f64-array, numeric-cast, unsupported-op,
 header-validation and fast-math refusal controls. These are host/emulator results only.
 
+### Explicit runtime-extent hosted views
+
+`tools/bridge-seeded --runtime-views c|h unit.om` keeps the e5b32567 source
+validator and explicitly changes only the hosted view boundary policy. Numeric
+view/edit lengths are capacities: callers pass `0 <= n <= CAP`, and `len`,
+`get`, `put` and helper-call counts use the actual `n`. The default profile
+still requires exact declared counts; it is not a runtime-view alias.
+
+The runtime profile also lowers the pinned compiler's bare `om2` header and
+unsized `view T *` / `edit T *` parameters, without the numeric capacity ceiling.
+Only this narrow OM2 subset is added: layouts, `part`, exports, contracts and
+`om2 diag`/`om2 fmt` are not lowered. Unsupported constructs refuse without
+output. Six source parameters remain the maximum. The seed counts each numeric
+view as one machine slot and each unsized view as two; at most six native slots
+are available. Thus five bounded views are supported, but five unsized views
+are not. Numeric declarations still obey the seed's fixed-capacity limit.
+
+Kinds are `uchar`, `ushort` (halfword), `uint`, `ulong` and `f32`. Every
+nonempty view must be nonnull, naturally aligned and have a nonwrapping byte
+range. Empty views may have null or misaligned addresses and have no overlap
+range. Writable/view and writable/writable overlaps refuse; readonly aliases
+and adjacent disjoint actual ranges are accepted. Result storage remains
+nonnull, aligned and disjoint. Admission errors return 32; access outside
+the live count is trap 3. Writes completed before a trap are not rolled back.
+Generated headers and C identify the runtime profile. Count arguments in
+the checked wrapper are volatile for setjmp correctness, without changing
+the C calling ABI. Compile floating operations with `-ffp-contract=off`.
+The existing iteration/call guards are unchanged: accepting a large extent
+does not promise traversal beyond those guards.
+
+`tests/seeded_runtime_views.py` compares the generated C against independent
+checked reference semantics on the host and under x86 QEMU, across empty,
+one-element, capacity and maximum-address envelopes. It kills removed read/
+write bounds, declared-range overlap, null-check, byte-size overflow and
+byte-loop code-generation mutants. It also covers fixed-profile exact counts,
+helper count forwarding, readonly aliases and five-bounded-view signatures.
+See the appended hosted runtime-view ABI in `docs/NATIVE-ABI.md`.
+
 ### Explicit draft-1049 float profile (not a default pin refresh)
 
 `OMEGA_SEEDED_NEXT_OMC=/path/to/candidate tools/bridge-seeded --float-next c|h unit.om`
