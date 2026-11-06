@@ -720,6 +720,23 @@ the unit closes it, and a trap between `fopen` and `fclose` leaks it (write unit
 them can trap). Out buffers still live on the Omega stack until the copy after status 0: a unit that
 returns a secret leaves a copy there until the thread's next call overwrites it.
 
+Generate one native library per architecture from all device-word units in one
+invocation; multiple `.om` inputs are supported:
+
+```sh
+tools/native --host OUT UNIT1.om UNIT2.om UNIT3.om
+```
+
+The inputs share one runtime, default mapping context and context-management
+API. A caller can select the same explicit context for exports from different
+units. Input basenames and exported function names must be unique across the
+library; exports are not namespaced by unit. Do not independently generate
+device libraries and combine their duplicate context/runtime definitions.
+The `ctxnew.om`, `ctxput.om`, `ctxget.om` fixture allocates in one unit, writes
+in another, then reads and drops in the third, through both default and explicit
+contexts. It also refuses foreign handles, busy destruction and generation
+without `--host`. No generator change was needed for multi-input support.
+
 Mapping-using libraries provide entry31 as a context-table header followed by
 owned slots; see **Explicit mapping contexts** below for the draft C API,
 capacity, generation partition and exact layout. Ordinary exports use a128-slot

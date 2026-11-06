@@ -40,6 +40,15 @@ print(run([caller(OUT / 'good')], timeout=30).stdout, end='')
 print(run([caller(OUT / 'good', 'aien')], timeout=30).stdout, end='')
 print(run([caller(OUT / 'good', 'context')], timeout=30).stdout, end='')
 print(run([caller(OUT / 'good', 'context-ro')], timeout=30).stdout, end='')
+# One invocation must share a mapping runtime across separately compiled units.
+multi_units = [FIX / name for name in ('ctxnew.om', 'ctxput.om', 'ctxget.om')]
+run(['tools/native', '--host', OUT / 'multi', *multi_units])
+multi_c = (OUT / 'multi/omega_native.c').read_text()
+assert multi_c.count('uint32_t omega_native_context_create(') == 1
+print(run([caller(OUT / 'multi', 'multi')], timeout=30).stdout, end='')
+run(['tools/native', OUT / 'multi-no-host', *multi_units], expected=110)
+assert not (OUT / 'multi-no-host/libomega_native.so').exists()
+print('PASS three-unit library no-host refusal110; no library installed')
 # Each newly admitted word must still fail closed without the explicit host grant.
 # The old compiler is not silently substituted: the compiler identified by OMEGA_NATIVE_OMC2
 # compiles each unit first; this catches an unsupported compiler before interpreting refusal.
@@ -165,4 +174,4 @@ aien_changed = compiler_source.replace(aien_guard, aien_guard.removesuffix('\ntr
 aien_mutant = library('aien-length', compiled_c('aien-length', aien_changed))
 run([caller(aien_mutant, 'aien')], expected=42, timeout=30)
 print('PASS aien-length mutant killed at short-count assertion rc=42')
-print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 5 ioctl controls, cleanup-failure control, 11 mutants; chip NOT_RUN)')
+print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 5 ioctl controls, 3-unit shared-context fixture, cleanup-failure control, 11 mutants; chip NOT_RUN)')
