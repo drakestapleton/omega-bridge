@@ -864,13 +864,8 @@ memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in 
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
-<<<<<<< HEAD
-context-format compiler draft, `fn hostval` in `seed/omc/omc.om`).
-The AArch64 compiler sha256 is `d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765`.
-=======
 context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
 compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
->>>>>>> origin/main
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -924,8 +919,6 @@ Fixed replacement is restricted to an entire owned PROT_NONE reservation; failed
 bind retires its token after successful cleanup. Failed cleanup quarantines it
 as described below. No arbitrary syscall, executable mapping or GPU qualification
 is admitted. Traps do not implicitly release mappings.
-<<<<<<< HEAD
-=======
 
 This strict AArch64 context profile additionally admits exactly these aien-gpu
 ABI1 `devctl` requests: INFO `0x80704110`/112 bytes, MEM_ALLOC
@@ -938,7 +931,6 @@ required; short and long counts trap3 without changing a result output.
 Device identity, ABI/state and payload validation stay with the caller/driver.
 This is a trust-surface draft: **Drake must approve the contract before merge**.
 It does not authorize opening a device or establish driver/GPU behavior.
->>>>>>> origin/main
 
 CPU-only qualification: `python3 tests/native/v2/dev/run.py [OUTDIR]`, also called by the
 v2 suite, compares FIONREAD on a pipe and three ioctl paths on `/dev/null` against libc;
@@ -958,8 +950,6 @@ chip and NVIDIA driver behavior are NOT_RUN. The runner needs the compiler sourc
 beside the selected fixpoint binary (or `OMEGA_NATIVE_OMC2_SOURCE` explicitly) and
 first confirms that source rebuilds the exact selected compiler fingerprint.
 
-<<<<<<< HEAD
-=======
 The additional `aien.c` caller compares all five requests against libc on fd-1
 and checks short/long counts using an oversized backing view, so generic view
 bounds cannot conceal a missing exact-length guard. Its guard-removal mutant
@@ -999,7 +989,6 @@ run inside that gate. This is gate maintenance requiring Drake's review before
 merge. The pinned compiler's pre-existing hoist failure remains exactly
 `NATIVE-V2 FAIL 1`.
 
->>>>>>> origin/main
 #### Hosted x86-64 device words (draft)
 
 `tools/native --host --target x86linux` selects the hosted context compiler in
@@ -1012,18 +1001,11 @@ The runtime table's entry31 is `[r14+248]`, pointing at the same header and slot
 as AArch64. The context API, capacities, generations, locking and read-only
 dispatch publication are architecture-independent.
 Its x86 hosted compiler fingerprint is
-<<<<<<< HEAD
-`cf4fcbbb4752c5dd0652b426c0f2d08f82e380e8fc6f5114acf51a4c077bb579`,
-from omega-mv `6f60fec9` ([draft #1046](https://github.com/aien-dev/omega-mv/pull/1046)),
-stacked on context compiler commit `ce35b351`. Both compiler drafts
-and the bridge context draft must be approved by Drake before merge.
-=======
 `c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e`,
 from omega-mv `c6c30fe3`, a new seeded superset of #1047's exact ABI1
 allowlist and #1046's hosted-x86 lowerers. The frozen #1046/#68 pair is not
 modified. AArch64 remains on `b8f8f137...`; pure x86 remains on `be8c5130...`.
 The draft compiler and bridge contracts require Drake's approval before merge.
->>>>>>> origin/main
 
 The words lower through the existing x86 compiler's program-mode emitters:
 
@@ -1054,18 +1036,6 @@ OMEGA_NATIVE_X86_OMC=/path/to/hosted-x86/omc \
 OMEGA_NATIVE_X86_SOURCE=/path/to/hosted-x86/seed/omc/omc.om \
 QEMU_X86_64=/path/to/qemu-10.0.14/build/qemu-x86_64 \
 X86_CC=x86_64-linux-gnu-gcc \
-<<<<<<< HEAD
-python3 tests/native/x86/device.py build/native-x86-device
-```
-
-The conductor reuses `tests/native/v2/dev/{hdev.om,dcall.c,context.c,context-ro.c}`
-unchanged. It runs pipe/ioctl C differentials, a memfd producer/consumer, default128
-and explicit4098 mapping exhaustion, stale/foreign handles, owned fixed binding,
-clocks and read-only dispatch controls under QEMU. Negative controls include
-wrong-ioctl-syscall behavior, missing MFENCE instruction structure, invalid
-runtime entry31, context generation/capacity/destruction, fixed-map ownership,
-failed-bind retirement and forced cleanup failure with late quarantine.
-=======
 bwrap --dev-bind / / --dev /dev --proc /proc -- \
   taskset -c 10-14 nice -n 10 \
   python3 tests/native/x86/device.py build/native-x86-device
@@ -1081,7 +1051,6 @@ ioctl syscall, missing MFENCE instruction structure, invalid runtime entry31,
 context generation/capacity/destruction, read-only publication, fixed-map
 ownership, failed-bind retirement, forced cleanup failure with read-guard and late-quarantine mutants,
 and an exact-length guard removed (attributed short-count assertion exit42).
->>>>>>> origin/main
 QEMU cannot qualify WC timing: the fence mutant is caught by an instruction
 oracle, not a claim that an emulator exhibited hardware reordering.
 No NVIDIA device is opened. Physical x86 and GPU qualification remain NOT_RUN.
