@@ -161,9 +161,15 @@ assert compiler.count(retire + cleanup) == 1
 forced = compiler.replace(retire + cleanup, retire + cleanup.replace('xhcall 11', 'xhcall 39'))
 _, text = emit('forced-cleanup', forced)
 print(guest(caller(library('forced-cleanup', text), 'failed-cleanup')).stdout.decode(), end='')
+read_guard = 'xhcmp 0 3\nxtrap 8 3\n'
+assert forced.count(read_guard) == 2
+_, text = emit('quarantine-read-guard', forced.replace(read_guard, ''))
+p = guest(caller(library('quarantine-read-guard', text), 'failed-cleanup'), None)
+assert p.returncode != 0, 'quarantine read-guard mutant survived'
+print('PASS quarantine read-guard mutant killed rc=' + str(p.returncode))
 _, text = emit('late-quarantine', forced.replace(retire + cleanup.replace('xhcall 11', 'xhcall 39'),
                                                cleanup.replace('xhcall 11', 'xhcall 39') + retire))
 p = guest(caller(library('late-quarantine', text), 'failed-cleanup'), None)
 assert p.returncode != 0, 'late-quarantine mutant survived'
 print('PASS late-quarantine mutant killed rc=' + str(p.returncode))
-print('NATIVE-X86-DEVICE PASS shared fixtures, 15 word controls, context ABI, 10 mutants; chip NOT_RUN')
+print('NATIVE-X86-DEVICE PASS shared fixtures, 15 word controls, context ABI, 11 mutants; chip NOT_RUN')
