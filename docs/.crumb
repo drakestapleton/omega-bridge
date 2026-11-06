@@ -3,13 +3,13 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T13:38:08Z",
+      "compiled_at": "2026-11-06T14:10:05Z",
       "compiler": "crumb-compile/1",
       "digest": "sha256:631aae2f6592ff7c71ce09e8de91d0df86c64bdb31380e8696dba24d48e57f16",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 18,
-      "generated_at_commit": "b8d98d412fe5339d268fdde7c51e2062cd1cc4eb",
+      "generated_at_commit": "8e1d5244e3cc1dd6892aa90b214ef508bde3be0e",
       "source_tree": "sha256:c07e11105274b150e428e9154ad22157e6066cfc7147879b57209e78730102c1"
     }
   },
