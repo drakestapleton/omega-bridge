@@ -61,25 +61,37 @@ basegen() {
   "$OMC" < "$O/native-$2.om" > "$O/gen-$2"; chmod +x "$O/gen-$2"
 }
 
-# 1. ABI v1 output unchanged: the generator of f637021 (plus the current prelude) and this one, on every
-# existing unit alone and on the v1 suite's set, for all six outputs.
+# 1. Historical ABI v1 outputs: only C admits the exact counted seven-span zero-init
+# insertion. Every other byte, including every non-C output, remains compared unchanged.
+if python3 "$T/span_compare.py" --self-test; then pass "exact span comparison controls"
+else fail "exact span comparison controls"; fi
 basegen f637021 v1
-same=0; diff=0; : > "$O/v1set.in"
+same=0; diff=0; v1units=0; : > "$O/v1set.in"
 for u in "$ROOT"/tests/native/*.om "$ROOT"/tests/native/g1/*.om; do
   "$OMC" < "$u" > "$O/one.bin" 2> /dev/null || continue
   { cat "$u"; printf '\0'; printf '%08d' "$(wc -c < "$O/one.bin")"; cat "$O/one.bin"; } > "$O/one.in"
-  case "$u" in */g1/*) ;; *) cat "$O/one.in" >> "$O/v1set.in";; esac
+  case "$u" in */g1/*) ;; *) cat "$O/one.in" >> "$O/v1set.in"; v1units=$((v1units + 1));; esac
   for w in c h python rust zig go; do
     a=0; "$O/gen-v1" $w < "$O/one.in" > "$O/a.out" 2> /dev/null || a=$?
     b=0; "$GEN" $w < "$O/one.in" > "$O/b.out" 2> /dev/null || b=$?
-    if [ $a = $b ] && cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF $u $w ($a/$b)"; fi
+    equal=0
+    if [ $a = $b ]; then
+      if [ "$w" = c ] && [ $a = 0 ]; then
+        python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" 1 && equal=1
+      elif cmp -s "$O/a.out" "$O/b.out"; then equal=1; fi
+    fi
+    if [ $equal = 1 ]; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF $u $w ($a/$b)"; fi
   done
 done
 for w in c h python rust zig go; do
   "$O/gen-v1" $w < "$O/v1set.in" > "$O/a.out"; "$GEN" $w < "$O/v1set.in" > "$O/b.out"
-  if cmp -s "$O/a.out" "$O/b.out"; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
+  equal=0
+  if [ "$w" = c ]; then
+    python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" "$v1units" && equal=1
+  elif cmp -s "$O/a.out" "$O/b.out"; then equal=1; fi
+  if [ $equal = 1 ]; then same=$((same + 1)); else diff=$((diff + 1)); echo "DIFF set $w"; fi
 done
-if [ $diff = 0 ]; then pass "ABI v1 bindings byte-identical to f637021's generator (runtime/private linkage normalized): $same unit x output cases (every tests/native and g1 unit, and the set)"
+if [ $diff = 0 ]; then pass "ABI v1 historical bindings equal except counted C span zero-init (1 per unit; $v1units in set; existing runtime/private normalization): $same cases"
 else fail "ABI v1 bindings changed in $diff cases"; fi
 
 # 2. Identity: each v2 unit's embedded source digest equals sha256sum of its file (oracle), the omc digest
@@ -351,14 +363,18 @@ for k in pre fp; do
 done
 
 # 10a. The C API out of line (outputs apih, apic) for freestanding consumers. The inline header
-# (output api) and the out-of-line pair stay byte for byte what f637021's generator (with the current
-# prelude) wrote, as does every other output.
+# (output api) and the out-of-line pair stay byte for byte what f637021's generator
+# (with the current prelude) wrote. Only output c admits 14 exact span initializers.
 ok=1
 for w in c h python rust zig go api apih apic; do
   "$O/gen-v1" $w < "$W/units.in" > "$O/a.out"; "$GEN" $w < "$W/units.in" > "$O/b.out"
-  cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
+  if [ "$w" = c ]; then
+    python3 "$T/span_compare.py" "$O/a.out" "$O/b.out" 14 || { ok=0; echo "DIFF $w"; }
+  else
+    cmp -s "$O/a.out" "$O/b.out" || { ok=0; echo "DIFF $w"; }
+  fi
 done
-if [ $ok = 1 ]; then pass "outputs c h python rust zig go api apih apic byte-identical to f637021's generator (runtime/private linkage normalized) on the v2 set"
+if [ $ok = 1 ]; then pass "historical v2-set outputs equal (only c: 14 counted span zero-inits; existing runtime/private normalization)"
 else fail "an existing output changed against f637021"; fi
 FS=$O/fs; mkdir -p "$FS"
 FSCF="-std=gnu11 -ffreestanding -fno-builtin -O2 -Wall -Wextra -Werror -c"

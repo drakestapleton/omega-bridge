@@ -783,6 +783,16 @@ the pure-OM2 declaration must reproduce GCC13.3's `sp[1].lo`
 mutant. The two mapping exports produce both default and explicit-context
 wrappers, hence four declarations per mapping fixture.
 
+Historical generated-output comparisons admit only the exact old
+`ombr_span sp[7];` paired with `ombr_span sp[7] = {{0}};` at the corresponding
+position. Every other byte is compared unchanged. The expected replacement
+counts are1 per successful OM1 fixture,9 in the current combined OM1 set
+(counted independently from the selected input fixtures), and14 in the fixed
+combined OM2 set. Missing, stray, differently spelled or differently sized
+initializers fail; an unrelated one-byte change in the same wrapper also fails.
+This is gate maintenance requiring Drake's review before merge. The pinned
+compiler's pre-existing hoist failure remains exactly `NATIVE-V2 FAIL 1`.
+
 #### Function-table export design (PROPOSED, not implemented)
 
 A foreign runtime that needs a C function table with more than four C arguments should
