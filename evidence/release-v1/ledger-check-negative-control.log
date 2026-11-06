@@ -1,0 +1,7 @@
+# DRA-107 ledger check, 2026-11-06T20:28:05Z, spark-b87b, base d8174edd
+## positive: unmodified ledger
+missing_count=0
+## negative control: planted row appended
+| R99 | 1 | planted | `evidence/does-not-exist.log:1` | SUPPORTED |
+MISSING evidence/does-not-exist.log
+missing_count=1
