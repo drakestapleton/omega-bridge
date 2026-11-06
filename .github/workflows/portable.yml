@@ -53,8 +53,11 @@ jobs:
           python3 tests/seeded.py
           python3 tests/seeded_float.py
           python3 tests/seeded_views.py
+          python3 tests/seeded_runtime_views.py
       - name: Actual scalar roots, checked hosted ABI and import-free controls
         run: python3 tests/freest.py
+      - name: Import-free checked borrowed views, hosted differential and emitter mutants
+        run: python3 tests/freest_views.py
       - name: EMULATED x86 scalar consumers, explicit user-mode interpreter
         env:
           CC: x86_64-linux-gnu-gcc

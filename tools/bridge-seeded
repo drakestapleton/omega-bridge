@@ -3,10 +3,16 @@
 # Authorized by Main acting for Drake for CUDApp native x86 portability.
 set -eu
 next=0
+runtime=0
+if [ "${1-}" = --runtime-views ]; then runtime=1; shift; fi
 if [ "${1-}" = --float-next ]; then next=1; shift; fi
-case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; *) echo 'usage: tools/bridge-seeded [--float-next] c|python|h source.om' >&2; exit 64;; esac
+case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; *) echo 'usage: tools/bridge-seeded [--runtime-views | --float-next] c|python|h source.om' >&2; exit 64;; esac
 if [ "$next" = 1 ]; then
   case $mode in D) mode=E;; H) mode=J;; *) echo 'next float profile supports c|h only' >&2; exit 24;; esac
+fi
+if [ "$runtime" = 1 ]; then
+  [ "$next" = 0 ] || { echo 'runtime views require the frozen e5 profile' >&2; exit 24; }
+  case $mode in D) mode=R;; H) mode=S;; *) echo 'runtime views support c|h only' >&2; exit 24;; esac
 fi
 [ "$#" = 2 ] || exit 64
 input=$(realpath -- "$2")

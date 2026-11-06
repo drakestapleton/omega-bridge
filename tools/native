@@ -43,14 +43,15 @@
 # OM-2 out parameter is a zero-filled buffer in the entry's frame copied back only on status 0, and
 # traps return status without TLS, heap or a hosted runtime.
 # Freestanding x86 output uses the same contract with a SysV adapter (owned-stack floor 0, as on AArch64).
-# --host lets OM-2 units use the file and identity host words (fclose fopen fstat stat lstat getuid
-# geteuid getgid getegid; docs/NATIVE-ABI.md, host words); every other host word, and any host word
-# in an OM-1 unit, is still refused. An OM-2 unit's identity then ends with host=<the words it uses>.
-# --host is aarch64linux only and not freestanding; either combination is refused before OUTDIR.
+# --host admits the bounded OM-2 file/identity, clock and device words documented in NATIVE-ABI.md.
+# Mapping units require the exact context-format compiler fingerprint and emit explicit-context C
+# exports; other host words and OM-1 host units remain refused. Identities end with host=<words>.
+# --host supports aarch64linux and x86linux, but not freestanding.
 set -eu
 PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
 X86_PIN=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
 FLOAT_PIN=2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+X86_HOST_PIN=c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OMC=${OMEGA_NATIVE_OMC:?set OMEGA_NATIVE_OMC to the seeded omc (omega seed/out/omc, sha256 $PIN)}
 got=$(sha256sum < "$OMC" | cut -d' ' -f1)
@@ -74,7 +75,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ "$HOST" = 0 ] || [ "$CMODE" != freest ] || { echo "tools/native: --host is not freestanding; nothing installed" >&2; exit 110; }
-[ "$HOST" = 0 ] || [ "$TARGET" = aarch64linux ] || { echo "tools/native: --host is supported only for aarch64linux; nothing installed" >&2; exit 110; }
 if [ "$FLOAT" != 0 ]; then
   [ "$CMODE" = c ] && [ "$TARGET" = aarch64linux ] || { echo 'tools/native: float profiles require hosted aarch64linux output' >&2; exit 110; }
   if [ "$FLOAT" = 1 ]; then
@@ -89,6 +89,7 @@ fi
 case "$TARGET" in
   aarch64linux) ;;
   x86linux)
+    [ "$HOST" = 0 ] || X86_PIN=$X86_HOST_PIN
     X86_OMC=${OMEGA_NATIVE_X86_OMC:?set OMEGA_NATIVE_X86_OMC to the pinned x86 Linux compiler (sha256 $X86_PIN)}
     got=$(sha256sum < "$X86_OMC" | cut -d' ' -f1)
     [ "$got" = "$X86_PIN" ] || { echo "tools/native: x86 omc sha256 $got, pinned $X86_PIN" >&2; exit 1; } ;;
@@ -109,7 +110,11 @@ generate() {
     return
   fi
   if [ "$TARGET" = x86linux ]; then
-    "$W/work/native-gen" "$1" x86linux
+    if [ "$HOST" = 1 ]; then
+      "$W/work/native-gen" "$1" x86host
+    else
+      "$W/work/native-gen" "$1" x86linux
+    fi
   elif [ "$HOST" = 1 ]; then
     "$W/work/native-gen" "$1" host
   else
@@ -187,15 +192,15 @@ fi
 # The library names itself (soname), so every caller records libomega_native.so and finds it via rpath.
 if [ "$CMODE" = freest ]; then
   objs=omega_native.o
-  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
     -include "$W/omega_native.h" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_native.o" "$W/omega_native.c"
   if [ $v2 = 1 ]; then
     objs="$objs omega_api_defs.o"
-    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
       -I "$W" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_api_defs.o" "$W/omega_api_defs.c"
   fi
-  # The objects are linked together, so one's reference to another's global definition (the
-  # fapic wrappers calling omega2_*) is not an import; everything else must be on the allowlist.
+  # The objects resolve each other's omega2_* definitions. The GOT marker is linker metadata;
+  # no unresolved runtime function, including a libc byte helper, is permitted.
   : > "$W/undefined.txt"; : > "$W/defined.txt"
   for o in $objs; do
     if ! nm -u "$W/$o" >> "$W/undefined.txt" || ! nm --defined-only -g "$W/$o" >> "$W/defined.txt"; then
@@ -204,7 +209,7 @@ if [ "$CMODE" = freest ]; then
     fi
   done
   if ! awk -v defs="$W/defined.txt" 'BEGIN {while ((getline l < defs) > 0) {n = split(l, f); if (n) def[f[n]] = 1}}
-    NF && !($NF in def) && $NF !~ /^(_GLOBAL_OFFSET_TABLE_|memcpy|memmove|memset|memcmp|strlen|strcmp)$/ {print $NF; bad=1} END {exit bad}' \
+    NF && !($NF in def) && $NF != "_GLOBAL_OFFSET_TABLE_" {print $NF; bad=1} END {exit bad}' \
     "$W/undefined.txt" > "$W/refused-imports.txt"; then
     echo "tools/native: freestanding imports refused by inspection; nothing installed" >&2
     cat "$W/refused-imports.txt" >&2

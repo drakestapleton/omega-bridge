@@ -140,6 +140,7 @@ OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc FREEST_CUDAPP_ROOT=/path/t
   python3 tests/freest.py
 <same three> CC=x86_64-linux-gnu-gcc FREEST_RUNNER='qemu-x86_64 -L /usr/x86_64-linux-gnu' \
   python3 tests/freest.py
+OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/freest_views.py
 OMEGA_SEED=build/bootstrap/omc sh tools/build-gpu-adapter.sh
 python3 tests/gpu/test_gpu_adapter.py
 MAXPY=/path/to/venv/bin/python conformance/run.sh      # needs ../../cudapp built: make all

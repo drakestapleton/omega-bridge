@@ -88,7 +88,7 @@ python3 tests/gpu/test_gpu_adapter.py
 - Keep red before green: add the failing log beside the passing one in `evidence/` when you fix a defect. Never rewrite an existing evidence log.
 - Generated C targets GNU C11 and POSIX; generated Python targets Python 3. Callers must supply an eight-MiB stack (see `docs/CAPABILITIES.md`).
 - Native output defaults to `aarch64linux`; keep its compiler inputs and `native-gen OUTPUT` calls unchanged. For x86, compile `target x86linux\n` plus the source snapshot and invoke `native-gen OUTPUT x86linux`. Never put the prefix into framed source or source identity. X86 OM-2 export entries occupy six bytes, not AArch64's four-byte words.
-- `tools/native --freestanding` remains AArch64-only; x86 freestanding output refuses before creating OUTDIR. Cross-builds and QEMU runs do not qualify native x86 execution: label emulator evidence explicitly and unexecuted native callers NOT_RUN. Do not run the AArch64 BTI-specific caller as an x86 qualification requirement.
+- `tools/native --freestanding` supports AArch64 and x86 pure units: OM-1 integer scalars, or OM-2 views/layouts/local/out arrays and private f32/f64 behind an integer-only public ABI. No host/TLS/heap/libc imports; only the `_GLOBAL_OFFSET_TABLE_` linker marker may remain unresolved. Private floats require caller-enabled hardware FP and inherit its control state. FP32 arithmetic NaNs compare by class only; integer-ABI outputs must never be canonicalized. Cross-builds and QEMU runs do not qualify native x86 execution: label emulator evidence explicitly and unexecuted native callers NOT_RUN. Do not run the AArch64 BTI-specific caller as an x86 qualification requirement.
 
 ## Safety and approvals
 

@@ -98,8 +98,8 @@ qemu-x86_64), and checks out-of-range refusals, runtime boundary errors and
 per-feature killed mutants.
 The same test checks GCC `-O2` AArch64 assembly for one scalar 16/32/64-bit
 load/store at constant-width calls and kills a restored-byte-loop mutant.
-This extends the hosted `bridge-seeded` path, not `bridge-freest`'s deliberately
-integer-only, stateless and nontrapping import-free profile below.
+The checked borrowed-view profile of `bridge-freest` shares this typed C lowering
+and ABI, but uses an import-free explicit status context instead of hosted traps.
 
 Function units export only their final function, using `omega_NAME`.
 `h` validates every function body through the same emitter before emitting the
@@ -132,6 +132,44 @@ and NaN inputs for f32 and f64, 132 constants against an exact round-to-nearest-
 It includes baseline/Python, f64-array, numeric-cast, unsupported-op,
 header-validation and fast-math refusal controls. These are host/emulator results only.
 
+### Explicit runtime-extent hosted views
+
+`tools/bridge-seeded --runtime-views c|h unit.om` keeps the e5b32567 source
+validator and explicitly changes only the hosted view boundary policy. Numeric
+view/edit lengths are capacities: callers pass `0 <= n <= CAP`, and `len`,
+`get`, `put` and helper-call counts use the actual `n`. The default profile
+still requires exact declared counts; it is not a runtime-view alias.
+
+The runtime profile also lowers the pinned compiler's bare `om2` header and
+unsized `view T *` / `edit T *` parameters, without the numeric capacity ceiling.
+Only this narrow OM2 subset is added: layouts, `part`, exports, contracts and
+`om2 diag`/`om2 fmt` are not lowered. Unsupported constructs refuse without
+output. Six source parameters remain the maximum. The seed counts each numeric
+view as one machine slot and each unsized view as two; at most six native slots
+are available. Thus five bounded views are supported, but five unsized views
+are not. Numeric declarations still obey the seed's fixed-capacity limit.
+
+Kinds are `uchar`, `ushort` (halfword), `uint`, `ulong` and `f32`. Every
+nonempty view must be nonnull, naturally aligned and have a nonwrapping byte
+range. Empty views may have null or misaligned addresses and have no overlap
+range. Writable/view and writable/writable overlaps refuse; readonly aliases
+and adjacent disjoint actual ranges are accepted. Result storage remains
+nonnull, aligned and disjoint. Admission errors return 32; access outside
+the live count is trap 3. Writes completed before a trap are not rolled back.
+Generated headers and C identify the runtime profile. Count arguments in
+the checked wrapper are volatile for setjmp correctness, without changing
+the C calling ABI. Compile floating operations with `-ffp-contract=off`.
+The existing iteration/call guards are unchanged: accepting a large extent
+does not promise traversal beyond those guards.
+
+`tests/seeded_runtime_views.py` compares the generated C against independent
+checked reference semantics on the host and under x86 QEMU, across empty,
+one-element, capacity and maximum-address envelopes. It kills removed read/
+write bounds, declared-range overlap, null-check, byte-size overflow and
+byte-loop code-generation mutants. It also covers fixed-profile exact counts,
+helper count forwarding, readonly aliases and five-bounded-view signatures.
+See the appended hosted runtime-view ABI in `docs/NATIVE-ABI.md`.
+
 ### Explicit draft-1049 float profile (not a default pin refresh)
 
 `OMEGA_SEEDED_NEXT_OMC=/path/to/candidate tools/bridge-seeded --float-next c|h unit.om`
@@ -154,12 +192,14 @@ checks all 512 literal/oracle rows copied from that exact compiler revision
 and compiler-side fixpoint, seed/host gate and exact-oracle mutants are recorded
 in omega-mv #1049. Neither PR is merged or deployed.
 
-## Portable import-free scalar profile
+## Portable import-free scalar and checked borrowed-view profiles
 
-`tools/bridge-freest c|h SOURCE.om` is a separate, fail-closed profile. It
-does not replace the hosted `tools/bridge-seeded c|python|h` roots. Its parser,
-structural checks and emitter are implemented in `src/freest.om`, derived from
-the baseline converter's lexer, signature tables and typed expression nodes.
+`tools/bridge-freest c|h SOURCE.om` selects one of two fail-closed import-free
+profiles before body conversion. Borrowed-view signatures select the checked
+profile in `src/toc.om`; units without borrowed signatures select the original
+scalar parser/emitter in `src/freest.om`. A view-bearing unit never retries the
+scalar profile after a refusal. This does not replace the hosted
+`tools/bridge-seeded c|python|h` roots or change their ABI.
 The shell entrypoint only snapshots, checks compiler fingerprints, validates
 with the seeded frontend, compiles the Omega converter and publishes its output
 after success. It implements no source parser.
@@ -172,7 +212,7 @@ publishing bytes, including every unused helper. Headers cannot bypass profile
 refusal. The input bounds and scalar type/name limits remain those of the
 seeded frontend and converter tables.
 
-The accepted subset is integer-only, stateless and nontrapping: scalar
+The original scalar subset remains integer-only, stateless and nontrapping: scalar
 signatures, literal constants, scalar locals, `if`/`else`, `ret`, and acyclic
 function calls. Unsigned non-bool addition, subtraction, multiplication and
 negation wrap at the declared width. Integer comparisons and bitwise operations
@@ -197,6 +237,42 @@ profile does not probe mapped-memory permissions. There are no runtime traps,
 reentry state, TLS, setjmp/longjmp, libc calls or host imports in generated code.
 The output includes only the standard integer type header and pure local
 helpers; it is not a call into AArch64 machine code.
+
+The checked borrowed-view subset accepts the hosted view element kinds
+(`uchar`, `ushort`, `uint`, `ulong`, `f32`). Units without an `om2` header retain
+the default hosted exact-count contract: a declared extent of 32 requires a
+caller count of 32, not 31. A seed-validated `om2` header explicitly selects
+the runtime-view contract, where numeric extents are capacities and `*` is
+unsized. This selection applies to both C and header output and needs no
+command-line flag. The subset includes local arrays, checked arithmetic/conversions, floats, bounded
+loops and internal calls accepted by the seeded C converter. It retains the
+hosted result-first ABI, scalar canonical bits/float types, capacity/count,
+NULL/zero, alignment, address-overflow and alias checks. It does not add globals,
+text, host words, I/O, `main`, `part`, ownership/out arrays or unsupported
+converter capabilities. The whole unit is checked in both `c` and `h` modes.
+Each exported call uses a stack-local status/depth context threaded through
+private functions: bounds and arithmetic refusals return the same statuses
+1–7; foreign-argument refusal is 32. Result storage changes only on success;
+earlier buffer writes remain visible after refusal. Internal calls and primitive
+checks unwind before later expressions or writes. There is no TLS, global
+reentry state, libc/POSIX call, abort, printf, setjmp/longjmp or int128 helper.
+The allowed undefined-symbol set is empty. Generated C is byte-stable and
+targets GNU C11 on the same little-endian AArch64/x86 floating environment as
+the hosted seeded converter; the caller enables FP and supplies valid storage.
+Host/compiler/header dependencies are unchanged verification/conversion tools,
+not runtime imports into the generated object.
+
+`tests/freest_views.py` copies the CUDApp attention-set/fill, fixed launch-record
+and runtime-copy source shapes. It compares hosted and freestanding output on
+deterministic randomized and boundary inputs, checks partial-write/refusal
+behavior, exact-count and capacity/unsized views, pointer/result aliases and
+unchanged storage on admission refusal. It compiles O0/O2 objects with an empty
+`nm -u` set and no TLS, and kills seven mutations in the new Omega emitter
+path, including removal of the fixed-extent check. It also checks a seeded-valid unsupported `part`
+unit refuses without output. Run on the host after `tools/build.sh` with
+`OMEGA_SEED` and `OMEGA_SEEDED_OMC` configured; ctypes is test infrastructure,
+not an emitted-code dependency.
+
 
 For independent integration, dispatch a future `bridge-seeded freest|freest-h`
 mode directly to `tools/bridge-freest c|h` before its hosted-mode case. Keep

@@ -1,6 +1,6 @@
-/* A hosted caller of the freestanding ABI v2 binding (outputs freest + fapic) of sha256-om2.om and
- * fsout.om; tests/native/test_freestanding_om2.py builds it and checks what it prints. `fsom2` prints
- * one line per check; `fsom2 trap` calls a C API wrapper on a trapping input and must not return. */
+/* A hosted verification caller of the freestanding ABI v2 binding for sha256-om2.om, fsout.om
+ * and freestanding/f64.om. The f64 unit keeps integer parameters/results and uses hardware FP
+ * only internally. `fsom2 trap` calls a trapping C API wrapper and must not return. */
 #include "omega_api_decl.h"
 #include <pthread.h>
 #include <stdint.h>
@@ -36,6 +36,75 @@ static void once(const char *name, const char *m)
     memset(o, 0xa5, sizeof o);
     sha256_hash((const uint8_t *)m, strlen(m), o);
     hex(name, o);
+}
+
+/* WolframLanguageEvaluator:
+ * Map[Function[b,{b,Quotient[b,2^63],Mod[Quotient[b,2^52],2^11],Mod[b,2^52]}],
+ *     {16^^8000000000000000,1,16^^7ff8000000000001}]
+ * -> {{9223372036854775808,1,0,0},{1,0,0,1},{9221120237041090561,0,2047,2251799813685249}}
+ * These are negative zero, the least positive subnormal and a quiet NaN with payload.
+ * Volatile reference inputs force real C hardware operations, not folded NaN constants. */
+/* The x86 backend deliberately implements Arm's positive default NaN, not SSE's
+ * negative indefinite. Normalize ONLY the C reference for signed-zero / signed-zero,
+ * and only its exact negative-indefinite encoding. Never normalize the Omega result
+ * or an operand NaN. Source: omega-mv c6c30fe3 seed/omc/omc.om xfnans/xfdefnan. */
+static int floatmatch(uint32_t status, uint64_t got, uint64_t want,
+                      unsigned mode, uint64_t a, uint64_t b)
+{
+    const uint64_t nz = UINT64_C(9223372036854775808);
+    if (mode == 1 && (a == 0 || a == nz) && (b == 0 || b == nz) &&
+        want == UINT64_C(0xfff8000000000000))
+        want = UINT64_C(0x7ff8000000000000);
+    return status == 0 && got == want;
+}
+
+static int floatbits(void)
+{
+    union { uint64_t u; double d; } ordinary[] = {{.d = 1.0}, {.d = -2.0}};
+    const uint64_t input[] = {
+        UINT64_C(9223372036854775808), UINT64_C(1), UINT64_C(9221120237041090561),
+        ordinary[0].u, ordinary[1].u
+    };
+    _Static_assert(sizeof(double) == sizeof(uint64_t), "binary64 reference required");
+    const uint64_t indefinite = UINT64_C(0xfff8000000000000);
+    const uint64_t canonical = UINT64_C(0x7ff8000000000000);
+    const uint64_t nz = input[0];
+    if (!floatmatch(0, canonical, indefinite, 1, nz, nz) ||
+        floatmatch(0, indefinite, indefinite, 1, nz, nz) ||
+        floatmatch(0, input[2], indefinite, 1, nz, nz) ||
+        floatmatch(1, canonical, indefinite, 1, nz, nz))
+        return 0;
+    /* The SAME negative bit pattern is preserved when it is an operand NaN,
+     * in either position. A global NaN-sign normalization would fail here. */
+    for (unsigned side = 0; side < 2; side++) {
+        uint64_t r = 99;
+        uint32_t status = omega2_fbits(&r, 0, side ? input[1] : indefinite,
+                                       side ? indefinite : input[1]);
+        if (!floatmatch(status, r, indefinite, 0, 0, 0))
+            return 0;
+    }
+    for (unsigned i = 0; i < sizeof input / sizeof input[0]; i++)
+        for (unsigned j = 0; j < sizeof input / sizeof input[0]; j++)
+            for (unsigned mode = 0; mode < 4; mode++) {
+                union { uint64_t u; double d; } av = {.u = input[i]}, bv = {.u = input[j]}, want;
+                volatile double a = av.d, b = bv.d;
+                if (mode == 0)
+                    want.d = a + b;
+                else if (mode == 1)
+                    want.d = a / b;
+                else if (mode == 2)
+                    want.d = -a;
+                else
+                    want.d = (a + b) / 2.0;
+                uint64_t r = 99;
+                uint32_t status = omega2_fbits(&r, mode, input[i], input[j]);
+                if (!floatmatch(status, r, want.u, mode, input[i], input[j])) {
+                    fprintf(stderr, "floatbits mismatch mode=%u i=%u j=%u status=%u got=%016llx want=%016llx\n",
+                            mode, i, j, status, (unsigned long long)r, (unsigned long long)want.u);
+                    return 0;
+                }
+            }
+    return 1;
 }
 
 static uint8_t million[1000000];
@@ -92,5 +161,9 @@ int main(int argc, char **argv)
         bad |= pthread_join(t[i], &v) != 0 || v != 0;
     }
     printf("threads %d\n", !bad);
+    int fp = floatbits();
+    printf("floatbits %d\n", fp);
+    if (!fp)
+        return 1;
     return 0;
 }

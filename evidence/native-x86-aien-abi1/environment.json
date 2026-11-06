@@ -1,0 +1,40 @@
+{
+  "device": {
+    "HOME": "~",
+    "PATH": "~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go1.27.3/bin:~/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "GOCACHE": "/tmp/bh/gocache",
+    "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+    "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/out/omc",
+    "OMEGA_NATIVE_OMC2_SOURCE": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/omc/omc.om",
+    "OMEGA_NATIVE_X86_OMC": "~/work/cudastack/lanes/omega-mv-bh-aien-x86/seed/out/omc",
+    "OMEGA_NATIVE_X86_SOURCE": "~/work/cudastack/lanes/omega-mv-bh-aien-x86/seed/omc/omc.om",
+    "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+    "CC": "x86_64-linux-gnu-gcc"
+  },
+  "emulated": {
+    "HOME": "~",
+    "PATH": "~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go1.27.3/bin:~/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "GOCACHE": "/tmp/bh/gocache",
+    "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+    "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/out/omc",
+    "OMEGA_NATIVE_OMC2_SOURCE": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/omc/omc.om",
+    "OMEGA_NATIVE_X86_OMC": "/tmp/sweep/L7/omc-be8c",
+    "OMEGA_NATIVE_X86_PYTHON": "/tmp/sweep/tools/py-x86/python/bin/python3.12",
+    "OMEGA_NATIVE_X86_LIBPATH": "/tmp/sweep/tools/py-x86/python/lib",
+    "CC": "x86_64-linux-gnu-gcc",
+    "CXX": "x86_64-linux-gnu-g++",
+    "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64"
+  },
+  "v2": {
+    "HOME": "~",
+    "PATH": "~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go1.27.3/bin:~/.cargo/bin:/usr/local/bin:/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "GOCACHE": "/tmp/bh/gocache",
+    "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+    "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/out/omc",
+    "OMEGA_NATIVE_OMC2_SOURCE": "~/work/cudastack/lanes/omega-mv-bh-aien/seed/omc/omc.om"
+  },
+  "normalization": "Home prefix /home/drakestapleton replaced with ~; only these non-secret build variables are recorded. Expand ~ in variable values when reproducing."
+}

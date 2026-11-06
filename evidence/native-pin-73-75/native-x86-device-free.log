@@ -1,0 +1,479 @@
+PASS Python is ELF64 x86-64, not the host interpreter
+PASS generator compiler pin
+PASS x86 compiler pin
+INFO qemu executable=~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64
+INFO qemu sha256=f06a88cc85fad35abf71ad9ca49ec3caa966a896aef2c5839124081429b6d3f4
+INFO qemu version=qemu-x86_64 version 10.0.14
+INFO qemu oracle maps ok
+INFO qemu oracle sigframe ok
+INFO x86 compiler sha256=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
+INFO generator compiler sha256=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
+PASS x86 Python interpreter and ctypes runtime
+PASS tools/native built mixed OM-1/OM-2 x86 library and all bindings
+PASS x86 floor uses actual usable stack base, independent of out carve
+PASS library ELF machine is x86-64
+PASS original source/compiler identity madd
+PASS source snapshot excludes target directive madd
+PASS compiler bytes reproduce madd
+PASS embedded bytes unchanged madd
+PASS original source/compiler identity vec
+PASS source snapshot excludes target directive vec
+PASS compiler bytes reproduce vec
+PASS six-byte JMP/NOP entry slots vec
+PASS independent x86 instruction oracle vec
+PASS embedded bytes unchanged vec
+PASS original source/compiler identity lay
+PASS source snapshot excludes target directive lay
+PASS compiler bytes reproduce lay
+PASS six-byte JMP/NOP entry slots lay
+PASS independent x86 instruction oracle lay
+PASS embedded bytes unchanged lay
+PASS original source/compiler identity one
+PASS source snapshot excludes target directive one
+PASS compiler bytes reproduce one
+PASS embedded bytes unchanged one
+PASS exact public ABI symbol set
+PASS all runtime/code/entry symbols private
+PASS no caller hand-declares Omega ABI
+PASS target-independent declarations h
+PASS target-independent declarations python
+PASS target-independent declarations rust
+PASS target-independent declarations zig
+PASS target-independent declarations go
+PASS target-independent declarations api
+PASS target-independent declarations apih
+PASS target-independent declarations apic
+SPAN-COMPARE PASS (counts 1/2; five refusal controls, including other-byte mutation)
+PASS AArch64 span normalization refuses five controls, including another wrapper byte
+PASS AArch64 combined OM1 span count is exactly9
+PASS AArch64 combined OM2 span count is exactly13
+PASS AArch64 byte parity f637021 big.om c
+PASS AArch64 byte parity f637021 big.om h
+PASS AArch64 byte parity f637021 big.om python
+PASS AArch64 byte parity f637021 big.om rust
+PASS AArch64 byte parity f637021 big.om zig
+PASS AArch64 byte parity f637021 big.om go
+PASS AArch64 byte parity f637021 big.om api
+PASS AArch64 byte parity f637021 big.om apih
+PASS AArch64 byte parity f637021 big.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0084.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0085.log
+PASS AArch64 byte parity f637021 big.om freest
+PASS AArch64 byte parity f637021 fill.om c
+PASS AArch64 byte parity f637021 fill.om h
+PASS AArch64 byte parity f637021 fill.om python
+PASS AArch64 byte parity f637021 fill.om rust
+PASS AArch64 byte parity f637021 fill.om zig
+PASS AArch64 byte parity f637021 fill.om go
+PASS AArch64 byte parity f637021 fill.om api
+PASS AArch64 byte parity f637021 fill.om apih
+PASS AArch64 byte parity f637021 fill.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0104.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0105.log
+PASS AArch64 byte parity f637021 fill.om freest
+PASS AArch64 byte parity f637021 freestanding/f32.om c
+PASS AArch64 byte parity f637021 freestanding/f32.om h
+PASS AArch64 byte parity f637021 freestanding/f32.om python
+PASS AArch64 byte parity f637021 freestanding/f32.om rust
+PASS AArch64 byte parity f637021 freestanding/f32.om zig
+PASS AArch64 byte parity f637021 freestanding/f32.om go
+PASS AArch64 byte parity f637021 freestanding/f32.om api
+PASS AArch64 byte parity f637021 freestanding/f32.om apih
+PASS AArch64 byte parity f637021 freestanding/f32.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0124.log
+PASS AArch64 freest freestanding/f32.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 freestanding/f64.om c
+PASS AArch64 byte parity f637021 freestanding/f64.om h
+PASS AArch64 byte parity f637021 freestanding/f64.om python
+PASS AArch64 byte parity f637021 freestanding/f64.om rust
+PASS AArch64 byte parity f637021 freestanding/f64.om zig
+PASS AArch64 byte parity f637021 freestanding/f64.om go
+PASS AArch64 byte parity f637021 freestanding/f64.om api
+PASS AArch64 byte parity f637021 freestanding/f64.om apih
+PASS AArch64 byte parity f637021 freestanding/f64.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0144.log
+PASS AArch64 freest freestanding/f64.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 freestanding/pathlen.om c
+PASS AArch64 byte parity f637021 freestanding/pathlen.om h
+PASS AArch64 byte parity f637021 freestanding/pathlen.om python
+PASS AArch64 byte parity f637021 freestanding/pathlen.om rust
+PASS AArch64 byte parity f637021 freestanding/pathlen.om zig
+PASS AArch64 byte parity f637021 freestanding/pathlen.om go
+PASS AArch64 byte parity f637021 freestanding/pathlen.om api
+PASS AArch64 byte parity f637021 freestanding/pathlen.om apih
+PASS AArch64 byte parity f637021 freestanding/pathlen.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0164.log
+PASS AArch64 freest freestanding/pathlen.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 fsum.om c
+PASS AArch64 byte parity f637021 fsum.om h
+PASS AArch64 byte parity f637021 fsum.om python
+PASS AArch64 byte parity f637021 fsum.om rust
+PASS AArch64 byte parity f637021 fsum.om zig
+PASS AArch64 byte parity f637021 fsum.om go
+PASS AArch64 byte parity f637021 fsum.om api
+PASS AArch64 byte parity f637021 fsum.om apih
+PASS AArch64 byte parity f637021 fsum.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0184.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0185.log
+PASS AArch64 byte parity f637021 fsum.om freest
+PASS AArch64 byte parity f637021 g1/calc.lowered.om c
+PASS AArch64 byte parity f637021 g1/calc.lowered.om h
+PASS AArch64 byte parity f637021 g1/calc.lowered.om python
+PASS AArch64 byte parity f637021 g1/calc.lowered.om rust
+PASS AArch64 byte parity f637021 g1/calc.lowered.om zig
+PASS AArch64 byte parity f637021 g1/calc.lowered.om go
+PASS AArch64 byte parity f637021 g1/calc.lowered.om api
+PASS AArch64 byte parity f637021 g1/calc.lowered.om apih
+PASS AArch64 byte parity f637021 g1/calc.lowered.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0204.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0205.log
+PASS AArch64 byte parity f637021 g1/calc.lowered.om freest
+PASS AArch64 byte parity f637021 g1/calc.om c
+PASS AArch64 byte parity f637021 g1/calc.om h
+PASS AArch64 byte parity f637021 g1/calc.om python
+PASS AArch64 byte parity f637021 g1/calc.om rust
+PASS AArch64 byte parity f637021 g1/calc.om zig
+PASS AArch64 byte parity f637021 g1/calc.om go
+PASS AArch64 byte parity f637021 g1/calc.om api
+PASS AArch64 byte parity f637021 g1/calc.om apih
+PASS AArch64 byte parity f637021 g1/calc.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0224.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0225.log
+PASS AArch64 byte parity f637021 g1/calc.om freest
+PASS AArch64 byte parity f637021 halve.om c
+PASS AArch64 byte parity f637021 halve.om h
+PASS AArch64 byte parity f637021 halve.om python
+PASS AArch64 byte parity f637021 halve.om rust
+PASS AArch64 byte parity f637021 halve.om zig
+PASS AArch64 byte parity f637021 halve.om go
+PASS AArch64 byte parity f637021 halve.om api
+PASS AArch64 byte parity f637021 halve.om apih
+PASS AArch64 byte parity f637021 halve.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0244.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0245.log
+PASS AArch64 byte parity f637021 halve.om freest
+PASS AArch64 byte parity f637021 hsum.om c
+PASS AArch64 byte parity f637021 hsum.om h
+PASS AArch64 byte parity f637021 hsum.om python
+PASS AArch64 byte parity f637021 hsum.om rust
+PASS AArch64 byte parity f637021 hsum.om zig
+PASS AArch64 byte parity f637021 hsum.om go
+PASS AArch64 byte parity f637021 hsum.om api
+PASS AArch64 byte parity f637021 hsum.om apih
+PASS AArch64 byte parity f637021 hsum.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0264.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0265.log
+PASS AArch64 byte parity f637021 hsum.om freest
+PASS AArch64 byte parity f637021 madd.om c
+PASS AArch64 byte parity f637021 madd.om h
+PASS AArch64 byte parity f637021 madd.om python
+PASS AArch64 byte parity f637021 madd.om rust
+PASS AArch64 byte parity f637021 madd.om zig
+PASS AArch64 byte parity f637021 madd.om go
+PASS AArch64 byte parity f637021 madd.om api
+PASS AArch64 byte parity f637021 madd.om apih
+PASS AArch64 byte parity f637021 madd.om apic
+PASS AArch64 byte parity f637021 madd.om freest
+PASS AArch64 byte parity f637021 mix.om c
+PASS AArch64 byte parity f637021 mix.om h
+PASS AArch64 byte parity f637021 mix.om python
+PASS AArch64 byte parity f637021 mix.om rust
+PASS AArch64 byte parity f637021 mix.om zig
+PASS AArch64 byte parity f637021 mix.om go
+PASS AArch64 byte parity f637021 mix.om api
+PASS AArch64 byte parity f637021 mix.om apih
+PASS AArch64 byte parity f637021 mix.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0304.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0305.log
+PASS AArch64 byte parity f637021 mix.om freest
+PASS AArch64 byte parity f637021 smadd.om c
+PASS AArch64 byte parity f637021 smadd.om h
+PASS AArch64 byte parity f637021 smadd.om python
+PASS AArch64 byte parity f637021 smadd.om rust
+PASS AArch64 byte parity f637021 smadd.om zig
+PASS AArch64 byte parity f637021 smadd.om go
+PASS AArch64 byte parity f637021 smadd.om api
+PASS AArch64 byte parity f637021 smadd.om apih
+PASS AArch64 byte parity f637021 smadd.om apic
+PASS AArch64 byte parity f637021 smadd.om freest
+PASS AArch64 byte parity f637021 spin.om c
+PASS AArch64 byte parity f637021 spin.om h
+PASS AArch64 byte parity f637021 spin.om python
+PASS AArch64 byte parity f637021 spin.om rust
+PASS AArch64 byte parity f637021 spin.om zig
+PASS AArch64 byte parity f637021 spin.om go
+PASS AArch64 byte parity f637021 spin.om api
+PASS AArch64 byte parity f637021 spin.om apih
+PASS AArch64 byte parity f637021 spin.om apic
+PASS AArch64 byte parity f637021 spin.om freest
+PASS AArch64 byte parity f637021 v2/fsout.om c
+PASS AArch64 byte parity f637021 v2/fsout.om h
+PASS AArch64 byte parity f637021 v2/fsout.om python
+PASS AArch64 byte parity f637021 v2/fsout.om rust
+PASS AArch64 byte parity f637021 v2/fsout.om zig
+PASS AArch64 byte parity f637021 v2/fsout.om go
+PASS AArch64 byte parity f637021 v2/fsout.om api
+PASS AArch64 byte parity f637021 v2/fsout.om apih
+PASS AArch64 byte parity f637021 v2/fsout.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0364.log
+PASS AArch64 freest v2/fsout.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/hoist.om c
+PASS AArch64 byte parity f637021 v2/hoist.om h
+PASS AArch64 byte parity f637021 v2/hoist.om python
+PASS AArch64 byte parity f637021 v2/hoist.om rust
+PASS AArch64 byte parity f637021 v2/hoist.om zig
+PASS AArch64 byte parity f637021 v2/hoist.om go
+PASS AArch64 byte parity f637021 v2/hoist.om api
+PASS AArch64 byte parity f637021 v2/hoist.om apih
+PASS AArch64 byte parity f637021 v2/hoist.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0384.log
+PASS AArch64 freest v2/hoist.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/lay.om c
+PASS AArch64 byte parity f637021 v2/lay.om h
+PASS AArch64 byte parity f637021 v2/lay.om python
+PASS AArch64 byte parity f637021 v2/lay.om rust
+PASS AArch64 byte parity f637021 v2/lay.om zig
+PASS AArch64 byte parity f637021 v2/lay.om go
+PASS AArch64 byte parity f637021 v2/lay.om api
+PASS AArch64 byte parity f637021 v2/lay.om apih
+PASS AArch64 byte parity f637021 v2/lay.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0404.log
+PASS AArch64 freest v2/lay.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/one.om c
+PASS AArch64 byte parity f637021 v2/one.om h
+PASS AArch64 byte parity f637021 v2/one.om python
+PASS AArch64 byte parity f637021 v2/one.om rust
+PASS AArch64 byte parity f637021 v2/one.om zig
+PASS AArch64 byte parity f637021 v2/one.om go
+PASS AArch64 byte parity f637021 v2/one.om api
+PASS AArch64 byte parity f637021 v2/one.om apih
+PASS AArch64 byte parity f637021 v2/one.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0424.log
+PASS AArch64 freest v2/one.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/oneedit.om c
+PASS AArch64 byte parity f637021 v2/oneedit.om h
+PASS AArch64 byte parity f637021 v2/oneedit.om python
+PASS AArch64 byte parity f637021 v2/oneedit.om rust
+PASS AArch64 byte parity f637021 v2/oneedit.om zig
+PASS AArch64 byte parity f637021 v2/oneedit.om go
+PASS AArch64 byte parity f637021 v2/oneedit.om api
+PASS AArch64 byte parity f637021 v2/oneedit.om apih
+PASS AArch64 byte parity f637021 v2/oneedit.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0444.log
+PASS AArch64 freest v2/oneedit.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/sha256-om2.om c
+PASS AArch64 byte parity f637021 v2/sha256-om2.om h
+PASS AArch64 byte parity f637021 v2/sha256-om2.om python
+PASS AArch64 byte parity f637021 v2/sha256-om2.om rust
+PASS AArch64 byte parity f637021 v2/sha256-om2.om zig
+PASS AArch64 byte parity f637021 v2/sha256-om2.om go
+PASS AArch64 byte parity f637021 v2/sha256-om2.om api
+PASS AArch64 byte parity f637021 v2/sha256-om2.om apih
+PASS AArch64 byte parity f637021 v2/sha256-om2.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0464.log
+PASS AArch64 freest v2/sha256-om2.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om c
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om h
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om python
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om rust
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om zig
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om go
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om api
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om apih
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0484.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0485.log
+PASS AArch64 byte parity f637021 v2/v1use/bsum.om freest
+PASS AArch64 byte parity f637021 v2/vec.om c
+PASS AArch64 byte parity f637021 v2/vec.om h
+PASS AArch64 byte parity f637021 v2/vec.om python
+PASS AArch64 byte parity f637021 v2/vec.om rust
+PASS AArch64 byte parity f637021 v2/vec.om zig
+PASS AArch64 byte parity f637021 v2/vec.om go
+PASS AArch64 byte parity f637021 v2/vec.om api
+PASS AArch64 byte parity f637021 v2/vec.om apih
+PASS AArch64 byte parity f637021 v2/vec.om apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0504.log
+PASS AArch64 freest v2/vec.om: f637021 refused OM-2, now accepted
+PASS AArch64 byte parity f637021 v1-set c
+PASS AArch64 byte parity f637021 v1-set h
+PASS AArch64 byte parity f637021 v1-set python
+PASS AArch64 byte parity f637021 v1-set rust
+PASS AArch64 byte parity f637021 v1-set zig
+PASS AArch64 byte parity f637021 v1-set go
+PASS AArch64 byte parity f637021 v1-set api
+PASS AArch64 byte parity f637021 v1-set apih
+PASS AArch64 byte parity f637021 v1-set apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0524.log
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0525.log
+PASS AArch64 byte parity f637021 v1-set freest
+PASS AArch64 byte parity f637021 v2-set c
+PASS AArch64 byte parity f637021 v2-set h
+PASS AArch64 byte parity f637021 v2-set python
+PASS AArch64 byte parity f637021 v2-set rust
+PASS AArch64 byte parity f637021 v2-set zig
+PASS AArch64 byte parity f637021 v2-set go
+PASS AArch64 byte parity f637021 v2-set api
+PASS AArch64 byte parity f637021 v2-set apih
+PASS AArch64 byte parity f637021 v2-set apic
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0544.log
+PASS AArch64 freest v2-set: f637021 refused OM-2, now accepted
+PASS c caller built
+PASS c caller EMULATED
+PASS cpp caller built
+PASS cpp caller EMULATED
+PASS go caller built
+PASS go caller EMULATED
+PASS python caller EMULATED
+PASS rust caller built
+PASS rust caller EMULATED
+PASS rust-2024 caller EMULATED
+PASS zig caller built
+PASS zig caller EMULATED
+PASS SysV AMD64 saved-register oracle EMULATED
+PASS stale source mutation changes bytes
+PASS stale h generated
+PASS stale python generated
+INFO exit=3 log=/tmp/bridge-pin-proof/third-native-x86/0564.log
+PASS stale C identity refused
+PASS fresh C identity control
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0567.log
+PASS stale Python import refused for identity
+PASS v1 refusal binding generated h
+PASS v1 refusal binding generated python
+PASS v1 refusal binding generated rust
+PASS v1 refusal binding generated zig
+PASS v1 refusal binding generated go
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0574.log
+PASS c refuses old v1 symbol
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0575.log
+PASS cpp refuses old v1 symbol
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0576.log
+PASS go refuses old v1 symbol
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0577.log
+PASS python refuses old v1 symbol
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0578.log
+PASS rust refuses old v1 symbol
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0579.log
+PASS zig refuses old v1 symbol
+PASS generator accepts refusal control
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0581.log
+PASS generator refuses missing identity
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0582.log
+PASS generator refuses short digest
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0583.log
+PASS generator refuses nonhex digest
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0584.log
+PASS generator refuses invalid unit name
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0585.log
+PASS generator refuses repeated unit
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0586.log
+PASS generator refuses repeated export
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0587.log
+PASS generator refuses diag
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0588.log
+PASS generator refuses eight slots
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0589.log
+PASS generator refuses unknown layout
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0590.log
+PASS generator refuses oversized out
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0591.log
+PASS generator refuses uint scalar
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0592.log
+PASS generator refuses uint result
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0593.log
+PASS generator refuses reserved len name
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0594.log
+PASS generator refuses short six-byte entry table
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0595.log
+PASS generator refuses unknown c-type layout
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0596.log
+PASS generator refuses argument vector []
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0597.log
+PASS generator refuses argument vector ['java', 'x86linux']
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0598.log
+PASS generator refuses argument vector ['c', 'unknown']
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0599.log
+PASS generator refuses argument vector ['c', 'x86linux', 'extra']
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0600.log
+PASS mismatched x86 compiler refuses before creating outputs
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0602.log
+PASS mismatched x86 compiler preserves previous outputs
+INFO exit=110 log=/tmp/bridge-pin-proof/third-native-x86/0603.log
+PASS tools/native refusal preserves previous outputs and removes scratch
+PASS wrap mutant generated c
+PASS wrap mutant generated h
+PASS wrap mutant differs
+INFO exit=-11 log=/tmp/bridge-pin-proof/third-native-x86/0609.log
+PASS wrap mutant caught by existing boundary oracle
+PASS overlap mutant generated c
+PASS overlap mutant generated h
+PASS overlap mutant differs
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0615.log
+PASS overlap mutant caught by existing boundary oracle
+PASS outcopy mutant generated c
+PASS outcopy mutant generated h
+PASS outcopy mutant differs
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0621.log
+PASS outcopy mutant caught by existing boundary oracle
+PASS private fixture generated madd
+PASS separate object private locals madd
+PASS private fixture generated smadd
+PASS separate object private locals smadd
+PASS separate bindings and TLS isolation EMULATED
+PASS private fixture generated madd
+PASS private fixture generated smadd
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0639.log
+PASS global helper mutant rejected at link
+PASS prototype-only API has no libc imports
+PASS out-of-line API owns abort and definitions
+PASS inline API import negative control
+PASS out-of-line API EMULATED
+INFO exit=-6 log=/tmp/bridge-pin-proof/third-native-x86/0649.log
+PASS out-of-line API trap aborts
+PASS apih API mutant generated
+PASS prototype-only API mutant caught
+PASS api API mutant generated
+PASS inline API mutant caught
+PASS nested explicit trap uses ESI and runtime table slot 2
+PASS legacy basic write remains permitted in bare code
+INFO exit=9 log=/tmp/bridge-pin-proof/third-native-x86/0660.log
+PASS advanced bare host helper remains compiler refusal 9
+PASS trap control generated c
+PASS trap control generated h
+PASS trap: status 5, sentinel, saved regs and subsequent call EMULATED
+PASS zero-code control generated c
+PASS zero-code control generated h
+PASS zero-code: status 34, sentinel, saved regs and subsequent call EMULATED
+PASS wrong-slot control generated c
+PASS wrong-slot control generated h
+PASS wrong-slot: status 34, sentinel, saved regs and subsequent call EMULATED
+PASS xsave-stack control generated c
+PASS xsave control bounds only owned runtime stack
+PASS xsave-stack control generated h
+PASS xsave-stack: status 6, sentinel, saved regs and subsequent call EMULATED
+PASS freestanding result-store mutant applies once to xfasm
+PASS freestanding-x86 object is x86-64 with no runtime imports (GOT marker only)
+PASS freestanding x86 epoch/MAX trap, nested and signed trap, four threads EMULATED
+PASS freestanding-x86-mutant object is x86-64 with no runtime imports (GOT marker only)
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0688.log
+PASS freestanding x86 result-store mutant caught by caller EMULATED
+PASS freestanding-om2-x86 omega_native.o is x86-64 ELF
+PASS freestanding-om2-x86 omega_api_defs.o is x86-64 ELF
+PASS freestanding-om2-x86 objects have no runtime imports (GOT marker only)
+PASS freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED
+INFO exit=-4 log=/tmp/bridge-pin-proof/third-native-x86/0696.log
+PASS freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED
+PASS freestanding-om2-x86-mutant omega_native.o is x86-64 ELF
+PASS freestanding-om2-x86-mutant omega_api_defs.o is x86-64 ELF
+PASS freestanding-om2-x86-mutant objects have no runtime imports (GOT marker only)
+PASS freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED
+PASS freestanding x86 private FP32 integer ABI, bare no-libc, raw hosted differential and five mutants EMULATED
+PASS direct floor oracle generated c
+PASS direct floor oracle generated h
+PASS direct floor oracle finds one true-floor argument
+PASS actual R15 mapping floor with ABI-v2 out buffer EMULATED
+INFO exit=1 log=/tmp/bridge-pin-proof/third-native-x86/0710.log
+PASS carved-top floor mutant rejected without crash EMULATED
+NATIVE-X86 NATIVE NOT_RUN (physical x86 execution not requested)
+NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)

@@ -79,7 +79,13 @@ A worked integration: [examples/deepinfer](examples/deepinfer/README.md) replace
 
 `f32` and `ushort` array kinds (4-byte and 2-byte elements) are qualified by `OMEGA_NATIVE_OMC=<seeded omc> sh tests/native/kinds.sh`. The contract is in [native call ABI](docs/NATIVE-ABI.md).
 
-`tools/native --host` admits an OM-2 unit that reads files and its own credentials through nine host words (`fclose fopen fstat stat getuid geteuid getgid getegid lstat`), compiled by the OM-2 compiler of omega-mv #1008; without the flag any host word is refused, and every other host word is refused either way. The words used are named in the unit's identity (` host=...`). AArch64 Linux, hosted only. Qualified by section 11 of `tests/native/v2/run.sh`; the contract is in [native call ABI](docs/NATIVE-ABI.md#abi-v2-om-2-units-omega-mv-747-contract-specomegese-om2md-section-6-errata-e1-and-e5).
+`tools/native --host` admits nine OM-2 file/identity words, three clocks and twelve bounded device words with the staged context-format compiler. Select AArch64 Linux by default or x86-64 Linux with `--target x86linux`; each hosted target enforces its own compiler fingerprint. Without the flag every host word is refused. Mapping libraries retain default128-slot exports and add C exports selecting explicit contexts with capacity1..4098. Owned fixed bind replaces only a PROT_NONE reservation. A failed bind retires the token after successful cleanup; cleanup failure quarantines the owned slot until `mapdrop` retries. This is a **draft contract requiring Drake approval before merge**. Compiler custody, generation ownership and destruction rules are in the [native call ABI](docs/NATIVE-ABI.md). `tests/native/v2/dev/run.py` exercises libc ioctl comparisons, shared-memfd publication, fixed-bind/context controls and runtime/compiler mutants on AArch64. `tests/native/x86/device.py` runs the same fixtures under the QEMU10.0.14 oracle and adds x86 syscall and MFENCE controls. Emulation is not native x86 qualification. GPU/chip qualification is NOT_RUN.
+
+The staged AArch64 profile also admits five exact aien-gpu ABI1 ioctl requests,
+not the whole `'A'` family. CPU-only callers use fd-1 and check exact-length
+guards against libc; device, driver and GPU integration remain NOT_RUN.
+This trust-surface draft also requires Drake approval before merge. See the
+exact compiler fingerprint and request list in `docs/NATIVE-ABI.md`.
 
 The native target defaults to `aarch64linux`. Hosted x86-64 SysV Linux bindings
 are selected explicitly; there is no build-host architecture inference:

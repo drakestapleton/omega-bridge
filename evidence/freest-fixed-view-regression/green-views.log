@@ -1,0 +1,11 @@
+PASS fixed declared counts: attn_args p[31]/p[33] refuse 32 before writes; fixed aliases/result unchanged; hosted default differential
+PASS runtime copy: overlap/result aliases/wrapping refuse32; adjacent ranges pass; bounds3 retains partial writes and result
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 425, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 412, in main
+    fixed_mutant(t)
+  File "~/work/cudastack/lanes/BridgeFreestViews/tests/freest_views.py", line 391, in fixed_mutant
+    assert original.count(old) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

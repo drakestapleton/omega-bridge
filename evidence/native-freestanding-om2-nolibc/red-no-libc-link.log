@@ -1,0 +1,10 @@
+COMMAND bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 python3 tests/native/test_freestanding_om2.py
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_om2.py", line 122, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_om2.py", line 68, in main
+    assert not unresolved - {'_GLOBAL_OFFSET_TABLE_'}, ('no-libc link imports', unresolved)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('no-libc link imports', {'memmove', 'memset'})
+
+RC=1
