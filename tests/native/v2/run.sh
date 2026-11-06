@@ -499,7 +499,7 @@ if [ "$(diff "$ROOT/src/native.om" "$M/native.om" | grep -c '^<' || true)" = 1 ]
 else fail "mutant hscan-off did not apply"; fi
 if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
   cat "$O/device.log"
-  pass "device words: C differential, doorbell, 13 host controls and entry-31 mutant"
+  pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls and 10 mutants"
 else
   cat "$O/device.log"
   fail "device-word qualification"

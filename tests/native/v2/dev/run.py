@@ -79,7 +79,7 @@ print('PASS context-export namespace collision refused')
 c = (OUT / 'good/omega_native.c').read_text()
 header = (OUT / 'good/omega_native.h').read_bytes()
 
-def mutant_library(name, text, source):
+def library(name, text):
     directory = OUT / name
     directory.mkdir(exist_ok=True)
     (directory / 'omega_native.c').write_text(text)
@@ -87,6 +87,10 @@ def mutant_library(name, text, source):
     run([os.environ.get('CC', 'cc'), '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror',
          '-Wno-unused-variable', '-fPIC', '-shared', '-pthread', directory / 'omega_native.c',
          '-o', directory / 'libomega_native.so'])
+    return directory
+
+def mutant_library(name, text, source):
+    directory = library(name, text)
     p = subprocess.run([str(caller(directory, source))], cwd=ROOT, capture_output=True, timeout=30)
     assert p.returncode != 0, name + ' survived'
     print('PASS ' + name + ' killed rc=' + str(p.returncode))
@@ -115,6 +119,13 @@ def framed(code):
     return (unit_source + b'\0' + ('%08d' % len(code)).encode() + code
             + b'omega-unit hdev ' + pin.encode() + b'\n').decode('latin1')
 
+def compiled_c(name, text):
+    binary = OUT / (name + '-omc')
+    binary.write_bytes(run([omc], input=text).stdout.encode('latin1'))
+    binary.chmod(0o700)
+    code = run([binary], input=unit_source.decode()).stdout.encode('latin1')
+    return run([gen, 'c', 'host'], input=framed(code)).stdout
+
 control_code = run([omc], input=unit_source.decode()).stdout.encode('latin1')
 assert run([gen, 'c', 'host'], input=framed(control_code)).stdout == c
 compiler_mutants = [
@@ -128,10 +139,20 @@ compiler_mutants = [
 ]
 for name, before, after in compiler_mutants:
     assert compiler_source.count(before) == 1, name + ' mutation site'
-    binary = OUT / (name + '-omc')
-    binary.write_bytes(run([omc], input=compiler_source.replace(before, after)).stdout.encode('latin1'))
-    binary.chmod(0o700)
-    code = run([binary], input=unit_source.decode()).stdout.encode('latin1')
-    changed = run([gen, 'c', 'host'], input=framed(code)).stdout
+    changed = compiled_c(name, compiler_source.replace(before, after))
     mutant_library(name, changed, 'context')
-print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 8 mutants; chip NOT_RUN)')
+# Force only bind's cleanup syscall to return nonzero, while mapdrop's real
+# munmap stays unchanged. This proves recovery rather than discarding ownership.
+cleanup_site = 'mstore 15 11 3\nend\nhsys 215\nmimmed'
+assert compiler_source.count(cleanup_site) == 1
+forced = compiler_source.replace(cleanup_site, cleanup_site.replace('hsys 215', 'hsys 172'))
+control = library('cleanup-failure', compiled_c('cleanup-failure', forced))
+print(run([caller(control, 'cleanup')]).stdout, end='')
+mark = 'matconst 15 4\nmstore 15 11 3\n'
+assert forced.count(mark) == 1
+mutant_library('quarantine-bind', compiled_c('quarantine-bind', forced.replace(mark,
+               'matconst 15 0\nmstore 15 11 3\n')), 'cleanup')
+guard = 'if eq get progmode 0 0\nmimmed 4043309056 31 15 3\ntrapc 8 3\nend\n'
+assert forced.count(guard) == 2
+mutant_library('quarantine-read', compiled_c('quarantine-read', forced.replace(guard, '')), 'cleanup')
+print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, cleanup-failure control, 10 mutants; chip NOT_RUN)')

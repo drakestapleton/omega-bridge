@@ -699,7 +699,7 @@ run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loo
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
 context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
-compiler sha256 is `68a5d7fafa88a4cce5588b95ae7cf09675f94c038a2cecc5cd9cafbeb40deb27`.
+compiler sha256 is `d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765`.
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -729,7 +729,8 @@ libraries keep their previous emitted bytes and acquire no context lock.
 Dispatch tables remain read-only. `mapset` performs one aligned4- or8-byte store
 bracketed by `DSB SY`; `cpufence` orders payload writes before a doorbell.
 Fixed replacement is restricted to an entire owned PROT_NONE reservation; failed
-bind retires its token. No arbitrary syscall, executable mapping or GPU
+bind retires its token only after successful cleanup, otherwise quarantines it.
+No arbitrary syscall, executable mapping or GPU
 qualification is admitted. Traps do not implicitly release mappings.
 
 CPU-only qualification: `python3 tests/native/v2/dev/run.py [OUTDIR]`, also called by the
@@ -739,8 +740,11 @@ handles, all 128 slots plus exhaustion, and clocks bracketed by libc `clock_gett
 It checks no-`--host` refusal for each of the15 new words, rejects incompatible
 compiler metadata and reserved context-export names, exercises explicit capacity4098,
 owned fixed bind, retirement, cross-context ownership and concurrent contexts,
-and checks both dispatch tables are read-only. Four C-runtime mutants and four
-compiler-lowering mutants must fail these same callers. Compiler-mutant framing
+and checks both dispatch tables are read-only. Four C-runtime mutants and six
+compiler-lowering mutants must fail these same callers. A forced-cleanup-failure
+control proves quarantine refuses bind/read/write, destroy returns36 until a
+successful drop, and destroy then succeeds. The two quarantine mutants remove
+the reservation mark or the read-access guards. Compiler-mutant framing
 uses the original fingerprint deliberately only inside this negative oracle;
 production generation hashes the actual compiler. This is host evidence only;
 chip and NVIDIA driver behavior are NOT_RUN. The runner needs the compiler source
@@ -907,11 +911,17 @@ The last two values are table byte sizes, including the32-byte header.
 an exact reservation at the requested address. `mapbind(handle,fd,offset,access)`
 may replace only the entire live PROT_NONE reservation owned by that context;
 access is literal1 or3. It accepts no arbitrary target address. A successful bind
-changes that same slot to a shared mapping. A failed bind attempts to unmap the
-whole former reservation and retires the token. Linux may leave a gap after a
-failed MAP_FIXED: **reservation preservation is not promised**. Reusing the
-retired token, binding an ordinary mapping, and using a cross-context handle
-trap3 before replacement. External munmap/mremap/MAP_FIXED over an owned range
+changes that same slot to a shared mapping. A failed bind marks the slot
+QUARANTINED (access4), then attempts to unmap the whole former reservation.
+Successful cleanup retires the token and returns the original negative Linux
+errno with bridge status0. Cleanup failure traps3 and preserves the droppable
+owner; the wrapper does not write its result. The caller must retain that owner
+on nonzero bridge status and retry `mapdrop`. Quarantined tokens refuse bind,
+read and write, but permit `mapaddr` and `mapdrop`. Destroy returns36 while any
+live or quarantined slot remains and succeeds after all drops complete.
+Linux may leave a gap after failed MAP_FIXED: **reservation preservation is not
+promised**. Reusing a retired token, binding an ordinary mapping, and using a
+cross-context handle trap3 before replacement. External munmap/mremap/MAP_FIXED over an owned range
 is outside this ownership contract.
 
 One mutex per context serializes bridge calls, with the per-thread/per-library
