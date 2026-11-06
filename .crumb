@@ -4,7 +4,7 @@
       "children": [
         {
           "digest": "2fef3d6de87d55fe49b144a65ae78e2d3e9351653ede054fe6f7a4b795c72b74",
-          "last_commit": "b36baaa",
+          "last_commit": "97e35b1",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -40,7 +40,7 @@
         },
         {
           "digest": "ed236e744dc942696b18451c368100565d5c8b00e1a0696880d54b42249e6e25",
-          "last_commit": "b36baaa",
+          "last_commit": "97e35b1",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
@@ -57,21 +57,21 @@
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
-          "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
+          "digest": "c05117a5ef1852f3d16215fce4a3585c78a5573baf14c0af8645ffe3043a3ad7",
           "last_commit": "30fba61",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:a6c5dad65c27bac8fd70fb7f3f7b50a2c54cae48e051726c6a6ee779d41ac30b",
-      "compiled_at": "2026-11-06T13:07:01Z",
+      "children_root": "sha256:5eab88f95411addc0b0f6f7c70d257a87cd18a6a58376b1a486c63cc7680edeb",
+      "compiled_at": "2026-11-06T13:37:03Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:0d4d0dc1a687eaeac5d1384176d0dfcac99db4adf6a22b9a035c747acbfffc86",
-      "evidence_files": 599,
-      "evidence_root": "sha256:3efd6e857cd2b85fc4f10d38187617e55ea6cee358ae68c9ae2fc53bdd5b6b57",
-      "files": 956,
-      "generated_at_commit": "b36baaafe33d292c1ec9f917bdf647773f5b8250",
-      "source_tree": "sha256:35921af7d7ac37c69411165c2d255c7055164f80af44b45d3e7ddc49b6b74bbc"
+      "digest": "sha256:4f4291b29f9735535e5b6ea26c59fd35f5349abf0531a43d797456889baa6839",
+      "evidence_files": 601,
+      "evidence_root": "sha256:83934802463752bb2407e353deeaa895f97fc0663cae7af127108d7616e39f52",
+      "files": 959,
+      "generated_at_commit": "97e35b135464e6aaab095ebc6818a7b97271096c",
+      "source_tree": "sha256:0d89f9a90006ce8b68853ec252e2870e917aa9765d1dace5d50fdc395978af6e"
     }
   },
   "name": "BridgeHostAienX86",
