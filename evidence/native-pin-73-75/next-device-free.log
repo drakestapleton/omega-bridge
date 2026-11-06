@@ -1,0 +1,5 @@
+PASS fma f32: edge triples + 1048576 random triples, wrong-opcode mutant killed
+PASS fma f64: edge triples + 1048576 random triples, wrong-opcode mutant killed
+PASS #1024 512 exact f32/f64 literal patterns and killed literal mutant
+PASS candidate compiler refused by frozen e5 profile
+SEEDED-NEXT PASS
