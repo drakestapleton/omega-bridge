@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Pure OM-2 native binding: array/out transport, private f64, strict no-libc imports,
-hosted differential, bounded declaration scanning, and attributed runtime/refusal mutants."""
+"""Pure OM-2 native binding: array/out transport, private f32/f64, strict no-libc imports,
+hosted differentials, bounded declaration scanning, and attributed runtime/refusal mutants."""
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {'_GLOBAL_OFFSET_TABLE_'}
@@ -208,14 +209,14 @@ def main():
         print('PASS name-dedup mutant restores repeated-name refusal and is caught')
         refusals = {
             'public-f64': source.replace('mode ulong', 'mode f64'),
-            'private-f32-type': source.replace('fn average a f64', 'fn average a f32'),
-            'private-f32-literal': source.replace('2.0e+0', '2.0f32'),
-            'private-f32-after-fresh': source + (
-                'fn hidden w edit uint 4 fresh x f32 to void\n'
+            'private-f128-type': source.replace('fn average a f64', 'fn average a f128'),
+            'malformed-f32-literal': source.replace('2.0e+0', '2.0e+f32'),
+            'private-f128-after-fresh': source + (
+                'fn hidden w edit uint 4 fresh x f128 to void\n'
                 'put w 0 0\nput w 1 0\nput w 2 0\nput w 3 0\nret\nend\n'),
-            'private-f32-after-named-extent': source.replace(
+            'private-f128-after-named-extent': source.replace(
                 'om2\n', 'om2\nconst CAP ulong 4\n', 1) + (
-                    'fn hidden w view ulong CAP x f32 to void\nret\nend\n'),
+                    'fn hidden w view ulong CAP x f128 to void\nret\nend\n'),
             'malformed-f64-literal': source.replace('2.0e+0', '2.0e+'),
             'unused-host-helper': source + 'fn hidden to ulong\nret monons\nend\n',
             'global': source.replace('om2\n', 'om2\nglobal storage ulong 1\n', 1),
@@ -228,7 +229,9 @@ def main():
                                     input=frame, capture_output=True)
             assert result.returncode == 110 and not result.stdout, (
                 name, result.returncode, result.stdout, result.stderr)
-        print('PASS OM-2 public floats, private f32, malformed literal, unused host helper and storage refused before output')
+        print('PASS OM-2 public floats, unsupported private type, malformed literals, unused host helper and storage refused before output')
+        print(run([sys.executable, ROOT / 'tests/native/test_freestanding_f32.py',
+                   '--out', t / 'f32']).decode(), end='')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,10 @@
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bh/freestanding-f32-red-a64/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_f32.py", line 118, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_f32.py", line 34, in main
+    run(out, [ROOT / 'tools/native', '--target', args.target, '--freestanding', free, unit])
+  File "~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/test_freestanding_aggregate.py", line 28, in run
+    assert p.returncode == expected, (args, p.returncode, expected, p.stdout, p.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (['~/work/cudastack/lanes/BridgeHostFreestanding/tools/native', '--target', 'aarch64linux', '--freestanding', '/tmp/bh/freestanding-f32-red-a64/freestanding', '~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om'], 110, 0, b'', b'tools/native: refused ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om: outside the native call subset, or a name the binding cannot carry (docs/NATIVE-ABI.md); nothing installed\n')

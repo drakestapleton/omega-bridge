@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-06T07:56:53Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
+      "evidence_files": 26,
+      "evidence_root": "sha256:0c834349ba3cedb8751ef39a6b375f0dbb9cdef77cda4481866b0ecf13d15464",
+      "files": 26,
+      "generated_at_commit": "12f8132c2fe0ad240430583c85e0d9c4f7bd1c33",
+      "source_tree": "sha256:5b9d5ec295f8af1051ec364f01ee26ecd7535a65b1166a80c73cd08e07bbc6a4"
+    }
+  },
+  "layer": "tests",
+  "name": "native-freestanding-f32",
+  "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition and exact refusal/mutation receipts",
+  "schema_version": "1.0.0"
+}

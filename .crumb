@@ -3,8 +3,8 @@
     "generated": {
       "children": [
         {
-          "digest": "2f482cdcb2bf5b25dce26cc92e354753e04a5c035a0077f32d2b0518534801c6",
-          "last_commit": "dead63c",
+          "digest": "9fc7ec76004e7d32ea9edb05a87a7fe86878d4b09fd177ec99c42cad71f1b04a",
+          "last_commit": "12f8132",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -15,8 +15,14 @@
           "purpose": "Run log, overflow measurement, Wolfram checks and hashes for examples/deepinfer"
         },
         {
-          "digest": "f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
+          "digest": "d0cef16228dbf8c832aa03ae707b96169067aa2c4a976726d092ee01eee86be2",
           "last_commit": "",
+          "name": "evidence/native-freestanding-f32",
+          "purpose": "Private FP32 no-libc native profile, raw hosted differential, whole attention-plan composition a"
+        },
+        {
+          "digest": "f22dd9fdf5af0a51a8676baa3520e594715a2f4362f682130214a07425d23fd0",
+          "last_commit": "12f8132",
           "name": "evidence/native-freestanding-om2-nolibc",
           "purpose": "Device-free host and emulated receipts for pure OM2 arrays, private f64 and six-unit no-libc com"
         },
@@ -33,14 +39,14 @@
           "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
         },
         {
-          "digest": "18550d0ed155090e23a7bf4f288a5556b80ea442f5377a99242600bd073f0464",
-          "last_commit": "c1282b2",
+          "digest": "412fde1f3bd9581e0fcd7cdbf5d80ed6b8e5aa605278a19c57621352a7bb0618",
+          "last_commit": "12f8132",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
         },
         {
-          "digest": "1f0782702db6bff180392d493d9fee569b9a3a87a61a386e8810fe3a3a6ade64",
-          "last_commit": "",
+          "digest": "d526a441f763e70cfe34efe5a45b183a7e3dca4d2a95bb1177dc3eeb29bc71c7",
+          "last_commit": "12f8132",
           "name": "tests/native/freestanding",
           "purpose": "Pure no-libc OM2 fixtures with integer public ABI and private floating point"
         },
@@ -51,21 +57,21 @@
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
-          "digest": "746b01562d76bc144681715acc317084f2ca018831d957cc14acb3b85edaca56",
-          "last_commit": "3c8a93b",
+          "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
+          "last_commit": "12f8132",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:6d6f9046cf3d8439bfbdb1c01b0e3eb77a5f449dfa0cdac73ece7e5050a32579",
-      "compiled_at": "2026-11-06T06:29:13Z",
+      "children_root": "sha256:6ad38d229299cac97f153b045a00372eeb117b63ec4c1f846db014963da5ccc8",
+      "compiled_at": "2026-11-06T07:56:53Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:5bc5e3ffbffab155c371963e632b05dfa2b81e25c5d1030319280b044de4c1fb",
-      "evidence_files": 452,
-      "evidence_root": "sha256:37d91ffa7b8e9d89d7b5bdf93304c73a7e16547a60e1251c34389065a2f7e109",
-      "files": 794,
-      "generated_at_commit": "a4dd96cb9ead7fccb1bcf47ff8cd2cd402fa8a8c",
-      "source_tree": "sha256:fe7d48e17afbadc3b4406ede151b4cd8985167d45f4bd420ba7378524a2c6946"
+      "digest": "sha256:9f1aa9c034e09d831f295e1b14b4e2b93d3d787925d315682633c5ce88bf9c21",
+      "evidence_files": 478,
+      "evidence_root": "sha256:7fc63c5e4d41e8456b97b25904ddc8c1a2b7c68933ffc1bf61941a06e8d8133b",
+      "files": 823,
+      "generated_at_commit": "12f8132c2fe0ad240430583c85e0d9c4f7bd1c33",
+      "source_tree": "sha256:03dd790cfefa76dcb89506c34a7442bf1e8e2a10416f32848c82ec7eaf6a5f23"
     }
   },
   "name": "BridgeHostAienX86",

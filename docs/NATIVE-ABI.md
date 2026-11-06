@@ -301,7 +301,7 @@ embedded code, with any Omega types. Only the last function's signature must be 
 `omega_native.c`, `omega_native.h`, `omega_native.o` and compiler-custody `work/` files.
 Direct framed-input users select generator output `freest`; declarations remain output `h`.
 Both the default `aarch64linux` target and `--target x86linux` support this output.
-The public ABI is unchanged: `uint32_t omega_<name>(uint64_t *result, ...)`, with
+For OM-1 the public ABI is unchanged: `uint32_t omega_<name>(uint64_t *result, ...)`, with
 `ulong`/`long` scalar arguments and `ulong`, `long` or `void` results. Compiler bytes
 are embedded unchanged. A trap returns its status and leaves `*result` unchanged;
 success writes the result (zero for `void`), and bad result arguments return 32.
@@ -317,8 +317,9 @@ The emitter validates every source token, including unused helpers. An OM-1 unit
 integer-scalar only: integer/bool types, decimal integer literals, scalar locals, functions,
 arithmetic, comparisons, control flow, contracts and traps. Its arrays and floating-point
 operations remain refused. OM-2 additionally admits views, layouts, local/out arrays, unrolling,
-rotations and private `f64` operations with an integer public ABI; public floats, `f32`, globals,
-text and host words remain refused with exit 110 and no output. An OM-2 frame without its
+rotations, remainder and private `f32`/`f64` operations with an integer-only public ABI.
+Public float parameters, results and view elements, globals, text and host words remain
+refused with exit 110 and no output. An OM-2 frame without its
 `omega-unit` trailer is also refused. Ordinary compiler source
 validation still applies. As with hosted transport, framed source and machine bytes
 must come from the same pinned compiler invocation; this is not an arbitrary-bytecode
@@ -349,20 +350,32 @@ cannot substitute libc calls. The copy source is the entry's private out frame, 
 the checked caller destinations; the existing caller-overlap refusal and status-0 copy-back
 rule are unchanged.
 
-Private `f64` uses the target's hardware floating-point instructions. The caller must enable
-hardware FP and provide its normal ABI control modes; the wrapper does not configure
-FPCR/MXCSR control bits. FP exception/status-flag preservation is not promised. This is not
-soft-float, kernel/firmware FP-state management, or firmware
-qualification. Public arguments/results remain integer-only. Qualification compares exact
-bits against C operations for negative zero, a subnormal and a quiet-NaN payload, in addition
-to ordinary values. The x86 compiler deliberately reproduces Arm's positive default NaN:
-the C oracle corrects only its exact negative-indefinite result for signed-zero divided by
-signed-zero, never the Omega result or an operand NaN. Controls reject the negative indefinite,
-a different payload and nonzero status, and require negative operand-NaN propagation in both
-positions. Every other result is compared bit-for-bit. The source whitelist parses
-decimal/exponent/f64-suffix literals and
-function parameter names separately from their types; a private `f32` type must not become
-an accepted identifier through a malformed declaration.
+Private `f32` and `f64` use the target's hardware floating-point instructions. The caller
+must enable hardware FP and provide its normal ABI control modes; the wrapper does not
+configure FPCR/MXCSR control bits. FP exception/status-flag preservation is not promised.
+This is not soft-float, kernel/firmware FP-state management, or firmware qualification.
+Public arguments/results and view elements remain integer-only. The source whitelist
+parses decimal/exponent literals with optional `f32`/`f64` suffixes and function parameter
+names separately from their types; an unsupported type must not become an accepted
+identifier through a malformed declaration.
+
+The existing binary64 oracle is unchanged: exact C bit comparisons include negative zero,
+a subnormal and quiet-NaN operands. The x86 compiler reproduces Arm's positive default NaN;
+that oracle corrects only C's exact negative-indefinite result for signed-zero divided by
+signed-zero, never an Omega result or operand NaN. Its controls reject a different payload
+and nonzero status and require negative operand-NaN propagation in both positions.
+
+The separate binary32 oracle (`tests/native/freestanding/f32.{om,c}`) uses round-to-nearest,
+ties-to-even and gradual underflow. Other FP control modes are not qualified. Non-NaN
+arithmetic results must match C's non-contracting IEEE operations bit-for-bit; arithmetic
+NaNs compare by class only, with `0x7fffffff` as the documented **comparison**
+canonicalization. Operand cases include that canonical qNaN and other payloads. NaN-result
+payloads are not asserted, including raw zero-divided-by-zero bits. Neither the bridge nor
+the caller rewrites integer-ABI outputs: the identity operation must preserve even NaN
+operand bits exactly, and bare/hosted raw output streams must agree for the same compiler.
+Separate multiply/add, RNE ties and subnormal controls are backed by the Wolfram queries
+in the FP32 receipt. Source mutants change add to subtract, widen a product before add,
+and incorrectly canonicalize an integer identity result; all must be caught.
 
 The bounded source-name registry contains at most 1024 **distinct spellings**, not assignment
 occurrences. Reusing a name, including at full capacity, does not consume another slot; a new
@@ -394,6 +407,19 @@ QEMU: same digests, untouched out buffers and four threads, the trap wrapper (`u
 and the copy-back mutant must leave the pre-call fill in all four digests. That is EMULATED
 only; native x86 is NOT_RUN.
 
+`tests/native/test_freestanding_f32.py --out OUTDIR [--target x86linux]` separately
+qualifies private FP32 behind the integer-only public ABI: a static no-libc ELF has no
+undefined symbol, interpreter or TLS and emits the exact raw hosted byte stream.
+All fourteen public-float parameter/result/fixed-view/edit/out/dynamic-view/edit fixtures
+compile before **direct generator** refusal110 with empty stdout, then CLI refusal110
+without installed output. The direct check cannot mistake a generator crash for refusal.
+The unused host-helper control deliberately reuses a clean frame's code solely to reach
+the whole-source scanner, requires refusal110/no output, and is never executed.
+Two counted generator mutants remove private-FP32 admission or its literal suffix and
+must restore refusal110; three source mutants and a wrong-result control must fail their
+exact runtime assertions. The OM2 test invokes this on AArch64; the x86 gate's
+`freestanding_f32_x86` step uses its existing guest runner for both bare and hosted callers.
+
 `tests/native/test_freestanding_aggregate.py --regalloc CUDAPP_REGALLOC_TREE --core
 CUDAPP_CORE_TREE --out OUTDIR [--target x86linux]` qualifies the actual six-unit composition
 without depending on an unpinned checkout location. The allocator owner’s portable
@@ -409,29 +435,33 @@ large fixed span must refuse with status 32 and leave outputs unchanged; the wro
 control must exit 90. C in this test is only an ABI/syscall verification oracle, never the
 implementation of those algorithms.
 
-Adding `--api CUDAPP_API_TREE` composes the actual portable `api_policy.om` and
-`api_mm_plan.om` from `om/components/` with the same exact `om2` prefix, for eight
-units in one library. Portable OM-1 sources are **not** accepted by the freestanding
-array path without that explicit composition; the OM-1 scalar boundary is unchanged.
-The additional bare caller executes policy remainder acceptance/refusal and matmul
-plan edits against Wolfram-derived expected words, then checks a short view leaves
-both result and all plan words untouched. Mutating the actual policy remainder
-predicate must exit 14; mutating the matmul output write must exit 15. Both mutations
-are counted exactly once, in separate copied inputs; the baseline snapshots stay
-unchanged. The whole `api_at_plan.om` is separately copied with `om2` and must refuse
-with 110 and install no output because this profile still excludes private `f32`.
-This is an explicit limitation, not a C fallback or qualification of the attention plan.
+Adding `--api CUDAPP_API_TREE` composes the actual portable `api_policy.om`,
+`api_mm_plan.om` and whole `api_at_plan.om` from `om/components/` with the same exact `om2`
+prefix, for nine units in one library. No attention modes are removed. Portable OM-1
+sources are **not** accepted by the freestanding array path without that explicit
+composition; the OM-1 scalar boundary is unchanged. The additional bare caller exercises
+policy remainder acceptance/refusal and matmul plan edits against Wolfram-derived words;
+short views leave both result and all input words untouched. It calls attention modes
+0, 7, 22 and 23: integer planning/refusal, scale validation (including signed zero,
+finite limits, infinity and NaN), private-FP32 conversion and the binary64 Newton path.
+Exact output bits are derived with per-operation rounded Wolfram queries; integer
+outputs are not canonicalized. Mutating the policy remainder predicate exits14, the
+matmul output write exits15, attention scale validation exits19 and attention's FP32
+output packing exits20. Each mutation applies exactly once in a separate copied input;
+baseline snapshots remain unchanged. This is not the full CUDApp API test suite.
 
 Run every acceptance command in a device-free namespace, including mutants and emulation:
 `bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 COMMAND`.
 No NVIDIA, cuse or VFIO device is available inside it. Native AArch64 host evidence and
 x86 EMULATED evidence do not qualify firmware FP state, physical x86 or GPU execution.
 
-Receipt: [pure freestanding OM2 qualification](../evidence/native-freestanding-om2-nolibc/README.md).
-Focused AArch64 host and x86 EMULATED tiers PASS, including the actual six-unit bare ELF
-and hosted differential on both targets. The full AArch64 V2 gate remains exactly the known
-`NATIVE-V2 FAIL 1` hoist assertion; it is not a green gate. Physical x86, firmware and chip
-qualification are NOT_RUN. Drake must review and approve this draft contract before merge.
+Receipts: [first pure freestanding OM2 profile](../evidence/native-freestanding-om2-nolibc/README.md)
+records the immutable eight-unit profile at `12f8132c`, including its then-correct whole
+attention/private-FP32 refusal. The [private-FP32 followup](../evidence/native-freestanding-f32/README.md)
+records the new nine-unit profile, bit oracles, refusal boundaries and fresh regression
+commands. The full AArch64 V2 gate's known hoist failure is not a green gate; its exact
+fresh verdict belongs in that receipt. Physical x86, firmware and chip qualification
+remain NOT_RUN. Drake must review and approve this draft contract before merge.
 
 ## The declarations for each language (`tools/native`)
 

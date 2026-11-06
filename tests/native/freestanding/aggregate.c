@@ -67,6 +67,59 @@ static int exercise(void) {
         ignored != 99) return 16;
     for (unsigned i = 0; i < COUNT(plan); ++i)
         if (plan[i] != wanted[i]) return 16;
+    /* WolframLanguageEvaluator: complete mode-0 vector -> {8,2,64,0,0,0,0,0,2,1,165,165,165,165,165,165}.
+     * Exact per-operator rounded queries in evidence/native-freestanding-f32/
+     * derive scale1.5=1074429868, h64/default/Newton=1043900987, h128=1040356334.
+     * These are integer-ABI output bits, never canonicalized or rewritten. */
+    uint64_t attention[16] = {8, 2, 64};
+    const uint64_t at_wanted[16] = {8, 2, 64, 0, 0, 0, 0, 0, 2, 1, 165, 165, 165, 165, 165, 165};
+    for (unsigned i = 8; i < COUNT(attention); ++i) attention[i] = 0xa5;
+    if (omega2_api_at_plan(&ignored, 0, attention, COUNT(attention)) || ignored != 0) return 17;
+    for (unsigned i = 0; i < COUNT(attention); ++i)
+        if (attention[i] != at_wanted[i]) return 17;
+    attention[0] = 7;
+    for (unsigned i = 8; i < COUNT(attention); ++i) attention[i] = 0xa5;
+    if (omega2_api_at_plan(&ignored, 0, attention, COUNT(attention)) || ignored != 1) return 18;
+    ignored = 99;
+    if (omega2_api_at_plan(&ignored, 0, attention, COUNT(attention) - 1) != OMEGA_BAD_ARG ||
+        ignored != 99) return 18;
+    for (unsigned i = 0; i < COUNT(attention); ++i) {
+        uint64_t want = i == 0 ? 7 : i == 1 ? 2 : i == 2 ? 64 : i < 8 ? 0 : 0xa5;
+        if (attention[i] != want) return 18;
+    }
+    for (unsigned i = 0; i < COUNT(attention); ++i) attention[i] = 0;
+    attention[0] = 1;
+    const uint64_t scales[] = {
+        0, UINT64_C(2147483648), UINT64_C(1065353216), UINT64_C(2137108966),
+        UINT64_C(2139095039), UINT64_C(2139095040), UINT64_C(3221225472),
+        UINT64_C(2147483647), UINT64_C(2143363909)
+    };
+    for (unsigned i = 0; i < COUNT(scales); ++i) {
+        attention[3] = scales[i];
+        if (omega2_api_at_plan(&ignored, 7, attention, COUNT(attention)) ||
+            ignored != (i < 4 ? 0u : 1u)) return 19;
+        for (unsigned j = 0; j < COUNT(attention); ++j) {
+            uint64_t want = j == 0 ? 1 : j == 3 ? scales[i] : 0;
+            if (attention[j] != want) return 19;
+        }
+    }
+    attention[0] = 64;
+    attention[1] = UINT64_C(1069547520); /* binary32 1.5, derived by Wolfram. */
+    if (omega2_api_at_plan(&ignored, 22, attention, COUNT(attention)) ||
+        ignored != 0 || attention[8] != UINT64_C(1074429868)) return 20;
+    attention[1] = 0;
+    if (omega2_api_at_plan(&ignored, 22, attention, COUNT(attention)) ||
+        ignored != 0 || attention[8] != UINT64_C(1043900987)) return 20;
+    attention[2] = 1;
+    if (omega2_api_at_plan(&ignored, 22, attention, COUNT(attention)) ||
+        ignored != 0 || attention[8] != UINT64_C(1043900987)) return 20;
+    if (omega2_api_at_plan(&ignored, 23, attention, COUNT(attention)) ||
+        ignored != 0 || attention[8] != UINT64_C(1043900987)) return 20;
+    attention[0] = 128;
+    if (omega2_api_at_plan(&ignored, 23, attention, COUNT(attention)) ||
+        ignored != 0 || attention[8] != UINT64_C(1040356334)) return 20;
+    for (unsigned i = 9; i < COUNT(attention); ++i)
+        if (attention[i] != 0) return 20;
     results[15] = 1;
 #endif
 #ifdef OMEGA_AGGREGATE_WRONG

@@ -40,7 +40,8 @@ def generate(out, regalloc, core, target, api=None):
         (core / 'om/core', ('native.om', 'cubin.om', 'ampere.om'), b''),
     ]
     if api is not None:
-        groups.append((api / 'om/components', ('api_policy.om', 'api_mm_plan.om'), b'om2\n'))
+        groups.append((api / 'om/components',
+                       ('api_policy.om', 'api_mm_plan.om', 'api_at_plan.om'), b'om2\n'))
     for parent, names, prefix in groups:
         for name in names:
             source = parent / name
@@ -70,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--regalloc', type=Path, required=True)
     parser.add_argument('--core', type=Path, required=True)
-    parser.add_argument('--api', type=Path, help='also qualify actual policy/mm; actual at must refuse private f32')
+    parser.add_argument('--api', type=Path, help='also qualify whole policy/mm/attention plans, including private f32/f64')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--target', choices=('aarch64linux', 'x86linux'), default='aarch64linux')
     args = parser.parse_args()
@@ -119,6 +120,9 @@ def main():
         for name, target, before, after, expected in (
             ('policy-rem', 'api_policy.om', b'ne rem b 128 0', b'eq rem b 128 0', 14),
             ('mm-view', 'api_mm_plan.om', b'put a 8 m\n', b'put a 8 add m 1\n', 15),
+            ('at-scale', 'api_at_plan.om', b'if not ge sc f32 0\n', b'if not le sc f32 0\n', 19),
+            ('at-pack', 'api_at_plan.om', b'put a 8 ulong bitcast uint f32 v\n',
+             b'put a 8 add ulong bitcast uint f32 v 1\n', 20),
         ):
             work = out / ('mutant-' + name)
             work.mkdir(exist_ok=True)
@@ -140,24 +144,10 @@ def main():
                       '-nostdlib', '-static', '-no-pie', '-Wl,-e,_start', '-o', executable])
             assert not run(out, [*runner, executable], expected=expected), (name, 'stdout')
             print('PASS actual API source mutant', name, 'exits', expected)
-    if args.api:
-        at_source = args.api.resolve() / 'om/components/api_at_plan.om'
-        original = at_source.read_bytes()
-        assert b'om2' not in original.splitlines(), at_source
-        at_input = b'om2\n' + original
-        at_copy = out / 'refused-api-at.om'
-        at_copy.write_bytes(at_input)
-        (out / 'at-source.json').write_text(json.dumps({
-            'source': str(at_source), 'source_sha256': hashlib.sha256(original).hexdigest(),
-            'input_sha256': hashlib.sha256(at_input).hexdigest(), 'prefix': 'om2\n',
-            'expected_refusal': 110}, indent=2) + '\n')
-        run(out, [ROOT / 'tools/native', '--target', args.target, '--freestanding',
-                  out / 'at-refused', at_copy], expected=110)
-        assert not any((out / 'at-refused').glob('omega_*')), 'at refusal installed output'
     print('PASS aggregate bare ELF: no undefined symbols, interpreter, TLS or libc; hosted bytes identical')
     print('PASS allocator, IR, liveness, graph, private f64, padded NOP and CUBIN refusal; bad span untouched; wrong-result control exits 90')
     if args.api:
-        print('PASS actual policy/mm views and rem without libc; short span untouched; whole at private-f32 refusal110; two source mutants caught')
+        print('PASS whole policy/mm/attention without libc: views/rem/private f32/f64, RNE conversion/Newton outputs, bad span untouched; four source mutants caught')
 
 
 if __name__ == '__main__':

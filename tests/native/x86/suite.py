@@ -54,9 +54,6 @@ BASELINE = "f637021"
 # and tb). PREOBJ's texts equal BASELINE's for all six names.
 PREOBJ = "7af4d11"
 OBJFMT = "3eece7baf184ac38b102e7edd7b120f41f225e78"
-# hoist.om exports float arrays; private f64 behind an integer public ABI is separately admitted.
-# Both the historical baseline and this generator still refuse its freestanding public interface.
-FREEST_REFUSED = {"v2/hoist.om"}
 SPELLED = (b"pre", b"fp", b"fr", b"fv", b"xjmp")
 LOADER = ((rb"import ctypes, os\n", rb"import ctypes, os, sys\n"),
           (rb'os.path.abspath(__file__)), \"libomega_native.so\"))',
@@ -639,10 +636,6 @@ class Suite:
             for word in (*OUTPUTS, "freest"):
                 old = self.generate(word, frame, baseline, target=False)
                 new = self.generate(word, frame, target=False)
-                if word == "freest" and name in FREEST_REFUSED:
-                    self.check("AArch64 freest " + name + ": refused by " + BASELINE + " and now (exit 110, no output)",
-                               old.returncode == 110 and not old.stdout and new.returncode == 110 and not new.stdout)
-                    continue
                 if word == "freest" and name in om2_frames:
                     # Deliberate change: the baseline refuses OM-2 units in output freest (exit 110);
                     # they are now bound on the caller's stack (docs/NATIVE-ABI.md, ABI v2, freestanding).
@@ -786,6 +779,20 @@ class Suite:
                 self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
                            result.returncode == 0 and got == om2.MUTANT)
 
+    def freestanding_f32_x86(self):
+        # Reuse the gate's exact guest command, including its sysroot and optional
+        # LD_LIBRARY_PATH, for both the bare caller and the hosted reference.
+        marker = "omega-f32-executable"
+        guest = self.guest(marker)
+        assert guest[-1] == marker
+        env = dict(self.env, NM=shlex.join(self.nm),
+                   FREEST_RUNNER=shlex.join(guest[:-1]))
+        result = self.call([sys.executable, N / "test_freestanding_f32.py",
+                            "--target", "x86linux", "--out", self.out / "freestanding-f32-x86"],
+                           env=env)
+        self.check("freestanding x86 private FP32 integer ABI, bare no-libc, raw hosted differential and five mutants " + self.how,
+                   result.returncode == 0 and b"three source and two generator mutants caught" in result.stdout)
+
     def floor_controls(self):
         # This is a byte-level foreign ABI oracle, not compiler behavior:
         # mov %r15,%rax; ret; nop; nop occupies one six-byte export slot.
@@ -849,7 +856,8 @@ def main():
             for step in (suite.initial_library, suite.identity_and_code, suite.aarch64_parity,
                          suite.callers, suite.stale_and_v1, suite.refusals, suite.runtime_mutants,
                          suite.private_symbols, suite.freestanding_api, suite.trap_controls,
-                         suite.freestanding_x86, suite.freestanding_om2_x86, suite.floor_controls):
+                         suite.freestanding_x86, suite.freestanding_om2_x86,
+                         suite.freestanding_f32_x86, suite.floor_controls):
                 try:
                     step()
                 except (RuntimeError, AssertionError, OSError, StopIteration) as error:
