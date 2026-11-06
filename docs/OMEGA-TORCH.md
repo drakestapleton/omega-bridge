@@ -1,8 +1,9 @@
 # Omega under PyTorch: `torch.compile(model, backend="omega")` (milestone 1)
 
 Status: IMPLEMENTED and EXERCISED on CPU only (AArch64, DGX Spark host), oracle = PyTorch eager,
-Omega-native codegen, Python glue. Not qualified, not merged, not a claim that Omega runs PyTorch in
-general: it runs the core-ATen ops listed below, float32, static shapes, inference only.
+Omega-native codegen, Python glue. Merged in #23 (`4f231fa`). Not qualified, not a claim that Omega
+runs PyTorch in general: it runs the core-ATen ops listed below, float32, static shapes, inference only.
+It is about 66x slower than eager PyTorch on the same core (see Speed).
 
 ## What runs where
 
@@ -33,6 +34,17 @@ visible CUDA device. Eager fallback exists only for ops named in `OMEGA_TORCH_FA
 Numerics: each dot product and softmax sum is accumulated in f64 and rounded once to f32. `exp` is
 written in Omega (`expd` in `softmax.om`): range reduction by ln 2, degree-13 Taylor polynomial
 (truncation below 5.9e-18 relative), exponent bits for 2^k.
+
+## Speed
+
+About **66x slower than eager PyTorch** on CPU. `evidence/omega-torch-m1/timings-low.json` (load1 at
+most 7.16 for every sample): a 64x256 MLP (5,505,024 multiply-adds), 30 interleaved rounds, both arms
+on one core with one thread (`CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 taskset -c 8 nice -n 19 python3
+pytorch/bench.py --rounds 30`). Eager median 0.199 ms (quartiles 0.142 to 0.230); Omega median 13.09 ms
+(quartiles 13.08 to 13.13), about 2.38 ns per multiply-add; paired per-round ratio median 65.9
+(quartiles 56.7 to 92.3). Under load (load1 38, `timings-m1.json`) the Omega arm is 13.21 ms. The
+kernels are scalar and bounds-checked, with no SIMD or blocking; speeding them up is omega-mv#861
+(PROPOSED), not this attachment.
 
 ## Use
 

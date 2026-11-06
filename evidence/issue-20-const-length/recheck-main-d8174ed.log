@@ -1,0 +1,23 @@
+# omega-bridge#20 recheck on main d8174ed, 2026-11-06T20:30:46Z. Compiler files are named by sha256 prefix: omc-734f = tools/native PIN (AArch64 OM-1), omc-2c82 = omega_torch kernels, omc-b1d9 = omega-mv main fd3751b3 seed/out/omc, omc-be8c = tools/native X86_PIN. Units: evidence/issue-20-const-length/{cnst,lit,unk}.om. The first tools/native x86linux line used the host cc (no x86 assembler) and is not a result; the CC=x86_64-linux-gnu-gcc lines are.
+omc-734f cnst.om rc=9 omc: line 8: error 9 bytes=0
+omc-734f lit.om rc=0  bytes=80
+omc-734f unk.om rc=16 omc: line 2: error 16 bytes=0
+omc-2c82 cnst.om rc=0  bytes=80
+omc-2c82 lit.om rc=0  bytes=80
+omc-2c82 unk.om rc=16 omc: line 2: error 16 bytes=0
+2c82 cnst == lit (byte-identical)
+omc-b1d9 cnst.om rc=0  bytes=80
+omc-b1d9 lit.om rc=0  bytes=80
+omc-b1d9 unk.om rc=16 omc: line 2: error 16 bytes=0
+b1d9 cnst == lit (byte-identical)
+tools/native --target aarch64linux cnst.om rc=9 omc: line 8: error 9
+tools/native --target x86linux cnst.om rc=1 /tmp/ccPHgakn.s:86: Error: unknown mnemonic `jmp' -- `jmp ombr_code_f'
+CC=x86_64-linux-gnu-gcc tools/native --target x86linux cnst.om rc=0 tools/native: 1 unit(s) -> /home/drakestapleton/work/hive/BridgeCompiler/W103Attach/tnx-cnst/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+CC=x86_64-linux-gnu-gcc tools/native --target x86linux lit.om rc=0 tools/native: 1 unit(s) -> /home/drakestapleton/work/hive/BridgeCompiler/W103Attach/tnx-lit/libomega_native.so + omega_native.{c,h,py,rs,zig,go} (+ work/)
+CC=x86_64-linux-gnu-gcc tools/native --target x86linux unk.om rc=16 omc: line 3: error 16
+omega_native.c identical
+omega_native.h differs: 2 lines
+omega_native.py differs: 2 lines
+omega_native.rs differs: 2 lines
+omega_native.zig differs: 2 lines
+omega_native.go differs: 2 lines

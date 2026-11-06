@@ -1,0 +1,53 @@
+EEE...................
+======================================================================
+ERROR: test_const_f32_bound (pytorch.tests.test_omega_torch.Binding.test_const_f32_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 231, in test_const_f32_bound
+    rc, c = self.gen("const L ulong 6\nfn k a view f32 L o edit f32 L to void\nput o 0 get a 0\nend\n")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 224, in gen
+    ot._compile_om(src.encode(), t.name)
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 85, in _compile_om
+    rc = subprocess.run([_omc()], input=src, stdout=o, stderr=err).returncode
+                         ^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 79, in _omc
+    raise OmegaRefused("omc sha256 %s is not the pinned %s" % (got, OMC_SHA256))
+omega_torch.OmegaRefused: omc sha256 734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61 is not the pinned 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+
+======================================================================
+ERROR: test_const_not_ulong_refused (pytorch.tests.test_omega_torch.Binding.test_const_not_ulong_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 238, in test_const_not_ulong_refused
+    rc, c = self.gen("const L uint 6\nfn k a view f32 L to void\nret\nend\n")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 224, in gen
+    ot._compile_om(src.encode(), t.name)
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 85, in _compile_om
+    rc = subprocess.run([_omc()], input=src, stdout=o, stderr=err).returncode
+                         ^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 79, in _omc
+    raise OmegaRefused("omc sha256 %s is not the pinned %s" % (got, OMC_SHA256))
+omega_torch.OmegaRefused: omc sha256 734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61 is not the pinned 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+
+======================================================================
+ERROR: test_f64_array_refused (pytorch.tests.test_omega_torch.Binding.test_f64_array_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 242, in test_f64_array_refused
+    rc, c = self.gen("fn k a view f64 4 to void\nret\nend\n")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/test_omega_torch.py", line 224, in gen
+    ot._compile_om(src.encode(), t.name)
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 85, in _compile_om
+    rc = subprocess.run([_omc()], input=src, stdout=o, stderr=err).returncode
+                         ^^^^^^
+  File "/home/drakestapleton/work/hive/BridgeCompiler/W103Attach/omega-bridge/pytorch/tests/../omega_torch/__init__.py", line 79, in _omc
+    raise OmegaRefused("omc sha256 %s is not the pinned %s" % (got, OMC_SHA256))
+omega_torch.OmegaRefused: omc sha256 734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61 is not the pinned 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.614s
+
+FAILED (errors=3)
