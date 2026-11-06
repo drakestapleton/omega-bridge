@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "status": "INCONCLUSIVE",
+  "compiler_revision": "6f60fec9",
+  "compiler_sha256": "cf4fcbbb4752c5dd0652b426c0f2d08f82e380e8fc6f5114acf51a4c077bb579",
+  "qemu_version": "10.0.14",
+  "qemu_sha256": "f06a88cc85fad35abf71ad9ca49ec3caa966a896aef2c5839124081429b6d3f4",
+  "input": "Each unchanged seed/host/tests/{device,mapping,mapio,devcall}.om is prefixed with target x86linux and compiled with the hosted compiler. These exercise the reused program-mode path, not new hosted fixtures.",
+  "results": [
+    {
+      "case": "device",
+      "compile_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/work/cudastack/lanes/omega-mv-x86/seed/out/omc"
+      ],
+      "compile_rc": 0,
+      "run_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "~/work/cudastack/lanes/omega-mv-x86/build/x86-hosted/program-regression/device"
+      ],
+      "run_rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "mapping",
+      "compile_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/work/cudastack/lanes/omega-mv-x86/seed/out/omc"
+      ],
+      "compile_rc": 0,
+      "run_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "~/work/cudastack/lanes/omega-mv-x86/build/x86-hosted/program-regression/mapping"
+      ],
+      "run_rc": 0,
+      "stdout": "PASS native mapping\n",
+      "stderr": ""
+    },
+    {
+      "case": "mapio",
+      "compile_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/work/cudastack/lanes/omega-mv-x86/seed/out/omc"
+      ],
+      "compile_rc": 0,
+      "run_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "~/work/cudastack/lanes/omega-mv-x86/build/x86-hosted/program-regression/mapio"
+      ],
+      "run_rc": 0,
+      "stdout": "PASS managed addresses and ordered mapped words\n",
+      "stderr": ""
+    },
+    {
+      "case": "devcall",
+      "compile_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/work/cudastack/lanes/omega-mv-x86/seed/out/omc"
+      ],
+      "compile_rc": 0,
+      "run_command": [
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64",
+        "~/work/cudastack/lanes/omega-mv-x86/build/x86-hosted/program-regression/devcall"
+      ],
+      "run_rc": 80,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "baseline": {
+    "compiler": "/tmp/sweep/L7/omc-be8c",
+    "sha256": "be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a",
+    "compile_rc": 0,
+    "devcall_run_rc": 80
+  },
+  "devcall_trace": "3617382 ioctl(-1,0xc020462b,0x107ffdd0) = -1 errno=25 (Inappropriate ioctl for device)\n3617382 exit(80)\n",
+  "reason": "The devcall program assumes EBADF for ioctl(-1,0xc020462b,...). QEMU returns ENOTTY instead. Its pinned 10.0.14 linux-user/syscall.c:5702-5716 looks up the ioctl command before invoking the host and returns -TARGET_ENOTTY for an unsupported command. The old pure compiler gives the same rc80. Do not change the compiler syscall or errno contract to hide this oracle limitation. The required hosted C ioctl differentials and existing full pure-x86 suite pass separately.",
+  "physical_x86": "NOT_RUN"
+}
