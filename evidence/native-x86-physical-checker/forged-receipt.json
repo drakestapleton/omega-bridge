@@ -1,0 +1,57 @@
+{
+ "schema": 1,
+ "status": "NATIVE_PASS",
+ "label": "PHYSICAL",
+ "bridge_commit": "d8174eddf953ad53e16f19eb5841459df99e24bb",
+ "x86_omc_sha256": "be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a",
+ "baseline_omc_sha256": "734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61",
+ "native_x86": "PASS",
+ "host": {
+  "cpu_model": "SYNTH CPU",
+  "hypervisor_flag": "no",
+  "virtualization": "none",
+  "kernel": "6.8.0-synth",
+  "os": "synth",
+  "binfmt_qemu_aarch64": {
+   "interpreter": "/usr/bin/qemu-aarch64-static",
+   "version": "v",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+ },
+ "toolchains": {
+  "gcc": "v",
+  "g++": "v",
+  "rustc": "v",
+  "zig": "v",
+  "go": "v",
+  "python": "v"
+ },
+ "commands": [
+  {
+   "command": "OMEGA_NATIVE_X86_EXEC=native sh tests/native/x86/run.sh EMPTY_OUTPUT",
+   "exit": 0,
+   "result": "1 PASS, 0 FAIL; NATIVE-X86 NATIVE PASS"
+  },
+  {
+   "command": "OMEGA_NATIVE_X86_EXEC=native python3 tests/native/x86/test_build_failures.py EMPTY_OUTPUT",
+   "exit": 0,
+   "result": "NATIVE-X86 CONTROLS PASS (NATIVE)"
+  },
+  {
+   "command": "OMEGA_NATIVE_X86_EXEC=native OMEGA_NATIVE_X86_OMC=<734f0a39 omc> sh tests/native/x86/run.sh EMPTY_OUTPUT",
+   "exit": 1,
+   "result": "negative control: FAIL x86 compiler pin"
+  },
+  {
+   "command": "OMEGA_NATIVE_X86_OMC=<mut> sh tools/native --target x86linux OUTDIR tests/native/x86/follow.om",
+   "exit": 1,
+   "result": "negative control: tools/native refused"
+  }
+ ],
+ "logs_sha256": {
+  "x86-native.log": "ead06880dbcfbde5073317f2f374f152529ebfe0b185d741a1a3743aebb708e5",
+  "x86-native-wrongpin.log": "39950f1abe283c0c5e3df3b96c2a2ae03ce2f3f216da5c555f7e59dfe2dcfc2d",
+  "x86-native-controls.log": "a142d94bdb8fefa4903593b58388a4de8c13c98f54f95b567cd3b4a19c1b5b4b",
+  "x86-native-mut.log": "4477616f650e6f590a92d68a339f72d55df9a80f4966c3e9bf5e8c6c84bc5503"
+ }
+}

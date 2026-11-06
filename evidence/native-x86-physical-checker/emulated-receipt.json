@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "status": "EMULATED_PASS",
+ "label": "EMULATED",
+ "bridge_commit": "d8174eddf953ad53e16f19eb5841459df99e24bb",
+ "x86_omc_sha256": "be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a",
+ "baseline_omc_sha256": "734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61",
+ "native_x86": "NOT_RUN",
+ "host": {
+  "cpu_model": "(aarch64 Spark; callers under qemu-x86_64 10.0.14)",
+  "hypervisor_flag": "no",
+  "virtualization": "qemu-user",
+  "kernel": "",
+  "os": ""
+ },
+ "commands": [
+  {
+   "command": "sh tests/native/x86/run.sh EMPTY_OUTPUT",
+   "exit": 0,
+   "result": "NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)"
+  }
+ ],
+ "logs_sha256": {
+  "x86-native.log": "ead06880dbcfbde5073317f2f374f152529ebfe0b185d741a1a3743aebb708e5"
+ }
+}

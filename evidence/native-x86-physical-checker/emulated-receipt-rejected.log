@@ -1,0 +1,52 @@
+PASS receipt is a JSON object
+PASS schema is 1
+FAIL label is PHYSICAL (got 'EMULATED')
+FAIL status is NATIVE_PASS (got 'EMULATED_PASS')
+FAIL native_x86 is PASS (got 'NOT_RUN')
+FAIL receipt nowhere says EMULATED
+PASS bridge_commit is a full sha
+PASS x86_omc_sha256 is the tools/native X86_PIN
+PASS baseline_omc_sha256 is the tools/native PIN
+PASS file name carries the x86 pin prefix
+FAIL host.virtualization is none (got 'qemu-user')
+PASS host.hypervisor_flag is no (got 'no')
+PASS host.cpu_model is recorded
+FAIL host.kernel is recorded
+FAIL host.os is recorded
+FAIL host.binfmt_qemu_aarch64 interpreter and version recorded
+FAIL host.binfmt_qemu_aarch64 sha256 recorded
+FAIL toolchains.gcc version recorded
+FAIL toolchains.g++ version recorded
+FAIL toolchains.rustc version recorded
+FAIL toolchains.zig version recorded
+FAIL toolchains.go version recorded
+FAIL toolchains.python version recorded
+FAIL four runbook commands recorded (got 1)
+FAIL command 1 is the runbook command (OMEGA_NATIVE_X86_EXEC=native sh tests/native/x86/run.sh)
+PASS command 1 exit is 0 (got 0)
+FAIL command 1 result names NATIVE-X86 NATIVE PASS
+FAIL command 2 is the runbook command (OMEGA_NATIVE_X86_EXEC=native python3 tests/native/x86/test_build_failures.py)
+FAIL command 2 exit is 0 (got None)
+FAIL command 2 result names NATIVE-X86 CONTROLS PASS
+FAIL command 3 is the runbook command (OMEGA_NATIVE_X86_OMC=)
+FAIL command 3 exit is 1 (got None)
+FAIL command 3 result names FAIL x86 compiler pin
+FAIL command 4 is the runbook command (tools/native --target x86linux)
+FAIL command 4 exit is 1 (got None)
+FAIL command 4 result names refused
+PASS log x86-native.log present in /dev/shm/hive/BridgeCompiler/W104X86/rcpt/native-x86-physical-be8c5130
+PASS log x86-native.log sha256 matches receipt
+FAIL log x86-native-controls.log present in /dev/shm/hive/BridgeCompiler/W104X86/rcpt/native-x86-physical-be8c5130
+FAIL log x86-native-wrongpin.log present in /dev/shm/hive/BridgeCompiler/W104X86/rcpt/native-x86-physical-be8c5130
+FAIL log x86-native-mut.log present in /dev/shm/hive/BridgeCompiler/W104X86/rcpt/native-x86-physical-be8c5130
+FAIL suite log ends with the NATIVE PASS line
+FAIL suite log never ran EMULATED
+FAIL suite log shows virtualization=none
+FAIL suite log shows hypervisor flag clear
+PASS suite log has no FAIL line
+FAIL suite log cpu model matches receipt
+FAIL suite log kernel matches receipt
+FAIL controls log reports NATIVE CONTROLS PASS
+FAIL wrong-pin log refuses the x86 compiler pin
+FAIL mutated-compiler log is refused by tools/native
+PHYSICAL-RECEIPT REJECTED (39 failed: label is PHYSICAL (got 'EMULATED'); status is NATIVE_PASS (got 'EMULATED_PASS'); native_x86 is PASS (got 'NOT_RUN'); receipt nowhere says EMULATED)

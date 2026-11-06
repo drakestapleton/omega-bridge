@@ -79,6 +79,10 @@ chmod +x omc-gen omc-x86
 sha256sum omc-gen omc-x86   # must print the two pins above
 ```
 
+These are `PIN` and `X86_PIN` in `tools/native`. The separate hosted pin
+`X86_HOST_PIN` (`c5ac9979…`, selected by `tools/native --host`) is not used by
+`tests/native/x86/run.sh`; a physical receipt names `X86_PIN`.
+
 ## Commands
 
 From the omega-bridge checkout at the commit under test, with fresh empty
@@ -166,3 +170,23 @@ Label rule:
 A physical receipt qualifies the ABI v2 boundary on that CPU model and kernel
 only. It says nothing about CPU timing, other microarchitectures, other
 kernels or other C libraries.
+
+## Checking a receipt
+
+```sh
+python3 tests/native/x86/check_physical_receipt.py \
+  evidence/native-x86-physical-<pin8>.json
+```
+
+The checker reads the receipt, the four logs in
+`evidence/native-x86-physical-<pin8>/` and the pins in `tools/native`; it runs
+nothing. It exits 0 with `PHYSICAL-RECEIPT ACCEPTED` only if the receipt is
+`PHYSICAL`/`NATIVE_PASS` at the current `PIN` and `X86_PIN`, records host,
+binfmt and toolchain versions, lists the four commands with their expected
+exits and results, the log hashes match, and the suite log itself ends with
+`NATIVE-X86 NATIVE PASS … virtualization=none`, shows
+`INFO virtualization=none` and `INFO cpu hypervisor flag=no`, matches the
+receipt's CPU model and kernel, and never says `EMULATED`. Any other receipt,
+including every EMULATED receipt and an EMULATED log relabelled `PHYSICAL`,
+exits 1 with `PHYSICAL-RECEIPT REJECTED`. Acceptance is a consistency check of
+the receipt, not evidence by itself.
