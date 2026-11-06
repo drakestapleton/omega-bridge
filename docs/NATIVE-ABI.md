@@ -18,6 +18,12 @@ It builds `src/native.om` into the AArch64-hosted `work/native-gen`. With the
 default target it also compiles OM-1 units; `OMEGA_NATIVE_OMC2` compiles OM-2
 units and supplies their compiler identity, as before.
 
+The **native-v2 qualification suite** needs two explicitly pinned OM-2 compiler roles until the
+upstream hoist and function-host changes are combined: `OMEGA_NATIVE_OMC2` for ABI/hoist units and
+`OMEGA_NATIVE_HOST_OMC2` for section 11's host units. This is test configuration, not a change to the
+production compiler pin or `tools/native`'s interface. See AArch64 qualification below for exact
+revisions, digests, and the seed-only rebuild.
+
 For `--target x86linux` **without `--host`**, `OMEGA_NATIVE_X86_OMC` compiles **both** OM-1 and OM-2
 units and must have sha256
 `be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a`, the
@@ -864,8 +870,10 @@ memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in 
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
-context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
-compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
+context-format compiler `feat/om2-devctl-aien-abi1` @
+`dbedb2cac6afe33d4e8958ce6f44292b8d0468c4` (omega-mv #1047,
+retained by tag `bridge74-device-omc-dbedb2ca`; `fn hostval` in `seed/omc/omc.om`).
+The context compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -1078,7 +1086,57 @@ claimed by this bridge.
 
 ### AArch64 qualification (`OMEGA_NATIVE_OMC=<seed omc> OMEGA_NATIVE_OMC2=<OM-2 omc> sh tests/native/v2/run.sh [measure]`)
 
-Recorded with the OM-2 compiler of omega-mv `om2/compiler-s4` @ f6a6492fd (draft PR #764, ledger L834),
+Current invocation (all callers require their toolchains on `PATH`):
+
+```sh
+OMEGA_NATIVE_OMC=/path/to/pinned-generator-omc \
+OMEGA_NATIVE_OMC2=/path/to/omega-hoist/seed/out/omc \
+OMEGA_NATIVE_HOST_OMC2=/path/to/omega-host/seed/out/omc \
+OMEGA_NATIVE_DEVICE_OMC2=/path/to/context-compiler/seed/out/omc \
+OMEGA_NATIVE_OMC2_SOURCE=/path/to/context-compiler/seed/omc/omc.om \
+sh tests/native/v2/run.sh # optional argument: measure
+```
+
+`OMEGA_NATIVE_OMC` retains the `734f0a39...` pin above. The runner checks all three OM-2 digests before
+building or replacing its output directory:
+
+| Role | omega-mv source | Required `seed/out/omc` sha256 |
+|---|---|---|
+| ABI and loop hoisting (`OMEGA_NATIVE_OMC2`) | `hoist/865-main` @ `7286d61d23c2b92ef6606c6b66072335e6a09813`, retained by `bridge74-hoist-omc-7286d61d` (#865 port onto main `9920aab1`) | `078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7` |
+| Function-mode host subset (`OMEGA_NATIVE_HOST_OMC2`) | `feat/om2-fn-host-words` @ `2992a68b7a3bc1fa8b322924c3b3e786bebc9ee4`, retained by `bridge74-host-omc-2992a68b` (#1008; feature introduced by `dbc72448`) | `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911` |
+| Device and single-edit phases (`OMEGA_NATIVE_DEVICE_OMC2`) | `feat/om2-devctl-aien-abi1` @ `dbedb2cac6afe33d4e8958ce6f44292b8d0468c4` (#1047), retained by `bridge74-device-omc-dbedb2ca`; source supplied with `OMEGA_NATIVE_OMC2_SOURCE` for mutant rebuilding | `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195` |
+
+Rebuild each compiler from its own checkout, on AArch64 Linux. The script grows seed0, hex1, asm2,
+and om4, then requires om4-built, self-built, and second-self-built compilers to match:
+
+```sh
+git -C /path/to/omega-mv worktree add --detach /path/to/omega-hoist 7286d61d23c2b92ef6606c6b66072335e6a09813
+git -C /path/to/omega-mv worktree add --detach /path/to/omega-host 2992a68b7a3bc1fa8b322924c3b3e786bebc9ee4
+(cd /path/to/omega-hoist && bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 sh seed/omega-from-seed.sh)
+(cd /path/to/omega-host && bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 sh seed/omega-from-seed.sh)
+sha256sum /path/to/omega-hoist/seed/out/omc /path/to/omega-host/seed/out/omc
+```
+
+Run qualification itself under the same `bwrap` wrapper on the shared Spark. The hoist compiler
+refuses the host fixtures with compiler error 9; #1008's compiler accepts them but does not hoist
+loop constants. A single one of these binaries cannot qualify the whole current suite. Section 11
+uses the host compiler for actual host units and scanner fixtures, checking its own compiler
+identity. Its host-free `--host` parity control still uses the hoist compiler on **both** sides,
+so all nine files must remain byte-identical. No hoist, refusal, identity, caller, or mutant
+expectation is relaxed. See `evidence/native-v2-compiler-profile/` for the full PASS and pin-refusal
+controls.
+The single-edit and device phases explicitly select the context compiler; they do not
+inherit the ABI/hoist compiler. Its source must rebuild the exact selected fingerprint.
+
+The older PASS at bridge `2954d46` with compiler `13ce76c2...`, and the original freestanding PASS
+with `2c824805...`, exercised older runners, not this feature set. The hoist gate entered bridge
+main at `7ffd79d` (#24); section 11 entered at `d112461` (#54), after the audit. The runner itself is
+unchanged between main `3d01b49` and typed-views heads `758d74aa` / `79e8c36`; neither #71 nor #73
+introduced these compiler-feature mismatches. The apparent hscan-off failure with `13ce76c2...`
+was secondary: error 9 prevented `paren.in` from being framed, so the mutant invocation exited 2
+instead of reaching the scanner. The correct pair exercises and catches that mutant.
+
+Historical S4 qualification was recorded with omega-mv `om2/compiler-s4` @ f6a6492fd (draft PR #764, ledger L834),
 sha256 `499236398aabc652e2dae27fe4bdc4c5db3d3726314356e0dbef23e3345803ec`, which compiles the three OM-2
 test units `tests/native/v2/{vec,lay,one}.om`; that digest is the `omc=` of their identities. Its code
 follows the convention above with no departure found: the entry table (vec: six `b` words), the slots
@@ -1086,11 +1144,11 @@ and element counts, the out pointers, and the traps the callers expect (the `par
 contract's order, element bounds, trap 9 after an out write). Before S4 existed the bridge was developed
 against hand-written OM-1 stand-ins of these units (commit 1392549); they are removed.
 
-The `hoist` unit needs an OM-2 compiler that hoists loop constants: recorded with omega-mv
-`perf/omc-loop-checks` @ c4953df7b (draft PR #865), sha256
-`13ce76c274d6bdce50613a242faa7cb07aadf65441ceecddf2d06bcfa4e48b69`, which keeps at most seven constants
-(x20..x26). Its decoded `hoist` code writes x20..x26 and d13, d14 and s15; that of 0d006207 (no hoisting)
-writes none of x20..x26, and the hoist check fails with it.
+The later historical `hoist` receipt used omega-mv `perf/omc-loop-checks` @ c4953df7b (draft PR #865),
+sha256 `13ce76c274d6bdce50613a242faa7cb07aadf65441ceecddf2d06bcfa4e48b69`, which keeps at most seven
+constants (x20..x26). Its decoded `hoist` code writes x20..x26 and d13, d14 and s15; that of 0d006207
+(no hoisting) writes none of x20..x26, and the hoist check fails with it. The newer `25e264c6`
+perf-branch compiler (`c4380d3c...`) also hoists but still refuses function-mode host words.
 
 The run checks: v1 byte identity (above); every identity string against `sha256sum` (oracle); the
 embedded code against the compiler's bytes; the exact exported symbol set (15 `omega2_` symbols, 12

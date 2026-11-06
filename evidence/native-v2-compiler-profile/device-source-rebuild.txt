@@ -1,0 +1,29 @@
+Device/context compiler provenance verification (2026-11-06)
+
+Source: omega-mv dbedb2cac6afe33d4e8958ce6f44292b8d0468c4 (#1047), retained by bridge74-device-omc-dbedb2ca.
+Scratch worktree: /tmp/bridge74-device-rebuild-dbedb2ca
+
+Commands:
+git -C ~/work/cudastack/omega-mv worktree add --detach /tmp/bridge74-device-rebuild-dbedb2ca dbedb2cac6afe33d4e8958ce6f44292b8d0468c4
+# In that worktree:
+bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10 env -i HOME="$HOME" PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 sh seed/omega-from-seed.sh
+sha256sum seed/out/omc
+
+Observed exit status: 0
+Observed output:
+PASS seed0 408 bytes, rebuilds itself
+PASS hex1 776 bytes, born from seed0
+PASS asm2 2464 bytes, born from hex1
+PASS om4 om4.bin 14224 bytes
+PASS omc fixpoint b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195
+PASS fwd exit 0
+PASS fwd runs, exit 7
+PASS mut exit 0
+PASS mut runs, exit 0
+PASS cycle exit 9
+PASS assign exit 7
+RC=0
+b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195  seed/out/omc
+
+The rebuilt fingerprint matches the strict OMEGA_NATIVE_DEVICE_OMC2 pin.
+This is host compiler reconstruction, not GPU, driver or physical-x86 qualification.

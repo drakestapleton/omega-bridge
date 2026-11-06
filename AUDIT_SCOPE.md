@@ -111,15 +111,21 @@ with `quiet-build`; without it, run the scripts directly.
 
 Each command below lists every environment variable it reads; the values CI uses are in
 `.github/workflows/portable.yml`. `OMC` is omega-mv `seed/out/omc` (sha256 `734f0a39…`, the
-`PIN` line of `tools/native`), `OMC2` is the OM-2 compiler (omega-mv `om2/compiler-s4`
-`seed/out/omc`), `XOMC` is the x86 compiler (the `X86_PIN` line, `be8c5130…`), and `SOMC` is the
+`PIN` line of `tools/native`), `OMC2` is omega-mv `hoist/865-main` @ `7286d61d`
+(`07820046…`), `HOST_OMC2` is #1008 @ `2992a68b` (`c000ec02…`), `XOMC` is the x86
+compiler (the `X86_PIN` line, `be8c5130…`), and `SOMC` is the
 seeded compiler for `tests/seeded*.py` and `tests/freest.py` (omega-mv `e5b32567`, `2c824805…`).
+The three native-v2 compiler roles are digest-checked. `DEVICE_OMC2` is the context-format
+compiler (`b8f8f137…`); `DEVICE_SOURCE` is its `seed/omc/omc.om`, checked by rebuilding the fingerprint.
+Exact pins and seed-only rebuilds: [AArch64 qualification](docs/NATIVE-ABI.md#aarch64-qualification).
+On the shared Spark, run every command below inside
+`bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10`.
 
 ```sh
 tools/test.sh
 python3 tests/attachments.py
 OMEGA_NATIVE_OMC=$OMC sh tests/native/run.sh
-OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_OMC2=$OMC2 sh tests/native/v2/run.sh
+OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_OMC2=$OMC2 OMEGA_NATIVE_HOST_OMC2=$HOST_OMC2 OMEGA_NATIVE_DEVICE_OMC2=$DEVICE_OMC2 OMEGA_NATIVE_OMC2_SOURCE=$DEVICE_SOURCE sh tests/native/v2/run.sh
 python3 tests/native/v2/test_verdict.py
 OMEGA_NATIVE_OMC=$OMC sh tests/native/kinds.sh
 OMEGA_NATIVE_OMC=$OMC sh tests/native/g1/run.sh
@@ -148,7 +154,9 @@ tools/run-device-window.sh --ledger <ID>
 - `tests/native/run.sh` prints `NATIVE-CALL PASS` only after all seven required callers build and
   run; a missing toolchain prints NOT_RUN and exits nonzero.
 - `tests/native/v2/run.sh` covers ABI v2 (OM-2) bindings and the `--freestanding` objects
-  (`tests/native/test_freestanding_om2.py`, step 10b). Without `OMEGA_NATIVE_OMC2` it exits 2.
+  (`tests/native/test_freestanding_om2.py`, step 10b) and host-word gating (section 11). Without
+  any required compiler role it exits 2. All three roles are required; the current paired-compiler
+  PASS is in `evidence/native-v2-compiler-profile/`; the older audit receipt predates these gates.
 - `tests/native/x86/run.sh` and its controls are EMULATED only; physical x86-64 is NOT_RUN. The
   suite refuses a QEMU that fails its `/proc/self/maps` and signal-frame probes; Ubuntu's
   QEMU 8.2.2 is the known-bad oracle used by the refusal control.
