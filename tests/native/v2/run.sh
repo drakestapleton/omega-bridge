@@ -522,7 +522,7 @@ else
 fi
 if python3 "$T/dev/run.py" "$O/device" > "$O/device.log" 2>&1; then
   cat "$O/device.log"
-  pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls and 10 mutants"
+  pass "device words: C differential, contexts, cleanup failure, 15 host controls, 2 ABI controls, 5 ioctl controls and 11 mutants"
 else
   cat "$O/device.log"
   fail "device-word qualification"
