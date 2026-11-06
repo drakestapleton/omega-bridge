@@ -698,8 +698,8 @@ memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in 
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
-context-format compiler draft, `fn hostval` in `seed/omc/omc.om`). The context
-compiler sha256 is `d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765`.
+context-format compiler draft, `fn hostval` in `seed/omc/omc.om`).
+The AArch64 compiler sha256 is `d1a3047153e14676c4baf9248fa2b88bb1b68c37cfeb71d76f30f5230c7d2765`.
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -764,6 +764,11 @@ source subset as `host` while selecting SysV entry veneers and runtime assembly.
 The runtime table's entry31 is `[r14+248]`, pointing at the same header and slots
 as AArch64. The context API, capacities, generations, locking and read-only
 dispatch publication are architecture-independent.
+Its x86 hosted compiler fingerprint is
+`cf4fcbbb4752c5dd0652b426c0f2d08f82e380e8fc6f5114acf51a4c077bb579`,
+from omega-mv `6f60fec9` ([draft #1046](https://github.com/aien-dev/omega-mv/pull/1046)),
+stacked on context compiler commit `ce35b351`. Both compiler drafts
+and the bridge context draft must be approved by Drake before merge.
 
 The words lower through the existing x86 compiler's program-mode emitters:
 

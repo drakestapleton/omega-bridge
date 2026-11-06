@@ -121,7 +121,7 @@ assert hashlib.sha256(run([OMC], input=compiler.encode()).stdout).hexdigest() ==
 unit = (FIX / 'hdev.om').read_bytes()
 control = run([OMC], input=b'target x86linux\n' + unit).stdout
 assert run([gen, 'c', 'x86host'], input=frame(unit, control)).stdout.decode() == c
-assert control.count(b'\x0f\xae\xf0') == 9, 'four ordered accesses plus cpufence'
+assert control.count(b'\x0f\xae\xf0') == 11, 'five ordered accesses plus cpufence'
 
 
 def emit(name, changed):
@@ -150,7 +150,7 @@ for name, before, after, fixture in [
 before = 'xb 15 174 240\nif eq w 4\nxhput 2 8 0 4\n'
 assert compiler.count(before) == 1
 code, _ = emit('missing-fence', compiler.replace(before, 'if eq w 4\nxhput 2 8 0 4\n'))
-assert code.count(b'\x0f\xae\xf0') != 9, 'missing-fence mutant survived'
+assert code.count(b'\x0f\xae\xf0') != 11, 'missing-fence mutant survived'
 print('PASS missing-fence mutant killed by instruction oracle (not WC timing)')
 
 # Force cleanup failure while retaining the real failed MAP_FIXED call. The positive

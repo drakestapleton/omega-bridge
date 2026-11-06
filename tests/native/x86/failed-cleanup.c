@@ -21,6 +21,7 @@ int main(void)
     assert(omega2_ctx_rd(c, &r, h) == 3 && r == 99);
     assert(omega2_ctx_fetch(c, &r, h) == 3 && r == 99);
     assert(omega2_ctx_publish(c, &r, h, 1) == 3 && r == 99);
+    assert(omega2_ctx_store(c, &r, h) == 3 && r == 99);
     /* An invalid fd alone cannot distinguish quarantine from a live reservation:
        both would trap on the conductor's forced cleanup error. A valid memfd
        would bind successfully if access=0 were incorrectly left behind. */
