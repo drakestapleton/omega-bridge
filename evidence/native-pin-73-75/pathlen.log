@@ -1,0 +1,17 @@
+PASS aarch64linux differential
+PASS aarch64linux mutant off-by-one killed rc 12
+PASS aarch64linux mutant wrong-terminator killed rc 12
+PASS aarch64linux mutant short-loop killed rc 10
+PASS aarch64linux mutant ignore-absent killed rc 12
+PASS aarch64linux mutant past-index killed rc 12
+PASS aarch64linux mutant past-bound killed rc 10
+PASS aarch64linux mutant nonempty-null killed rc -11
+PASS x86linux differential
+PASS x86linux mutant off-by-one killed rc 12
+PASS x86linux mutant wrong-terminator killed rc 12
+PASS x86linux mutant short-loop killed rc 10
+PASS x86linux mutant ignore-absent killed rc 12
+PASS x86linux mutant past-index killed rc 12
+PASS x86linux mutant past-bound killed rc 10
+PASS x86linux mutant nonempty-null killed rc -11
+PASS freestanding pathlen differential A64+x86 mutants=7 checks=33158

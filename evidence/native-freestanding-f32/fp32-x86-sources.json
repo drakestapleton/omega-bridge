@@ -1,0 +1,7 @@
+{
+  "tests/native/freestanding/f32.om": "9ee2bca5d5ac2bf43fa82073d1c4215227d05383f83ff9b436a8f7c56d179aec",
+  "tests/native/freestanding/f32.c": "ed79488abface146907929b69474234a7a297533979e5cb2431d8efb0c8972be",
+  "tests/native/test_freestanding_f32.py": "efc73ee5a02c24d4dbb5ea69045391c978e2252f91adc91b307faca320e76ba2",
+  "src/native.om": "d1ee759748139bb703b20e4da43d8508fe8e15a9f2bb6cdcf8e682963ec3ef3c",
+  "tools/native": "a08c7718633de766b8a8690dccd3809fe152b14c2c31a9f84bacf307b41c9721"
+}

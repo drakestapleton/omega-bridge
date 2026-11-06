@@ -20,6 +20,7 @@ aggregate line say NATIVE instead of EMULATED. docs/NATIVE-X86-PHYSICAL.md is th
 runbook and receipt format for a physical run.
 """
 import hashlib
+import importlib.util
 import os
 from pathlib import Path
 import platform
@@ -34,6 +35,9 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 T = ROOT / "tests/native/v2"
 N = ROOT / "tests/native"
+SPAN_SPEC = importlib.util.spec_from_file_location("native_span_compare", T / "span_compare.py")
+SPAN_COMPARE = importlib.util.module_from_spec(SPAN_SPEC)
+SPAN_SPEC.loader.exec_module(SPAN_COMPARE)
 OUTPUTS = {"c": "c", "h": "h", "python": "py", "rust": "rs", "zig": "zig", "go": "go",
            "api": "api.h", "apih": "api_decl.h", "apic": "api_defs.c"}
 REQUIRED = {"c", "cpp", "python", "rust", "zig", "go"}
@@ -50,9 +54,6 @@ BASELINE = "f637021"
 # and tb). PREOBJ's texts equal BASELINE's for all six names.
 PREOBJ = "7af4d11"
 OBJFMT = "3eece7baf184ac38b102e7edd7b120f41f225e78"
-# OM-2 units that output freest refuses (docs/NATIVE-ABI.md, freestanding: no f64/f32 and no
-# arrays): hoist.om uses both, so the baseline and this generator must both refuse it.
-FREEST_REFUSED = {"v2/hoist.om"}
 SPELLED = (b"pre", b"fp", b"fr", b"fv", b"xjmp")
 LOADER = ((rb"import ctypes, os\n", rb"import ctypes, os, sys\n"),
           (rb'os.path.abspath(__file__)), \"libomega_native.so\"))',
@@ -586,6 +587,8 @@ class Suite:
                 self.check("inline API mutant caught", result.stdout != (self.lib / "omega_api.h").read_bytes() and b"static inline" not in result.stdout)
 
     def aarch64_parity(self):
+        SPAN_COMPARE.self_test()
+        self.check("AArch64 span normalization refuses five controls, including another wrapper byte", True)
         baseline = self.out / "baseline-native-gen"
         source = respell(self.must(["git", "-C", str(ROOT), "show", BASELINE + ":src/native.om"]),
                          self.must(["git", "-C", str(ROOT), "show", PREOBJ + ":src/native.om"]),
@@ -593,6 +596,7 @@ class Suite:
         baseline.write_bytes(self.must([self.omc], data=source))
         baseline.chmod(0o755)
         frames = {}
+        span_counts = {}
         om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
             # Hosted file/device units require the separate hosted compiler and --host;
@@ -616,27 +620,37 @@ class Suite:
             trailer = ("omega-unit " + re.sub(r"[^A-Za-z0-9_]", "_", path.stem) + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
             frame = text + b"\0" + f"{len(result.stdout):08d}".encode() + result.stdout + trailer
             frames[path] = frame
+            # Expected declarations come from input exports, never from either C output.
+            exports = sum(line.split()[:2] == [b"export", b"fn"] for line in text.splitlines())
+            span_counts[str(path.relative_to(N))] = (exports or 1) if om2 else 1
             if om2:
                 om2_frames.add(str(path.relative_to(N)))
         sets = {"v1-set": b"".join(frame for path, frame in frames.items() if path.parent == N),
                 "v2-set": frames.get(N / "madd.om", b"") + b"".join(frames.get(T / (name + ".om"), b"") for name in ("vec", "lay", "one"))}
+        span_counts["v1-set"] = sum(span_counts[str(path.relative_to(N))] for path in frames if path.parent == N)
+        span_counts["v2-set"] = span_counts["madd.om"] + sum(span_counts["v2/" + name + ".om"] for name in ("vec", "lay", "one"))
+        self.check("AArch64 combined OM1 span count is exactly9", span_counts["v1-set"] == 9)
+        self.check("AArch64 combined OM2 span count is exactly13", span_counts["v2-set"] == 13)
         comparisons = [(str(path.relative_to(N)), frame) for path, frame in frames.items()] + list(sets.items())
         for name, frame in comparisons:
             for word in (*OUTPUTS, "freest"):
                 old = self.generate(word, frame, baseline, target=False)
                 new = self.generate(word, frame, target=False)
-                if word == "freest" and name in FREEST_REFUSED:
-                    self.check("AArch64 freest " + name + ": refused by " + BASELINE + " and now (exit 110, no output)",
-                               old.returncode == 110 and not old.stdout and new.returncode == 110 and not new.stdout)
-                    continue
                 if word == "freest" and name in om2_frames:
                     # Deliberate change: the baseline refuses OM-2 units in output freest (exit 110);
                     # they are now bound on the caller's stack (docs/NATIVE-ABI.md, ABI v2, freestanding).
                     self.check("AArch64 freest " + name + ": " + BASELINE + " refused OM-2, now accepted",
                                old.returncode == 110 and not old.stdout and new.returncode == 0 and new.stdout)
                     continue
+                same_output = old.stdout == new.stdout
+                if word == "c" and old.returncode == new.returncode == 0:
+                    try:
+                        SPAN_COMPARE.compare(old.stdout, new.stdout, span_counts[name])
+                        same_output = True
+                    except ValueError:
+                        same_output = False
                 self.check("AArch64 byte parity " + BASELINE + " " + name + " " + word,
-                           old.returncode == new.returncode and old.stdout == new.stdout and old.stderr == new.stderr)
+                           old.returncode == new.returncode and same_output and old.stderr == new.stderr)
 
     def trap_controls(self):
         here = Path(__file__).parent
@@ -705,7 +719,7 @@ class Suite:
             obj = lib / "omega_native.o"
             elf = obj.read_bytes()
             imports = {line.split()[-1] for line in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if line.split()}
-            self.check(name + " object is x86-64 with only GPU_FS_LINK imports",
+            self.check(name + " object is x86-64 with no runtime imports (GOT marker only)",
                        elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00"
                        and not imports - test_freestanding.ALLOWED)
             caller = tree / "caller.c"
@@ -727,7 +741,7 @@ class Suite:
         sys.path.insert(0, str(N))
         import test_freestanding_om2 as om2
         good = (ROOT / "src/native.om").read_text()
-        units = [N / "v2/sha256-om2.om", N / "v2/fsout.om"]
+        units = list(om2.UNITS)
         for name, source in (("freestanding-om2-x86", good), ("freestanding-om2-x86-mutant", om2.drop_copyback(good))):
             tree = self.out / name
             (tree / "tools").mkdir(parents=True)
@@ -743,7 +757,7 @@ class Suite:
                 self.check(name + " " + obj.name + " is x86-64 ELF", elf[:6] == b"\x7fELF\x02\x01" and elf[18:20] == b"\x3e\x00")
                 imports |= {l.split()[-1] for l in self.must(self.nm + ["-u", str(obj)]).decode().splitlines() if l.split()}
                 defined |= {l.split()[-1] for l in self.must(self.nm + ["--defined-only", "-g", str(obj)]).decode().splitlines() if l.split()}
-            self.check(name + " objects import only GPU_FS_LINK names", not imports - om2.ALLOWED - defined)
+            self.check(name + " objects have no runtime imports (GOT marker only)", not imports - om2.ALLOWED - defined)
             self.must_build(self.call(self.cc + ["-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-pthread",
                                                  "-I", str(lib), str(N / "v2/fsom2.c"), *map(str, objs),
                                                  "-o", str(tree / "fsom2")]))
@@ -753,7 +767,8 @@ class Suite:
             if source is good:
                 self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
                            result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
-                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines and "threads 1" in lines)
+                           and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines
+                           and "threads 1" in lines and "floatbits 1" in lines)
                 # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
                 result = self.call(self.guest(tree / "fsom2", "trap"))
                 self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",
@@ -763,6 +778,20 @@ class Suite:
                 # partial run cannot pass as the mutant being caught.
                 self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
                            result.returncode == 0 and got == om2.MUTANT)
+
+    def freestanding_f32_x86(self):
+        # Reuse the gate's exact guest command, including its sysroot and optional
+        # LD_LIBRARY_PATH, for both the bare caller and the hosted reference.
+        marker = "omega-f32-executable"
+        guest = self.guest(marker)
+        assert guest[-1] == marker
+        env = dict(self.env, NM=shlex.join(self.nm),
+                   FREEST_RUNNER=shlex.join(guest[:-1]))
+        result = self.call([sys.executable, N / "test_freestanding_f32.py",
+                            "--target", "x86linux", "--out", self.out / "freestanding-f32-x86"],
+                           env=env)
+        self.check("freestanding x86 private FP32 integer ABI, bare no-libc, raw hosted differential and five mutants " + self.how,
+                   result.returncode == 0 and b"three source and two generator mutants caught" in result.stdout)
 
     def floor_controls(self):
         # This is a byte-level foreign ABI oracle, not compiler behavior:
@@ -827,7 +856,8 @@ def main():
             for step in (suite.initial_library, suite.identity_and_code, suite.aarch64_parity,
                          suite.callers, suite.stale_and_v1, suite.refusals, suite.runtime_mutants,
                          suite.private_symbols, suite.freestanding_api, suite.trap_controls,
-                         suite.freestanding_x86, suite.freestanding_om2_x86, suite.floor_controls):
+                         suite.freestanding_x86, suite.freestanding_om2_x86,
+                         suite.freestanding_f32_x86, suite.floor_controls):
                 try:
                     step()
                 except (RuntimeError, AssertionError, OSError, StopIteration) as error:

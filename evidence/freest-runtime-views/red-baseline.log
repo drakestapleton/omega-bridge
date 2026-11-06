@@ -1,0 +1,11 @@
+Base #76 741c1ebb2b0fbae311a77ad2118b13d5ec7a17ee; read-only baseline driver.
+$ /tmp/bridge-pin-merge/tools/bridge-freest c ~/work/cudastack/lanes/BridgeFreestViews/tests/freest-fixtures/attn_set.om
+rc=24
+stdout bytes=0
+toc: line 4: error 24
+unsupported freest scalar capability
+$ /tmp/bridge-pin-merge/tools/bridge-freest c ~/work/cudastack/lanes/BridgeFreestViews/tests/freest-fixtures/attn_fill.om
+rc=24
+stdout bytes=0
+toc: line 4: error 24
+unsupported freest scalar capability

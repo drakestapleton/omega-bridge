@@ -53,7 +53,8 @@ def library(name, text):
 def caller(d, name):
     source = FIX / (name + '.c') if name != 'failed-cleanup' else Path(__file__).with_name(name + '.c')
     exe = d / name
-    run([CC, '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-pthread', '-I' + str(d),
+    oracle = ['-DOMEGA_AIEN_QEMU10_ORACLE'] if name == 'aien' else []
+    run([CC, '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-pthread', *oracle, '-I' + str(d),
          source, '-L' + str(d), '-Wl,-rpath,' + str(d), '-lomega_native', '-o', exe])
     return exe
 
@@ -64,6 +65,22 @@ print(run([CC, '--version']).stdout.decode().splitlines()[0])
 run(['tools/native', '--host', '--target', 'x86linux', OUT / 'good', FIX / 'hdev.om'])
 for name in ['dcall', 'context', 'context-ro']:
     print(guest(caller(OUT / 'good', name)).stdout.decode(), end='')
+aien = run([QEMU, '-strace', '-L', SYSROOT, caller(OUT / 'good', 'aien')], timeout=45)
+for request in ['80704110', 'c0304121', 'c0184122', 'c0484123', 'c0184124']:
+    assert aien.stderr.count(('ioctl(-1,0x' + request + ',').encode()) == 2, request + ' ioctl traversal count'
+assert aien.stderr.count(b'ioctl(-1,') == 10, 'short/long count reached ioctl'
+print(aien.stdout.decode(), end='')
+print('PASS ten exact QEMU ioctl traversals; invalid counts trap before ioctl')
+
+multi = OUT / 'multi'
+run(['tools/native', '--host', '--target', 'x86linux', multi,
+     *[FIX / name for name in ['ctxnew.om', 'ctxput.om', 'ctxget.om']]])
+assert (multi / 'omega_native.c').read_text().count('uint32_t omega_native_context_create(') == 1
+print(guest(caller(multi, 'multi')).stdout.decode(), end='')
+assert run([multi / 'work/native-gen', 'c', 'x86linux'], 110,
+           input=(multi / 'work/units.in').read_bytes()).stdout == b''
+print('PASS three-unit context library has one context API and refuses no-host mode')
+
 pin = hashlib.sha256(OMC.read_bytes()).hexdigest()
 print('COMPILER sha256=' + pin)
 packed = (OUT / 'good/work/units.in').read_bytes()
@@ -147,6 +164,13 @@ for name, before, after, fixture in [
     p = guest(caller(library(name, text), fixture), None)
     assert p.returncode != 0, name + ' survived'
     print('PASS ' + name + ' mutant killed rc=' + str(p.returncode))
+before = 'xhs 2 get fr add x 22\nxhcmp 2 get fr add x 23\nxtrap 1 3\nxha x 4 7'
+after = 'xhs 2 get fr add x 22\nxhcmp 2 get fr add x 23\nxha x 4 7'
+assert compiler.count(before) == 1, 'ABI1 exact-length guard site'
+_, text = emit('aien-length', compiler.replace(before, after))
+p = guest(caller(library('aien-length', text), 'aien'), 42)
+print('PASS ABI1 exact-length guard mutant killed at short-count assertion rc=42')
+
 before = 'xb 15 174 240\nif eq w 4\nxhput 2 8 0 4\n'
 assert compiler.count(before) == 1
 code, _ = emit('missing-fence', compiler.replace(before, 'if eq w 4\nxhput 2 8 0 4\n'))
@@ -172,4 +196,4 @@ _, text = emit('late-quarantine', forced.replace(retire + cleanup.replace('xhcal
 p = guest(caller(library('late-quarantine', text), 'failed-cleanup'), None)
 assert p.returncode != 0, 'late-quarantine mutant survived'
 print('PASS late-quarantine mutant killed rc=' + str(p.returncode))
-print('NATIVE-X86-DEVICE PASS shared fixtures, 15 word controls, context ABI, 11 mutants; chip NOT_RUN')
+print('NATIVE-X86-DEVICE EMULATED PASS shared fixtures, 15 word controls, 5 ABI1 controls, 3-unit context ABI, 12 mutants; native/driver/chip NOT_RUN')

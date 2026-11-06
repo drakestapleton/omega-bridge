@@ -1,0 +1,11 @@
+PASS native float unsupported target/freestanding refused before output
+Traceback (most recent call last):
+  File "~/work/cudastack/lanes/BridgeViews/tests/native/float.py", line 170, in <module>
+    main()
+  File "~/work/cudastack/lanes/BridgeViews/tests/native/float.py", line 94, in main
+    print(run([ROOT / "tools/native", option, out, *units]).decode().strip())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/work/cudastack/lanes/BridgeViews/tests/native/float.py", line 20, in run
+    assert p.returncode == 0, (cmd, p.returncode, p.stdout.decode(errors="replace"), p.stderr.decode(errors="replace"))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ([PosixPath('~/work/cudastack/lanes/BridgeViews/tools/native'), '--float', PosixPath('/tmp/omega-native-float-jd73pod5/out'), PosixPath('/tmp/omega-native-float-jd73pod5/identity32.om'), PosixPath('/tmp/omega-native-float-jd73pod5/identity64.om')], 3, '', 'omc: line 472: error 3\n')

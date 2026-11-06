@@ -1,0 +1,28 @@
+PASS fixed declared counts: attn_args p[31]/p[33] refuse 32 before writes; fixed aliases/result unchanged; hosted default differential
+PASS runtime copy: overlap/result aliases/wrapping refuse32; adjacent ranges pass; bounds3 retains partial writes and result
+PASS killed emitter mutant fixed-extent-check
+PASS attn_set O0 hosted differential, boundaries, ABI refusals; nm -u empty; no TLS
+PASS attn_set O2 hosted differential, boundaries, ABI refusals; nm -u empty; no TLS
+PASS attn_fill O0 hosted differential, boundaries, ABI refusals; nm -u empty; no TLS
+PASS attn_fill O2 hosted differential, boundaries, ABI refusals; nm -u empty; no TLS
+PASS explicit refusal codes 1/2/3/4/5/7; nested unwind and partial-write state match hosted
+PASS integer arithmetic/casts: randomized and canonical min/max pairs, all widths, hosted differential
+PASS f32 borrowed/fixed-capacity views and scalar result ABI; O0/O2 import-free
+PASS reference-uchar-fixed independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-uchar-unsized independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-ushort-fixed independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-ushort-unsized independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-uint-fixed independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-uint-unsized independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-ulong-fixed independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-ulong-unsized independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-f32-fixed independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS reference-f32-unsized independent ABI oracle: NULL, max extent, aliases, bounds; host and x86 EMULATED
+PASS unsupported part capability: seed admits; freest c/h refuse with empty stdout
+PASS killed emitter mutant get-bound
+PASS killed emitter mutant put-bound
+PASS killed emitter mutant narrow-check
+PASS killed emitter mutant nested-unwind
+PASS killed emitter mutant status
+PASS killed emitter mutant loop-status
+FREEST-VIEWS PASS

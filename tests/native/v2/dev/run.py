@@ -37,8 +37,18 @@ def caller(directory, source='dcall'):
     return exe
 
 print(run([caller(OUT / 'good')], timeout=30).stdout, end='')
+print(run([caller(OUT / 'good', 'aien')], timeout=30).stdout, end='')
 print(run([caller(OUT / 'good', 'context')], timeout=30).stdout, end='')
 print(run([caller(OUT / 'good', 'context-ro')], timeout=30).stdout, end='')
+# One invocation must share a mapping runtime across separately compiled units.
+multi_units = [FIX / name for name in ('ctxnew.om', 'ctxput.om', 'ctxget.om')]
+run(['tools/native', '--host', OUT / 'multi', *multi_units])
+multi_c = (OUT / 'multi/omega_native.c').read_text()
+assert multi_c.count('uint32_t omega_native_context_create(') == 1
+print(run([caller(OUT / 'multi', 'multi')], timeout=30).stdout, end='')
+run(['tools/native', OUT / 'multi-no-host', *multi_units], expected=110)
+assert not (OUT / 'multi-no-host/libomega_native.so').exists()
+print('PASS three-unit library no-host refusal110; no library installed')
 # Each newly admitted word must still fail closed without the explicit host grant.
 # The old compiler is not silently substituted: the compiler identified by OMEGA_NATIVE_OMC2
 # compiles each unit first; this catches an unsupported compiler before interpreting refusal.
@@ -155,4 +165,13 @@ mutant_library('quarantine-bind', compiled_c('quarantine-bind', forced.replace(m
 guard = 'if eq get progmode 0 0\nmimmed 4043309056 31 15 3\ntrapc 8 3\nend\n'
 assert forced.count(guard) == 2
 mutant_library('quarantine-read', compiled_c('quarantine-read', forced.replace(guard, '')), 'cleanup')
-print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, cleanup-failure control, 10 mutants; chip NOT_RUN)')
+# A function-mode ABI1 call must exercise the guard, not an oversized-view trap.
+# Exit42 identifies its short-count assertion; a launch/exact-call failure is not a kill.
+aien_guard = ('put fr add x 23 xhreq 166 x\ne = harray x 1\nt = alloc\n'
+              'matconst t get fr add x 23\ne3 3942645760 31 get fr add x 22 t\ntrapc 1 3')
+assert compiler_source.count(aien_guard) == 1
+aien_changed = compiler_source.replace(aien_guard, aien_guard.removesuffix('\ntrapc 1 3'))
+aien_mutant = library('aien-length', compiled_c('aien-length', aien_changed))
+run([caller(aien_mutant, 'aien')], expected=42, timeout=30)
+print('PASS aien-length mutant killed at short-count assertion rc=42')
+print('NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 5 ioctl controls, 3-unit shared-context fixture, cleanup-failure control, 11 mutants; chip NOT_RUN)')

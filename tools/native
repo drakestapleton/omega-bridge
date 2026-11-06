@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/native: one Omega library and its declarations for six languages, from Omega function units.
-# Usage: OMEGA_NATIVE_OMC=<seeded omc> tools/native [--target aarch64linux|x86linux] [--freestanding] [--host] OUTDIR unit.om [unit.om...]
+# Usage: OMEGA_NATIVE_OMC=<seeded omc> tools/native [--target aarch64linux|x86linux] [--freestanding] [--host] [--float|--float-next] OUTDIR unit.om [unit.om...]
 # Each unit is one .om file in the native call subset (docs/NATIVE-ABI.md). An OM-1 unit (ABI v1): its
 # last function is bound as omega_<name>, earlier ones are private helpers. An OM-2 unit (its first
 # line that is not a note is exactly om2; ABI v2): each `export fn` (or, with none, its last function)
@@ -17,6 +17,10 @@
 #   omega_native.zig   a Zig 0.13 file (@import("omega_native.zig"))
 #   omega_native.go    a cgo package omeganative: a folder of that name holding it, omega_native.h
 #                      and the library
+# --float selects OMEGA_NATIVE_FLOAT_OMC (e5b32567) for hosted AArch64 OM-1 units,
+# exposing f32/f64 scalar parameters/results in all six generated C/FFI bindings.
+# --float-next selects the separately pinned draft-1049 compiler through
+# OMEGA_NATIVE_FLOAT_NEXT_OMC; no existing compiler pin is replaced.
 #   omega_api.h        only with an OM-2 unit: its layouts as C structs and its exports as static
 #                      inline C functions that abort() on a nonzero status (includes omega_native.h)
 #   omega_api_decl.h   only with an OM-2 unit: the same layouts and the exports' prototypes only, so
@@ -46,7 +50,8 @@
 set -eu
 PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
 X86_PIN=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
-X86_HOST_PIN=cf4fcbbb4752c5dd0652b426c0f2d08f82e380e8fc6f5114acf51a4c077bb579
+FLOAT_PIN=2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+X86_HOST_PIN=c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OMC=${OMEGA_NATIVE_OMC:?set OMEGA_NATIVE_OMC to the seeded omc (omega seed/out/omc, sha256 $PIN)}
 got=$(sha256sum < "$OMC" | cut -d' ' -f1)
@@ -54,9 +59,12 @@ got=$(sha256sum < "$OMC" | cut -d' ' -f1)
 CMODE=c
 TARGET=aarch64linux
 HOST=0
+FLOAT=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --freestanding) CMODE=freest; shift ;;
+    --float) FLOAT=1; shift ;;
+    --float-next) FLOAT=2; shift ;;
     --host) HOST=1; shift ;;
     --target)
       [ $# -ge 2 ] || { echo "tools/native: --target requires aarch64linux or x86linux" >&2; exit 2; }
@@ -67,6 +75,17 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ "$HOST" = 0 ] || [ "$CMODE" != freest ] || { echo "tools/native: --host is not freestanding; nothing installed" >&2; exit 110; }
+if [ "$FLOAT" != 0 ]; then
+  [ "$CMODE" = c ] && [ "$TARGET" = aarch64linux ] || { echo 'tools/native: float profiles require hosted aarch64linux output' >&2; exit 110; }
+  if [ "$FLOAT" = 1 ]; then
+    FLOAT_OMC=${OMEGA_NATIVE_FLOAT_OMC:?tools/native: --float requires OMEGA_NATIVE_FLOAT_OMC (omega-mv e5b32567)}
+  else
+    FLOAT_PIN=d89bdc08ca21ea9726f1117adc791f683287d3698ea112a9db5519df2e79aeec
+    FLOAT_OMC=${OMEGA_NATIVE_FLOAT_NEXT_OMC:?tools/native: --float-next requires OMEGA_NATIVE_FLOAT_NEXT_OMC (omega-mv draft 1049)}
+  fi
+  got=$(sha256sum < "$FLOAT_OMC" | cut -d' ' -f1)
+  [ "$got" = "$FLOAT_PIN" ] || { echo "tools/native: float omc sha256 $got, pinned $FLOAT_PIN" >&2; exit 1; }
+fi
 case "$TARGET" in
   aarch64linux) ;;
   x86linux)
@@ -76,7 +95,7 @@ case "$TARGET" in
     [ "$got" = "$X86_PIN" ] || { echo "tools/native: x86 omc sha256 $got, pinned $X86_PIN" >&2; exit 1; } ;;
   *) echo "tools/native: unknown target $TARGET (expected aarch64linux or x86linux)" >&2; exit 2 ;;
 esac
-[ $# -ge 2 ] || { echo "usage: OMEGA_NATIVE_OMC=<omc> tools/native [--target aarch64linux|x86linux] [--freestanding] [--host] OUTDIR unit.om [unit.om...]" >&2; exit 2; }
+[ $# -ge 2 ] || { echo "usage: OMEGA_NATIVE_OMC=<omc> tools/native [--target aarch64linux|x86linux] [--freestanding] [--host] [--float|--float-next] OUTDIR unit.om [unit.om...]" >&2; exit 2; }
 OUT=$1; shift
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
@@ -85,6 +104,11 @@ mkdir "$W/work"
 trap 'rm -rf "$W"' EXIT
 "$OMC" < "$ROOT/src/native.om" > "$W/work/native-gen"; chmod +x "$W/work/native-gen"
 generate() {
+  if [ "$FLOAT" != 0 ]; then
+    if [ "$HOST" = 1 ]; then "$W/work/native-gen" "$1" fhost
+    else "$W/work/native-gen" "$1" float; fi
+    return
+  fi
   if [ "$TARGET" = x86linux ]; then
     if [ "$HOST" = 1 ]; then
       "$W/work/native-gen" "$1" x86host
@@ -124,6 +148,9 @@ for u in "$@"; do
     OMC2=${OMEGA_NATIVE_OMC2:?tools/native: $u is an OM-2 unit; set OMEGA_NATIVE_OMC2 to the OM-2 compiler}
     pin=$(sha256sum < "$OMC2" | cut -d' ' -f1)
     "$OMC2" < "$src" > "$W/work/$b.bin"
+  elif [ "$FLOAT" != 0 ]; then
+    pin=$FLOAT_PIN
+    "$FLOAT_OMC" < "$src" > "$W/work/$b.bin"
   else
     pin=$PIN
     "$OMC" < "$src" > "$W/work/$b.bin"
@@ -165,15 +192,15 @@ fi
 # The library names itself (soname), so every caller records libomega_native.so and finds it via rpath.
 if [ "$CMODE" = freest ]; then
   objs=omega_native.o
-  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+  ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
     -include "$W/omega_native.h" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_native.o" "$W/omega_native.c"
   if [ $v2 = 1 ]; then
     objs="$objs omega_api_defs.o"
-    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin \
+    ${CC:-cc} -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector \
       -I "$W" ${OMEGA_NATIVE_CFLAGS:-} -c -o "$W/omega_api_defs.o" "$W/omega_api_defs.c"
   fi
-  # The objects are linked together, so one's reference to another's global definition (the
-  # fapic wrappers calling omega2_*) is not an import; everything else must be on the allowlist.
+  # The objects resolve each other's omega2_* definitions. The GOT marker is linker metadata;
+  # no unresolved runtime function, including a libc byte helper, is permitted.
   : > "$W/undefined.txt"; : > "$W/defined.txt"
   for o in $objs; do
     if ! nm -u "$W/$o" >> "$W/undefined.txt" || ! nm --defined-only -g "$W/$o" >> "$W/defined.txt"; then
@@ -182,7 +209,7 @@ if [ "$CMODE" = freest ]; then
     fi
   done
   if ! awk -v defs="$W/defined.txt" 'BEGIN {while ((getline l < defs) > 0) {n = split(l, f); if (n) def[f[n]] = 1}}
-    NF && !($NF in def) && $NF !~ /^(_GLOBAL_OFFSET_TABLE_|memcpy|memmove|memset|memcmp|strlen|strcmp)$/ {print $NF; bad=1} END {exit bad}' \
+    NF && !($NF in def) && $NF != "_GLOBAL_OFFSET_TABLE_" {print $NF; bad=1} END {exit bad}' \
     "$W/undefined.txt" > "$W/refused-imports.txt"; then
     echo "tools/native: freestanding imports refused by inspection; nothing installed" >&2
     cat "$W/refused-imports.txt" >&2

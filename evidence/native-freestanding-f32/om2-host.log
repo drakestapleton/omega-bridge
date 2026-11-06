@@ -1,0 +1,85 @@
+PASS OM-2 freestanding no-libc link: native + API objects have no runtime imports
+PASS OM-2 freestanding: FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads
+PASS OM-2 freestanding outputs exactly match hosted FIPS/out/trap/thread controls
+PASS fapic wrapper traps on a nonzero status (exit 133)
+PASS mutant runtime (copy-back dropped) leaves the pre-call fill in every digest
+PASS wrong-zero runtime mutant caught by exact witness: outok 0 2 7 0
+PASS copy-on-trap runtime mutant caught by exact witness: outtrap 5 0
+PASS libc-copy import mutant refused by nm gate; installed object unchanged
+PASS distinct-name boundary, duplicate at full capacity, repeated assignments and named/fresh extents
+PASS name-dedup mutant restores repeated-name refusal and is caught
+PASS OM-2 public floats, unsupported private type, malformed literals, unused host helper and storage refused before output
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux /tmp/bridge-freestanding-om2-itg3o13_/f32/hosted ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om
++ cc -r -nostdlib /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/omega_native.o /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/omega_api_defs.o -o /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding.o
++ nm -u /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding.o
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -DOMEGA_F32_BARE=1 -I /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bridge-freestanding-om2-itg3o13_/f32/bare
++ nm -u /tmp/bridge-freestanding-om2-itg3o13_/f32/bare
++ readelf -l /tmp/bridge-freestanding-om2-itg3o13_/f32/bare
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/bare
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -pthread -I /tmp/bridge-freestanding-om2-itg3o13_/f32/hosted ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c -L /tmp/bridge-freestanding-om2-itg3o13_/f32/hosted -Wl,-rpath,/tmp/bridge-freestanding-om2-itg3o13_/f32/hosted -lomega_native -o /tmp/bridge-freestanding-om2-itg3o13_/f32/reference
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/reference
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -DOMEGA_F32_BARE=1 -DOMEGA_F32_WRONG=1 -I /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bridge-freestanding-om2-itg3o13_/f32/wrong
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/wrong
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/f32.om
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -DOMEGA_F32_BARE=1 -I /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/lib ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/lib/omega_native.o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/lib/omega_api_defs.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/bare
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-addition/bare
+PASS FP32 addition source mutant caught with exit 2
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/f32.om
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -DOMEGA_F32_BARE=1 -I /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/lib ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/lib/omega_native.o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/lib/omega_api_defs.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/bare
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-contracting/bare
+PASS FP32 contracting source mutant caught with exit 2
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/f32.om
++ cc -std=gnu11 -O2 -Wall -Wextra -Werror -Wmissing-prototypes -ffreestanding -fno-builtin -fno-stack-protector -ffp-contract=off -DOMEGA_F32_BARE=1 -I /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/lib ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.c /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/lib/omega_native.o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/lib/omega_api_defs.o -nostdlib -static -no-pie -Wl,-e,_start -o /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/bare
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/mutant-integer-nan-rewrite/bare
+PASS FP32 integer-nan-rewrite source mutant caught with exit 3
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/generator-private-type/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/generator-private-type/refused ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om
+PASS FP32 private-type generator mutant caught with refusal110 and no installed output
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/generator-literal-suffix/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/generator-literal-suffix/refused ~/work/cudastack/lanes/BridgeHostFreestanding/tests/native/freestanding/f32.om
+PASS FP32 literal-suffix generator mutant caught with refusal110 and no installed output
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-parameter/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-parameter/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-parameter/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-parameter/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-result/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-result/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-result/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-result/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-view/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-view/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-view/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-view/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-edit/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-edit/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-edit/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-edit/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-out/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-out/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-out/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-out/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-dynamic-view/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-dynamic-view/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-dynamic-view/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-dynamic-view/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-dynamic-edit/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f32-dynamic-edit/rejected.om
++ ~/work/cudastack/omega-mv/seed/out/omc
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
++ ~/work/cudastack/lanes/BridgeHostFreestanding/tools/native --target aarch64linux --freestanding /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-dynamic-edit/lib /tmp/bridge-freestanding-om2-itg3o13_/f32/refusal-f64-dynamic-edit/rejected.om
++ /tmp/bridge-freestanding-om2-itg3o13_/f32/freestanding/work/native-gen freest
+PASS FP32 scanner-only unused host helper refused110; deliberately reused clean frame code is never executed
+PASS private FP32 integer ABI: non-NaNs bit-exact, NaN class only, raw integer outputs preserved; RNE/subnormal/non-contracting controls
+PASS FP32 bare ELF: no undefined symbols, interpreter, TLS or libc; raw hosted bytes identical; three source and two generator mutants caught; 14 compiled public float interfaces and scanner-only host helper refused110
