@@ -11,6 +11,7 @@ import hashlib
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 import tempfile
 
@@ -38,6 +39,59 @@ def cc(src, out, shared=False, compiler=None):
     p.write_bytes(src)
     flags = ["-shared", "-fPIC", "-DOMEGA_LIBRARY"] if shared else []
     run([compiler or os.environ.get("CC", "cc"), "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", *flags, p, "-o", out])
+
+
+def storage_codegen(generated, work):
+    """Use the emitted helpers, not hand-written stand-ins, for the GCC -O2 regression."""
+    compiler = os.environ.get("CC", "cc")
+    if "aarch64" not in run([compiler, "-dumpmachine"]).decode():
+        print("NOT_RUN fixed-width AArch64 codegen: CC is not an AArch64 compiler")
+        return
+
+    def violations(code, name):
+        lines = code.decode().splitlines()
+        helpers = []
+        for prefix in ("static unsigned o_width(", "static __int128 o_value(",
+                       "static uint64_t o_norm(", "static uint64_t o_get(", "static void o_put("):
+            selected = [line for line in lines if line.startswith(prefix)]
+            assert len(selected) == 1, prefix
+            helpers.extend(selected)
+        probes = []
+        for typ in (3, 4, 5):
+            probes.append(f"uint64_t probe_load{typ}(const void*p,uint64_t n,uint64_t i)"
+                          f"{{return o_get(p,n,i,{typ});}}")
+            probes.append(f"void probe_store{typ}(void*p,uint64_t n,uint64_t i,uint64_t v)"
+                          f"{{o_put(p,n,i,v,{typ});}}")
+        source = work / (name + ".c")
+        assembly = source.with_suffix(".s")
+        source.write_text("#include <stdint.h>\n"
+                          "void o_trap(int) __attribute__((noreturn));\n"
+                          + "\n".join(helpers + probes) + "\n")
+        run([compiler, "-O2", "-S", source, "-o", assembly])
+        text = assembly.read_text()
+        bad = []
+        for typ, bits in ((3, 16), (4, 32), (5, 64)):
+            for operation, instruction in (("load", "ldr"), ("store", "str")):
+                symbol = f"probe_{operation}{typ}"
+                match = re.search(rf"(?ms)^{symbol}:\n(.*?)^\s*\.size\s+{symbol},", text)
+                assert match, ("missing assembly function", symbol)
+                body = match.group(1)
+                opcode = instruction + ("h" if bits == 16 else "")
+                register = "x" if bits == 64 else "w"
+                if (len(re.findall(rf"(?m)^\s*{opcode}\s+{register}\d+,", body)) != 1
+                        or re.search(r"\b(?:ldrb|strb)\b", body)):
+                    bad.append(symbol)
+        return bad
+
+    assert not violations(generated, "storage-codegen"), "fixed-width accesses were not scalarized"
+    # Restore the reported byte loop: the assembly contract must reject it.
+    copies = (b"if(w==8)v=b[0];else if(w==16){uint16_t x;__builtin_memcpy(&x,b,2);v=x;}"
+              b"else if(w==32){uint32_t x;__builtin_memcpy(&x,b,4);v=x;}"
+              b"else if(w==64)__builtin_memcpy(&v,b,8);")
+    assert generated.count(copies) == 1
+    loop = b"for(unsigned j=0;j<w/8;j++)v|=(uint64_t)b[j]<<(j*8);"
+    assert violations(generated.replace(copies, loop), "storage-byte-loop-mutant")
+    print("PASS fixed-width GCC -O2 loads/stores; byte-loop codegen mutant killed")
 
 
 PROGRAM = """fn inc16 a view ushort 1024 b edit ushort 1024 to void
@@ -172,6 +226,7 @@ def main():
         binary.chmod(0o755)
         expected = run([binary], data)
         generated = convert(PROGRAM)
+        storage_codegen(generated, w)
         host = w / "host"
         cc(generated, host)
         actual = run([host], data)
@@ -183,9 +238,9 @@ def main():
         print("PASS x86 emulated C identical on complete typed-view and fsqrt stream")
         # Corrupt each new feature independently. Every comparison must detect it.
         mutations = {
-            "ushort-load": (b"v|=(uint64_t)b[j]<<(j*8)", b"v|=(uint64_t)b[j]<<((j*8+(t==3))%64)"),
-            "uint-store": (b"(uint8_t)(v>>(j*8))", b"(uint8_t)((v^(t==4))>>(j*8))"),
-            "f32-store": (b"(uint8_t)(v>>(j*8))", b"(uint8_t)((v&(t==11?~UINT64_C(1):UINT64_MAX))>>(j*8))"),
+            "ushort-load": (b"__builtin_memcpy(&x,b,2);v=x;", b"__builtin_memcpy(&x,b,2);v=x^(t==3);"),
+            "uint-store": (b"uint32_t x=(uint32_t)v;__builtin_memcpy(b,&x,4);", b"uint32_t x=(uint32_t)(v^(t==4));__builtin_memcpy(b,&x,4);"),
+            "f32-store": (b"uint32_t x=(uint32_t)v;__builtin_memcpy(b,&x,4);", b"uint32_t x=(uint32_t)(v&(t==11?~UINT64_C(1):UINT64_MAX));__builtin_memcpy(b,&x,4);"),
             "fsqrt": (b"case 20:z=o_sqrt32(x);break;", b"case 20:z=x;break;"),
         }
         for name, (old, new) in mutations.items():

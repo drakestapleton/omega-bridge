@@ -1,0 +1,6 @@
+PASS hosted roots at O2; import-free freest roots at O0/O2; MAX boundaries, checked ABI, arbitrary helper names, wrap, signed comparisons and branch locals
+PASS O0/O2 objects and -r -nostdlib link: nm -u empty; no TLS sections
+PASS wrong-result negative control exits 10
+PASS literal-count shifts: seed/native-C parity and wrong-direction negative control
+PASS 28 whole-unit refusal controls in c and h modes, including unused helpers; stdout empty
+PASS direct structural converter refusals independently of frontend, including recursive call graph

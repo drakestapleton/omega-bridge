@@ -1,0 +1,259 @@
+{
+  "cwd": "~/work/cudastack/lanes/BridgeViews",
+  "env": {
+    "PATH": "~/.cargo/bin:~/.local/opt/zig-linux-aarch64-0.13.0:~/.local/opt/go-1.27.3/bin:~/.local/bin:~/.opencode/bin:~/.local/bin:~/.local/bin:~/bin:~/.kimi-code/bin:~/.local/bin:~/.opencode/bin:~/.local/bin:~/max-env/bin:~/.grok/bin:~/.local/bin:~/.local/bin:~/.cargo/bin:~/.npm-global/bin:~/.npm-global/bin:/usr/local/cuda/bin:/opt/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:~/.lmstudio/bin:~/.radicle/bin:~/.lmstudio/bin",
+    "OMEGA_SEED": "~/work/cudastack/omega-bridge/build/bootstrap/omc",
+    "OMEGA_SEEDED_OMC": "~/work/cudastack/omega-mv/seed/out/omc",
+    "OMEGA_SEEDED_NEXT_OMC": "~/work/cudastack/lanes/OmcFloat/build/seed/fma/omc",
+    "OMEGA_NATIVE_OMC": "~/work/cudastack/lanes/bh-tools/omc-native",
+    "OMEGA_NATIVE_OMC2": "~/work/cudastack/lanes/bh-tools/omc2-c000ec02",
+    "OMEGA_NATIVE_FLOAT_OMC": "~/work/cudastack/omega-mv/seed/out/omc",
+    "OMEGA_NATIVE_FLOAT_NEXT_OMC": "~/work/cudastack/lanes/OmcFloat/build/seed/fma/omc",
+    "RUSTC": "~/.cargo/bin/rustc",
+    "ZIG": "~/.local/opt/zig-linux-aarch64-0.13.0/zig",
+    "GO": "~/.local/opt/go-1.27.3/bin/go",
+    "QEMU_X86_64": "~/.local/opt/qemu-oracle-10.0.14/build/qemu-x86_64"
+  },
+  "commands": [
+    {
+      "name": "views",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_views.py"
+      ],
+      "start": "2026-11-06T06:08:27Z",
+      "rc": 1,
+      "final": "AssertionError: ([PosixPath('~/work/cudastack/lanes/BridgeViews/tools/bridge-seeded'), 'c', PosixPath('/tmp/omega-seeded-source-0473365n/unit.om')], 65, 'rebuild required: tools/build.sh\\n')",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "build",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tools/build.sh"
+      ],
+      "start": "2026-11-06T06:08:59Z",
+      "rc": 0,
+      "final": "",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "views-final",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_views.py"
+      ],
+      "start": "2026-11-06T06:08:59Z",
+      "rc": 0,
+      "final": "SEEDED-VIEWS PASS",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "baseline",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "sh",
+        "tools/test.sh"
+      ],
+      "start": "2026-11-06T06:09:55Z",
+      "rc": 0,
+      "final": "ALL SUITES RC=0",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "seeded",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded.py"
+      ],
+      "start": "2026-11-06T06:11:08Z",
+      "rc": 0,
+      "final": "SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS; device NOT_RUN",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "float",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_float.py"
+      ],
+      "start": "2026-11-06T06:11:37Z",
+      "rc": 0,
+      "final": "PASS seeded binary32/binary64 byte differential (native/C/x86, 132 constants vs exact oracle, one-ulp mutant detected); baseline/Python/f64-array/converter refusals",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "freest",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/freest.py"
+      ],
+      "start": "2026-11-06T06:11:44Z",
+      "rc": 0,
+      "final": "PASS direct structural converter refusals independently of frontend, including recursive call graph",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    },
+    {
+      "name": "next",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_next.py"
+      ],
+      "start": "2026-11-06T06:11:51Z",
+      "rc": 0,
+      "final": "SEEDED-NEXT PASS",
+      "source_sha256": {
+        "src/toc.om": "b8f41bf19e8cf3f60842198e1f771dcbec03ce9d61272b95ab781690d481ad95",
+        "tests/seeded_views.py": "e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058",
+        "docs/CAPABILITIES.md": "bd9a26f4f6abc4c0b1b3c0398a17ac7c8a7961912d5ffc4e73ef21559f5a7b34"
+      }
+    }
+  ]
+}

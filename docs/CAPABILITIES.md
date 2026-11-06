@@ -82,9 +82,9 @@ baseline float inputs. No approximate integer substitute is emitted.
 
 Seeded C views/edit arrays additionally admit `ushort`, `uint` and `f32`.
 Local and global `f32` arrays use fixed-width `uint32_t` raw IEEE bits; unsigned
-arrays use `uint16_t` and `uint32_t`. Loads/stores explicitly assemble/disassemble
-little-endian bytes, avoiding C effective-type aliasing and retaining NaN payloads
-and signed zero. Unsigned operators still wrap at the declared width. Public
+arrays use `uint16_t` and `uint32_t`. Loads/stores use alias-safe fixed-width
+builtin copies on the required little-endian host, retaining NaN payloads and
+signed zero without per-element byte loops. Unsigned operators still wrap at the declared width. Public
 arrays remain borrowed `void *`/`const void *` plus an exact element count.
 Alignment, wrap, result overlap and mutable-view alias checks use the declared
 element size (2, 4 or 8 bytes), not the old uchar/ulong-only assumption.
@@ -96,6 +96,8 @@ global pool in function mode with error 9, before the converter emits anything.
 values, edge cases and 2^20 deterministic random u32/f32 patterns (host and
 qemu-x86_64), and checks out-of-range refusals, runtime boundary errors and
 per-feature killed mutants.
+The same test checks GCC `-O2` AArch64 assembly for one scalar 16/32/64-bit
+load/store at constant-width calls and kills a restored-byte-loop mutant.
 This extends the hosted `bridge-seeded` path, not `bridge-freest`'s deliberately
 integer-only, stateless and nontrapping import-free profile below.
 
