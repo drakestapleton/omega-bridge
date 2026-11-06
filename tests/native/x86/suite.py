@@ -765,18 +765,18 @@ class Suite:
             lines = result.stdout.decode().splitlines()
             got = dict(l.split() for l in lines if l.split() and l.split()[0] in om2.WANT)
             if source is good:
-                self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads EMULATED",
+                self.check("freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out untouched, four threads " + self.how,
                            result.returncode == 0 and got == om2.WANT and "badarg 32 1" in lines
                            and "outok 0 2 7 1" in lines and "outtrap 5 1" in lines
                            and "threads 1" in lines and "floatbits 1" in lines)
                 # The fapic wrapper's __builtin_trap() is ud2 on x86-64: SIGILL, and the call never returns.
                 result = self.call(self.guest(tree / "fsom2", "trap"))
-                self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status EMULATED",
+                self.check("freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status " + self.how,
                            result.returncode == -4 and not result.stdout)
             else:
                 # Every digest must be the caller's untouched 0xa5 pre-call fill, so a crash or a
                 # partial run cannot pass as the mutant being caught.
-                self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest EMULATED",
+                self.check("freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill in every digest " + self.how,
                            result.returncode == 0 and got == om2.MUTANT)
 
     def freestanding_f32_x86(self):

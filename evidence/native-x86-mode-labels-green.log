@@ -1,0 +1,16 @@
+HOST-ONLY diagnostic regression, no compiler/caller/emulator execution.
+Base: 4ad48c456de95cacd6250295ce9a092537fc9643 plus the three self.how suffix changes.
+Command: python3 tests/native/x86/test_mode_labels.py
+1b18d520f169a8f2c70c12eb43d1c2c28e18bfed8e05b69672b75357ca0d0464  tests/native/x86/suite.py
+cb9e5bdc503d29f9794afe8a93b5552d333fff6a5e7a43302600192430f5f987  tests/native/x86/test_mode_labels.py
+test_each_old_label_mutant_is_detected (__main__.ModeLabelTests.test_each_old_label_mutant_is_detected) ... ok
+test_emulated_labels_unchanged (__main__.ModeLabelTests.test_emulated_labels_unchanged) ... ok
+test_guest_selection (__main__.ModeLabelTests.test_guest_selection) ... ok
+test_native_labels (__main__.ModeLabelTests.test_native_labels) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+
+exit=0

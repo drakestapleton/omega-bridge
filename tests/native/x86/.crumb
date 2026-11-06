@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T07:56:53Z",
+      "compiled_at": "2026-11-06T13:03:52Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
+      "digest": "sha256:c05117a5ef1852f3d16215fce4a3585c78a5573baf14c0af8645ffe3043a3ad7",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 14,
-      "generated_at_commit": "12f8132c2fe0ad240430583c85e0d9c4f7bd1c33",
-      "source_tree": "sha256:77999c0b010c3d628bfe7a1744ee5b0ab664cdd3113e45f135c35ed480e16466"
+      "files": 15,
+      "generated_at_commit": "3a655311e2900e6f39440b1efe3b5a5a2e0011e0",
+      "source_tree": "sha256:c08ec160e07e268e8e241abe9cccbd359ec1f05a4255c2ce28a09a5c71fa62dd"
     }
   },
   "layer": "tests",

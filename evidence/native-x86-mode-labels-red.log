@@ -1,0 +1,81 @@
+HOST-ONLY diagnostic regression, no compiler/caller/emulator execution.
+Base: 4ad48c456de95cacd6250295ce9a092537fc9643 (unmodified suite.py)
+Command: python3 tests/native/x86/test_mode_labels.py
+Log normalization: repository path replaced by <repo>; trailing spaces removed.
+test_each_old_label_mutant_is_detected (__main__.ModeLabelTests.test_each_old_label_mutant_is_detected) ... ok
+test_emulated_labels_unchanged (__main__.ModeLabelTests.test_emulated_labels_unchanged) ... ok
+test_guest_selection (__main__.ModeLabelTests.test_guest_selection) ... ok
+test_native_labels (__main__.ModeLabelTests.test_native_labels) ...
+  test_native_labels (__main__.ModeLabelTests.test_native_labels) (ok=True) ... FAIL
+  test_native_labels (__main__.ModeLabelTests.test_native_labels) (ok=False) ... FAIL
+
+======================================================================
+FAIL: test_native_labels (__main__.ModeLabelTests.test_native_labels) (ok=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/native/x86/test_mode_labels.py", line 60, in test_native_labels
+    self.assert_labels("NATIVE", ok)
+  File "<repo>/tests/native/x86/test_mode_labels.py", line 53, in assert_labels
+    self.assertEqual(output.getvalue().splitlines(),
+AssertionError: Lists differ: ['PAS[90 chars]eads EMULATED', 'PASS freestanding x86 OM-2 fa[157 chars]TED'] != ['PAS[90 chars]eads NATIVE', 'PASS freestanding x86 OM-2 fapi[151 chars]IVE']
+
+First differing element 0:
+'PASS[40 chars]s, bad-arg and trap leave out untouched, four threads EMULATED'
+'PASS[40 chars]s, bad-arg and trap leave out untouched, four threads NATIVE'
+
+  ['PASS freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out '
+-  'untouched, four threads EMULATED',
+?                           ^^^^   -
+
++  'untouched, four threads NATIVE',
+?                           ^  ++
+
+   'PASS freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status '
+-  'EMULATED',
++  'NATIVE',
+   'PASS freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill '
+-  'in every digest EMULATED']
+?                   ^^^^   -
+
++  'in every digest NATIVE']
+?                   ^  ++
+
+
+======================================================================
+FAIL: test_native_labels (__main__.ModeLabelTests.test_native_labels) (ok=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/native/x86/test_mode_labels.py", line 60, in test_native_labels
+    self.assert_labels("NATIVE", ok)
+  File "<repo>/tests/native/x86/test_mode_labels.py", line 53, in assert_labels
+    self.assertEqual(output.getvalue().splitlines(),
+AssertionError: Lists differ: ['FAI[90 chars]eads EMULATED', 'FAIL freestanding x86 OM-2 fa[157 chars]TED'] != ['FAI[90 chars]eads NATIVE', 'FAIL freestanding x86 OM-2 fapi[151 chars]IVE']
+
+First differing element 0:
+'FAIL[40 chars]s, bad-arg and trap leave out untouched, four threads EMULATED'
+'FAIL[40 chars]s, bad-arg and trap leave out untouched, four threads NATIVE'
+
+  ['FAIL freestanding x86 OM-2 FIPS 180-4 digests, bad-arg and trap leave out '
+-  'untouched, four threads EMULATED',
+?                           ^^^^   -
+
++  'untouched, four threads NATIVE',
+?                           ^  ++
+
+   'FAIL freestanding x86 OM-2 fapic wrapper traps (SIGILL) on a nonzero status '
+-  'EMULATED',
++  'NATIVE',
+   'FAIL freestanding x86 OM-2 copy-back-dropped mutant leaves the pre-call fill '
+-  'in every digest EMULATED']
+?                   ^^^^   -
+
++  'in every digest NATIVE']
+?                   ^  ++
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+FAILED (failures=2)
+
+exit=1

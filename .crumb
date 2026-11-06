@@ -3,7 +3,7 @@
     "generated": {
       "children": [
         {
-          "digest": "6cabb0de82f5fe7a2dc7fea9b71c8b828c06e51a28190c4e06c9ca07e2eed3ab",
+          "digest": "631aae2f6592ff7c71ce09e8de91d0df86c64bdb31380e8696dba24d48e57f16",
           "last_commit": "1f938e1",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
@@ -57,21 +57,21 @@
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
-          "digest": "27fc2d7c2f74f02b1d3eed8c4c4b75d607c9bf8ce1598c90338b347070be0f2c",
+          "digest": "c05117a5ef1852f3d16215fce4a3585c78a5573baf14c0af8645ffe3043a3ad7",
           "last_commit": "30fba61",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:bc5967597f31254111beef8133807e9e608baa871eebb8bd8bed1951cfc44f10",
-      "compiled_at": "2026-11-06T13:07:25Z",
+      "children_root": "sha256:1b2dd79450d79cdf42d895cd7ec0db578db08215ad3497eab3c4ba8b56deece7",
+      "compiled_at": "2026-11-06T13:38:08Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:0d0812050a0a41576dbea1b4a1ba701e7985741816e78524c627cceeb99284e9",
-      "evidence_files": 605,
-      "evidence_root": "sha256:50f21840b16010b0ce91506f49417cbbed838817978052e04754ef4101d8f52a",
-      "files": 962,
-      "generated_at_commit": "1f938e188f3ec47a4af57f60caa0d4833fdc5b6b",
-      "source_tree": "sha256:41bd6342cd6e0a9e03814e03b8586bd122a43c055602ae5c3ea613ac778d0c6c"
+      "digest": "sha256:987d2d0b2fa7ea9bf2353ff9e923965c21b2402c775724a9e428b8446c13cb4f",
+      "evidence_files": 607,
+      "evidence_root": "sha256:1db935022be036d90f726031500bd50f5c54dd03161b15b6727273c43150c8aa",
+      "files": 965,
+      "generated_at_commit": "b8d98d412fe5339d268fdde7c51e2062cd1cc4eb",
+      "source_tree": "sha256:bab9f252d00f97f52ae44a0f4c5abc501076eed7ccc7bb558b0600b68736a748"
     }
   },
   "name": "BridgeHostAienX86",
