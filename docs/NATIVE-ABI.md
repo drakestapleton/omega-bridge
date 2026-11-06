@@ -948,5 +948,30 @@ strides remain the caller/unit's responsibility: checked view admission does
 not validate a wrapping dimension formula. Use `-ffp-contract=off` for
 sequential floating arithmetic.
 
+A borrowed NUL-terminated path can use the pointer plus its readable maximum
+extent, scanning only within that extent:
+
+```text
+om2
+fn pathlen a view uchar * to ulong
+for i ulong len a
+if eq get a i 0
+ret i
+end
+end
+ret len a
+end
+```
+
+The C entry is `uint32_t omega_pathlen(uint64_t *result, const void *a,
+uint64_t a_n)`. A result smaller than `a_n` locates the first NUL; result
+equal to `a_n` means no NUL inside the bound (including empty input). The
+caller must supply a genuinely readable extent: the adapter checks arithmetic
+and aliasing, not virtual-memory mapping permissions. This profile is hosted,
+with the checked runtime, and does not add borrowed views to
+`tools/native --freestanding` or `bridge-freest`'s import-free profile.
+The acceptance suite compares this scan to `memchr` on host and x86, including
+NULL/zero and a terminator immediately outside the bound.
+
 `tests/seeded_runtime_views.py` is the host/reference, emulated x86 and
 mutation acceptance path. No GPU or hardware qualification is claimed.

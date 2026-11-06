@@ -10,7 +10,7 @@ deployment, native compiler repin or GPU access was performed.
 
 - `src/toc.om`: `d84fd6ebd258170a023ed5235880cd3e1ca8664703a2542542a7f8d103120538`.
 - `tools/bridge-seeded`: `a3a455bd77381e132215924295763e8728889d7d578278ae376de78324be8629`.
-- `tests/seeded_runtime_views.py`: `ce9d718cf7e97f816e162db212ba914e0bb5bbf125c4f14e2227e2824be32f75`.
+- `tests/seeded_runtime_views.py`: `e1ddb4d725e89ca2a1bbba8d1b5f6044f6ca0b9c600022f345964e06da9ee1ac`.
 - Unchanged `tests/seeded_views.py`: `e7682d4820888c0df2a22600c34641b4d50b2e0ef64f15713439bbea51831058`.
 - Unchanged input validator: omega-mv `e5b32567a7aff3ce594e3254a622a846a6cd190b`,
   compiler `2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`,
@@ -112,3 +112,30 @@ The overflow constants and quotient boundary table in the new test were obtained
 with WolframLanguageEvaluator:
 `{2^64-1,Table[{z,Quotient[2^64-1,z],Quotient[2^64-1,z]+1},{z,{1,2,4,8}}]}`
 returned `{18446744073709551615,{{1,18446744073709551615,18446744073709551616},{2,9223372036854775807,9223372036854775808},{4,4611686018427387903,4611686018427387904},{8,2305843009213693951,2305843009213693952}}}`.
+
+## Additional bounded NUL-path acceptance
+
+Main requested a borrowed-byte case for FreestLeftovers. The exact `pathlen`
+example is appended to NATIVE-ABI: it scans `uchar *` only within caller `a_n`,
+returns the first NUL index or `a_n` if absent, and accepts NULL only when empty.
+The final suite compares it to `memchr` for every count0..256 and each terminator
+position, including a terminator at (outside) the count. Host and QEMU10 x86 both
+returned0 and printed
+`PASS bounded NUL scan reference, including absent/outside-bound terminators`.
+The complete suite command still returned0, final line `SEEDED-RUNTIME-VIEWS PASS`;
+the immutable post-addition receipt is `runtime-nul-final.log` with matching
+`commands.json` row. Earlier logs describe earlier test fixtures, not this addition.
+The converter and wrapper hashes above remain unchanged.
+
+This is the hosted checked converter profile, not an implementation of borrowed
+views for `tools/native --freestanding` or an import-free runtime. Those consumers
+must choose that boundary explicitly. CUDApp's path traversal is not ported by this
+omega-bridge-only contribution.
+
+BwMatmulRealize clarified one unresolved consumer signature: three unsized matrix
+views plus independent runtime m/k/n metadata require more than the six physical
+slots available in the frozen seed. This change admits large extents but does not
+claim to solve that general signature. No output capacity restriction, descriptor
+suffix requirement, source-validation bypass or C-chunk shim was substituted.
+That case needs a concrete, qualified compiler slot/descriptor extension; Main
+was notified and BwMatmulRealize retains Main's verification-only C oracle exception.

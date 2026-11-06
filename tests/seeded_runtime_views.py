@@ -214,6 +214,37 @@ def main():
             for mode in ("c","h"):
                 p=subprocess.run([ROOT/"tools/bridge-seeded","--runtime-views",mode,path],capture_output=True)
                 assert p.returncode and not p.stdout,(source,mode,p.returncode)
+        pathsrc = "om2\nfn pathlen a view uchar * to ulong\nfor i ulong len a\nif eq get a i 0\nret i\nend\nend\nret len a\nend\n"
+        pathcode=convert(pathsrc,w);pathheader=convert(pathsrc,w,mode="h")
+        (w/"path.c").write_bytes(pathcode);(w/"path.h").write_bytes(pathheader)
+        (w/"path-ref.c").write_text(r'''
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "path.h"
+int main(void){
+ unsigned char data[257];uint64_t got=99;
+ if(omega_pathlen(&got,NULL,0)||got!=0)return 1;
+ if(omega_pathlen(&got,NULL,1)!=32)return 2;
+ for(uint64_t n=0;n<=256;++n){
+  for(uint64_t split=0;split<=n;++split){
+   memset(data,'x',sizeof data);data[split]=0;
+   const unsigned char *p=memchr(data,0,n);
+   uint64_t want=p?(uint64_t)(p-data):n;
+   if(omega_pathlen(&got,data,n)||got!=want)return 3;
+  }
+ }
+ puts("PASS bounded NUL scan reference, including absent/outside-bound terminators");
+ return 0;
+}
+''')
+        for compiler,runner,label in [
+            ("cc",[],"host"),
+            ("x86_64-linux-gnu-gcc",[os.environ.get("QEMU_X86_64","qemu-x86_64"),"-L","/usr/x86_64-linux-gnu"],"x86"),
+        ]:
+            binary=w/("path-"+label)
+            run([compiler,"-std=gnu11","-O2","-Wall","-Wextra","-Werror","-DOMEGA_LIBRARY",w/"path.c",w/"path-ref.c","-o",binary])
+            print(run([*runner,binary]).decode().strip(),label)
         print("PASS fixed-count compatibility, readonly aliases, pinned syntax and unsupported-subset refusals")
     print("SEEDED-RUNTIME-VIEWS PASS")
 

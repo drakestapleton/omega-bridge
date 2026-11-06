@@ -299,6 +299,30 @@
       ],
       "rc": 0,
       "final_line": "PASS direct structural converter refusals independently of frontend, including recursive call graph"
+    },
+    {
+      "name": "runtime-nul-final",
+      "command": [
+        "bwrap",
+        "--dev-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--proc",
+        "/proc",
+        "--",
+        "taskset",
+        "-c",
+        "10-14",
+        "nice",
+        "-n",
+        "10",
+        "python3",
+        "tests/seeded_runtime_views.py"
+      ],
+      "rc": 0,
+      "final_line": "SEEDED-RUNTIME-VIEWS PASS"
     }
   ]
 }
