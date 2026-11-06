@@ -47,6 +47,7 @@ PASS (host, AArch64; not hardware qualification).
 | R18 | 64 | seeded frontend: f32/f64, views, `tools/bridge-seeded` pinned `e5b32567` | `tools/bridge-seeded:2`, `tests/seeded_float.py:1`, `tests/seeded_views.py:1` | SUPPORTED |
 | R19 | 64 | `tools/native --float` in five languages | `tools/native:3`, `tests/native/float.py:1` | SUPPORTED |
 | R20 | 66 | `torch.compile(backend="omega")` covers mm, addmm, transpose, add, relu, softmax; CPU only | `docs/OMEGA-TORCH.md:21`, `pytorch/omega_torch/` | SUPPORTED |
+| R20b | 66 | PyTorch slowdown was not stated; now about 66x slower than eager (paired median 65.86, 30 rounds) | `evidence/omega-torch-m1/timings-low.json:26` (eager_ns), `evidence/omega-torch-m1/timings-low.json:58` (omega_ns); WolframLanguageEvaluator: Median[N[o/e]] -> 65.8629606673294 (30 pairs) | FIXED |
 | R21 | 68 | DeepInfer is a proposed target | `docs/DEEPINFER.md:1` | SUPPORTED |
 | R22 | 73-76 | `tools/native` writes six binding files from one generator | `tools/native:3`, `tests/native/run.sh:199` | SUPPORTED |
 | R23 | 78 | DeepInfer FlopsEstimator OM-2 replacement, differential-tested | `examples/deepinfer/flops_pairs.om`, `evidence/deepinfer-flops-pairs/` | SUPPORTED |
