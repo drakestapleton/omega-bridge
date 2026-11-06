@@ -20,6 +20,7 @@ aggregate line say NATIVE instead of EMULATED. docs/NATIVE-X86-PHYSICAL.md is th
 runbook and receipt format for a physical run.
 """
 import hashlib
+import importlib.util
 import os
 from pathlib import Path
 import platform
@@ -34,6 +35,9 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 T = ROOT / "tests/native/v2"
 N = ROOT / "tests/native"
+SPAN_SPEC = importlib.util.spec_from_file_location("native_span_compare", T / "span_compare.py")
+SPAN_COMPARE = importlib.util.module_from_spec(SPAN_SPEC)
+SPAN_SPEC.loader.exec_module(SPAN_COMPARE)
 OUTPUTS = {"c": "c", "h": "h", "python": "py", "rust": "rs", "zig": "zig", "go": "go",
            "api": "api.h", "apih": "api_decl.h", "apic": "api_defs.c"}
 REQUIRED = {"c", "cpp", "python", "rust", "zig", "go"}
@@ -586,6 +590,8 @@ class Suite:
                 self.check("inline API mutant caught", result.stdout != (self.lib / "omega_api.h").read_bytes() and b"static inline" not in result.stdout)
 
     def aarch64_parity(self):
+        SPAN_COMPARE.self_test()
+        self.check("AArch64 span normalization refuses five controls, including another wrapper byte", True)
         baseline = self.out / "baseline-native-gen"
         source = respell(self.must(["git", "-C", str(ROOT), "show", BASELINE + ":src/native.om"]),
                          self.must(["git", "-C", str(ROOT), "show", PREOBJ + ":src/native.om"]),
@@ -593,6 +599,7 @@ class Suite:
         baseline.write_bytes(self.must([self.omc], data=source))
         baseline.chmod(0o755)
         frames = {}
+        span_counts = {}
         om2_frames = {"v2-set"}
         for path in sorted(N.rglob("*.om")):
             # Hosted file/device units require the separate hosted compiler and --host;
@@ -616,10 +623,17 @@ class Suite:
             trailer = ("omega-unit " + re.sub(r"[^A-Za-z0-9_]", "_", path.stem) + " " + digest(Path(compiler).read_bytes()) + "\n").encode() if om2 else b""
             frame = text + b"\0" + f"{len(result.stdout):08d}".encode() + result.stdout + trailer
             frames[path] = frame
+            # Expected declarations come from input exports, never from either C output.
+            exports = sum(line.split()[:2] == [b"export", b"fn"] for line in text.splitlines())
+            span_counts[str(path.relative_to(N))] = (exports or 1) if om2 else 1
             if om2:
                 om2_frames.add(str(path.relative_to(N)))
         sets = {"v1-set": b"".join(frame for path, frame in frames.items() if path.parent == N),
                 "v2-set": frames.get(N / "madd.om", b"") + b"".join(frames.get(T / (name + ".om"), b"") for name in ("vec", "lay", "one"))}
+        span_counts["v1-set"] = sum(span_counts[str(path.relative_to(N))] for path in frames if path.parent == N)
+        span_counts["v2-set"] = span_counts["madd.om"] + sum(span_counts["v2/" + name + ".om"] for name in ("vec", "lay", "one"))
+        self.check("AArch64 combined OM1 span count is exactly9", span_counts["v1-set"] == 9)
+        self.check("AArch64 combined OM2 span count is exactly14", span_counts["v2-set"] == 14)
         comparisons = [(str(path.relative_to(N)), frame) for path, frame in frames.items()] + list(sets.items())
         for name, frame in comparisons:
             for word in (*OUTPUTS, "freest"):
@@ -635,8 +649,15 @@ class Suite:
                     self.check("AArch64 freest " + name + ": " + BASELINE + " refused OM-2, now accepted",
                                old.returncode == 110 and not old.stdout and new.returncode == 0 and new.stdout)
                     continue
+                same_output = old.stdout == new.stdout
+                if word == "c" and old.returncode == new.returncode == 0:
+                    try:
+                        SPAN_COMPARE.compare(old.stdout, new.stdout, span_counts[name])
+                        same_output = True
+                    except ValueError:
+                        same_output = False
                 self.check("AArch64 byte parity " + BASELINE + " " + name + " " + word,
-                           old.returncode == new.returncode and old.stdout == new.stdout and old.stderr == new.stderr)
+                           old.returncode == new.returncode and same_output and old.stderr == new.stderr)
 
     def trap_controls(self):
         here = Path(__file__).parent

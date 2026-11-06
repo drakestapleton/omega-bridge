@@ -811,8 +811,14 @@ counts are1 per successful OM1 fixture,9 in the current combined OM1 set
 (counted independently from the selected input fixtures), and14 in the fixed
 combined OM2 set. Missing, stray, differently spelled or differently sized
 initializers fail; an unrelated one-byte change in the same wrapper also fails.
-This is gate maintenance requiring Drake's review before merge. The pinned
-compiler's pre-existing hoist failure remains exactly `NATIVE-V2 FAIL 1`.
+The x86 conductor reuses that exact comparator only for successful historical
+AArch64 C output. Its per-OM2-fixture count comes independently from explicit
+input exports (or the single implicit last export); OM1 counts1. It additionally
+asserts the combined input counts9 and14. Return codes, stderr, all other output
+formats and every other C byte remain strict, and the same five refusal controls
+run inside that gate. This is gate maintenance requiring Drake's review before
+merge. The pinned compiler's pre-existing hoist failure remains exactly
+`NATIVE-V2 FAIL 1`.
 
 #### Hosted x86-64 device words (draft)
 
