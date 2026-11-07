@@ -1,3 +1,5 @@
+> **Research. Not part of the SI alpha and not supported.** The supported path is [Sovereign Intelligence](https://github.com/aien-dev/sovereign-intelligence). Why this repository is outside it: [feature freeze, DRA-36](https://github.com/aien-dev/sovereign-intelligence/blob/main/notes/feature-freeze.md).
+
 # Omega Bridge
 
 Omega's compatibility gateway. `src/toc.om` is an Omega program that converts a checked, bounded Omega subset into executable C and Python; `src/native.om` generates bindings so existing C, C++, Python, Rust, Zig and Go code calls compiled Omega; `src/gpu_adapter.om` negotiates and admits GPU artifacts and runs no kernel. Apache-2.0 WITH LLVM-exception.
