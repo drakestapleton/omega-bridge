@@ -1,10 +1,11 @@
 #!/bin/sh
 # One-shot GB10 device qualification for every row of MISSION-REPORT.md §3 that
-# a window can unblock. Requires an authorized window: the ledger (--ledger)
-# must be in the coordinator's CHIP-RESERVED allow-list, otherwise spark-window
-# exits 3 and this stops.
+# a window can unblock. Opens ONE exclusive spark-window (chip lock exclusive,
+# no quiet lock: the rows compare values, so their timings are shared-machine
+# diagnostics, not speed receipts), waits its turn in line, and closes the
+# window by its id when done or on any exit.
 #
-#   sh tools/run-device-window.sh --ledger L679            # device run (needs Drake's window)
+#   sh tools/run-device-window.sh --ledger L679            # device run (needs an authorized lease)
 #   CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger L679 --dry-run
 #
 # Device mode does, in order, inside ONE window:
@@ -13,12 +14,16 @@
 #      matmul and GQA, each judged by the independent oracle)
 #   3. paired runs: conformance/run.sh --device repeated PAIRS times (default 5, minimum 5)
 #   4. attach/torch/test_cudapp_torch.py (PR #30) against CUDAPP_TORCH_LIB
-# Raw stdout/stderr and rc of every step go to evidence/device-window/<ledger>/.
-# Never resets the GPU, changes the driver, or touches the serving process.
+# Raw stdout/stderr and rc of every step go to evidence/device-window/<ledger>/,
+# with the window id, host and source identity in window.txt and each
+# conformance row's device result files (.json metadata + .bin output) in
+# <row>.out/. Never resets the GPU, changes the driver, or touches the serving
+# process.
 #
-# --dry-run opens nothing: no spark-window, no probe, no python, no device
-# file. It refuses unless CUDA_VISIBLE_DEVICES is set and empty, prints the
-# plan, and checks that every input file exists. rc 0 = plan complete.
+# --dry-run opens nothing: no spark-window, no probe, no device file. It
+# refuses unless CUDA_VISIBLE_DEVICES is set and empty, prints the plan, and
+# checks that every input file exists and that $PYTHON can find torch (an
+# importlib find_spec lookup; torch itself is not imported). rc 0 = plan complete.
 set -eu
 ledger="" dry=0 pairs=${PAIRS:-5}
 while [ $# -gt 0 ]; do
@@ -54,14 +59,26 @@ step() {
   echo "$label rc=$rc" | tee -a "$out/rc.txt"
   [ "$rc" = 0 ] || fail=1
 }
+# conf_step NAME: one conformance/run.sh --device row. Device results of an earlier
+# row are removed first, so <row>.out/ only ever holds files this row wrote.
+cbuild="$here/conformance/build"
+conf_step() {
+  if [ "$dry" != 1 ]; then rm -f "$cbuild"/omega-gpu-* "$cbuild"/max-gpu-*; fi
+  step "$1" "$here/conformance/run.sh" --device
+  if [ "$dry" != 1 ]; then
+    mkdir -p "$out/$label.out"
+    for f in "$cbuild"/omega-gpu-* "$cbuild"/max-gpu-*; do if [ -e "$f" ]; then cp "$f" "$out/$label.out/"; fi; done
+    (cd "$out/$label.out" && sha256sum -- * 2>/dev/null) >"$out/$label.out.sha256" || true
+  fi
+}
 need() { if [ -e "$1" ]; then echo "OK      $1"; else echo "MISSING $1"; missing=1; fi; }
 
 plan() {
   step cubin-matmul "$cudapp/build/cubin_probe" "$mm_cubin" omega_matmul_bf16 16 16 8
   step cubin-gqa "$cudapp/build/cubin_probe" "$gqa_cubin" omega_gqa_attention_causal 2 8 1
-  step conformance-device "$here/conformance/run.sh" --device
+  conf_step conformance-device
   i=1
-  while [ "$i" -le "$pairs" ]; do step "pair$i-conformance-device" "$here/conformance/run.sh" --device; i=$((i + 1)); done
+  while [ "$i" -le "$pairs" ]; do conf_step "pair$i-conformance-device"; i=$((i + 1)); done
   step torch-cudapp env CUDAPP_TORCH_LIB="$torchlib" PYTHONPATH="$here/attach/torch" \
     "${PYTHON:-python3}" "$here/attach/torch/test_cudapp_torch.py" "$out/torch-receipt.json"
 }
@@ -73,7 +90,7 @@ if [ "$dry" = 1 ]; then
   fi
   [ -z "${SPARK_WINDOW:-}" ] || { echo "REFUSE: dry-run inside an open SPARK_WINDOW=$SPARK_WINDOW" >&2; exit 3; }
   echo "DRY-RUN ledger=$ledger window=$name pairs=$pairs out=evidence/device-window/$ledger"
-  echo "WOULD: spark-window open $name --ledger $ledger --gb10 shared --quiet none --lease 10"
+  echo "WOULD: spark-window open $name --ledger $ledger --gb10 exclusive --quiet none --lease 20 --wait"
   plan
   echo "INPUTS"
   missing=0
@@ -81,21 +98,48 @@ if [ "$dry" = 1 ]; then
   need "$here/conformance/run.sh"; need "$here/conformance/max_runner.py"
   need "$here/attach/torch/test_cudapp_torch.py"; need "$torchlib"
   need "${MAXPY:-$HOME/workspace/maxinterop/venv/bin/python}"; need "$cudapp/build/libomega_gpu.a"
+  py=${PYTHON:-python3}
+  if "$py" -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("torch") is None)' 2>/dev/null; then
+    echo "OK      torch importable by PYTHON=$py"
+  else
+    echo "MISSING torch for PYTHON=$py (set PYTHON to an interpreter with torch)"; missing=1
+  fi
+  if [ -e "$out" ]; then echo "EXISTS  $out (device mode refuses to overwrite evidence)"; missing=1; fi
   echo "ROWS $n (2 cubin + 1 conformance + $pairs paired + 1 torch); GPU rows NOT_RUN"
   if [ "$missing" = 1 ]; then echo "DRY-RUN INCOMPLETE: build missing inputs before the window"; exit 1; fi
   echo "DRY-RUN PASS: plan complete, no device opened"
   exit 0
 fi
 
+# Evidence is additions only: a second run under the same ledger id never overwrites the first.
+[ ! -e "$out" ] || { echo "REFUSE: $out exists; evidence is never overwritten, use a new --ledger id" >&2; exit 2; }
 mkdir -p "$out"
 : >"$out/rc.txt"
+opened=0 wid=""
+trap '[ "$opened" = 1 ] && spark-window close "$wid" || true' EXIT
+trap 'exit 130' INT TERM
 if [ -z "${SPARK_WINDOW:-}" ]; then
-  spark-window open "$name" --ledger "$ledger" --gb10 shared --quiet none --lease 10
+  wid=$(spark-window open "$name" --ledger "$ledger" --gb10 exclusive --quiet none --lease 20 --wait) ||
+    { echo "REFUSE: spark-window open failed; no row ran" >&2; exit 3; }
   opened=1
 else
-  opened=0
+  wid=$SPARK_WINDOW
 fi
-trap '[ "$opened" = 1 ] && spark-window close "$name" 2>/dev/null || true' EXIT
+{
+  echo "window_id $wid"
+  echo "opened_here $opened"
+  echo "host $(hostname)"
+  echo "start_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "bridge_head $(git -C "$here" rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "bridge_dirty $(git -C "$here" status --porcelain --untracked-files=no 2>/dev/null | wc -l)"
+  echo "cudapp_head $(git -C "$cudapp" rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "script_sha256 $(sha256sum < "$0" | cut -d' ' -f1)"
+  for f in "$cudapp/build/cubin_probe" "$mm_cubin" "$gqa_cubin" "$torchlib" "$cudapp/build/libomega_gpu.a"; do
+    echo "input_sha256 $(sha256sum < "$f" | cut -d' ' -f1) $(basename "$f")"
+  done
+  echo "pairs $pairs"
+} >"$out/window.txt"
 plan
+echo "end_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"$out/window.txt"
 [ "$fail" = 0 ] && echo "DEVICE WINDOW $ledger: all $n rows rc=0" || echo "DEVICE WINDOW $ledger: FAIL (see $out/rc.txt)"
 exit "$fail"
