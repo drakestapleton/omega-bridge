@@ -132,8 +132,19 @@ if [ "$dry" = 1 ]; then
 fi
 
 # Evidence is additions only: a second run under the same ledger id never overwrites the first.
-[ ! -e "$out" ] || { echo "REFUSE: $out exists; evidence is never overwritten, use a new --ledger id" >&2; exit 2; }
-mkdir -p "$out"
+# mkdir (no -p) is the check: it creates the directory or fails, in one step, so of two
+# concurrent runs with the same new ledger id exactly one gets past this line
+# (control: tests/device-window/race.om). This file is existing shell kept as a
+# migration; its .om successor is tracked in Linear DRA-441.
+mkdir -p "$here/evidence/device-window"
+if ! mkdir "$out" 2>/dev/null; then
+  if [ -e "$out" ]; then
+    echo "REFUSE: $out exists; evidence is never overwritten, use a new --ledger id" >&2
+  else
+    echo "REFUSE: cannot create $out" >&2
+  fi
+  exit 2
+fi
 : >"$out/rc.txt"
 opened=0 wid=""
 trap '[ "$opened" = 1 ] && spark-window close "$wid" || true' EXIT
