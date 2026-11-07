@@ -1,0 +1,8 @@
+# claimcheck fixture table (tests/claimcheck_test.om); not release evidence
+C1	SUPPORTED	tests/fixtures/claimcheck/doc.md:1	alpha claim	tests/fixtures/claimcheck/receipt.log:2	-
+C2	NOT_RUN	tests/fixtures/claimcheck/doc.md:2	needs hardware	-	-
+C3	EXTERNAL	tests/fixtures/claimcheck/doc.md:3	gamma claim	-	-
+G1	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G2	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G3	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G4	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-

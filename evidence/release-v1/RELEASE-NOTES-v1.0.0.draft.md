@@ -5,7 +5,7 @@ tagged or published. The tag waits on W3 DRA-104 (physical x86), W4 DRA-105
 (GB10 device rows), W5 DRA-106 (outside independent review) and the desk merges
 of #78, #79, #81, #82 and this branch (#80). Before release, replace every
 `d8174edd` line reference with the release-candidate head and re-run
-`sh tools/claimcheck.sh tag` (see `README.md` in this directory).
+`build/claimcheck tag` (see `README.md` in this directory).
 
 Omega Bridge is Omega's compatibility gateway: it converts a checked, bounded
 Omega subset to C and Python, generates native bindings so six languages call
@@ -86,7 +86,7 @@ DRA-100 decision 3 (Drake). Record: `evidence/release-v1/independent-review.md`
 
 From a fresh clone at the tag:
 `tools/bootstrap.sh && tools/build.sh && tools/test.sh` must end
-`ALL SUITES RC=0`, and `sh tools/claimcheck.sh tag` must print
+`ALL SUITES RC=0`, and `build/claimcheck tag` (seeded `tools/claimcheck.om`) must print
 `TAG-READY yes`. The log goes to `evidence/release-v1/fresh-clone-v1.0.0.log`
 in a follow-up commit on main (a commit cannot contain the log of a clone of
 itself). Pre-tag rehearsals: `fresh-clone-d8174edd-rehearsal.log` and the

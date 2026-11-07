@@ -9,11 +9,11 @@ each cited path exists; most of its citations were line 1 of a source file.
 This revision cites, for each claim, the line of a committed receipt (raw run
 output) that supports it, or a source line where the claim is about what the
 code does, and the machine-readable copy is
-[`claims.tsv`](claims.tsv). `sh tools/claimcheck.sh prep` re-reads every cited
+[`claims.tsv`](claims.tsv). `build/claimcheck prep` re-reads every cited
 document and receipt line and requires the row's text in it byte for byte; the
-decision is made by `tools/claimcheck.om` (seeded Omega, built with the
-bootstrap seed `191b776e…`). Its controls are `tests/claimcheck.sh`, run by
-`tools/test.sh`. Every row needs a document citation, SUPPORTED rows a receipt;
+check is one program, `tools/claimcheck.om` (seeded Omega, built with the
+seeded omc `2c824805…`). Its controls are `tests/claimcheck_test.om`, run by
+Portable CI. Every row needs a document citation, SUPPORTED rows a receipt;
 cited files must be regular files inside the repository; tag mode needs the
 gate receipts G1-G4 below.
 
@@ -24,7 +24,7 @@ the notes), `NOT_RUN` (needs hardware or review; kept, not deleted),
 `UNSUPPORTED` (no evidence; none remain).
 
 The v1.0.0 tag and release notes stay gated: W3 DRA-104, W4 DRA-105 and W5
-DRA-106 are not Done. Gates G1-G4 below are what `tools/claimcheck.sh tag`
+DRA-106 are not Done. Gates G1-G4 below are what `build/claimcheck tag`
 requires.
 
 ## Findings of revision 2
@@ -71,7 +71,7 @@ requires.
 
 ## Rows
 
-| # | Document line | Receipt line (checked by `tools/claimcheck.sh`) | Status | Notes |
+| # | Document line | Receipt line (checked by `tools/claimcheck.om`) | Status | Notes |
 |---|---|---|---|---|
 | R1 | `README.md:3` | `evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:136` contains `cases=113 failures=0 RC=0` | SUPPORTED | Converter roles; fresh-clone differential suite at d8174edd. |
 | R2 | `README.md:3` | `LICENSE:204` contains `---- LLVM Exceptions to the Apache 2.0 License ----` | SUPPORTED | License text; NOTICE carries the copyright line. |
@@ -155,7 +155,7 @@ requires.
 
 Every merge shifts document lines. After the last merge, update the line
 numbers and texts in `claims.tsv` and this table, then run
-`sh tools/claimcheck.sh tag` on the release-candidate head.
+`build/claimcheck tag` on the release-candidate head.
 
 ## Release gates
 
@@ -177,4 +177,4 @@ grep '^| [RAM][0-9]' evidence/release-v1/claims-ledger-d8174edd.md \
 
 Revision 1 result at `d8174edd`: no `MISSING` lines, with the planted-row
 negative control in `ledger-check-negative-control.log`. Superseded by
-`tools/claimcheck.sh`, which also checks the line and its text.
+`tools/claimcheck.om`, which also checks the line and its text.

@@ -1,0 +1,20 @@
+# host: Linux 7.0.0-1019-nvidia aarch64, taskset -c 18 nice -n 10, seeded omc omega-mv e5b32567 sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+# tree: hive/dra-107-claims-ledger working tree on top of 0fbcf75a (this commit)
+
+## NEGATIVE CONTROL wrong compiler: $ build/cct /bin/sh
+# rc: 65
+claimcheck_test: omc sha256 is not the seeded omega-mv e5b32567 compiler 2c824805
+
+## NEGATIVE CONTROL path mutant (pathok without the relative/no-.. test; tools/claimcheck.om restored after): $ build/cct /home/drakestapleton/work/finish/bin/omc-e5
+# rc: 1
+FAIL gate-traversal-refused got rc=0)
+claimcheck cases=59 failures=1 RC=1
+
+## NEGATIVE CONTROL judge mutant applied to the source itself (mutant step must then fail to apply): $ build/cct /home/drakestapleton/work/finish/bin/omc-e5
+# rc: 2
+FAIL receipt-text-mismatch got rc=0)
+FAIL document-line-moved got rc=0)
+FAIL carriage-return-kept got rc=0)
+FAIL wrong-receipt-line got rc=0)
+FAIL bad-mismatch got rc=1)
+claimcheck_test: setup failed: building the judge mutant

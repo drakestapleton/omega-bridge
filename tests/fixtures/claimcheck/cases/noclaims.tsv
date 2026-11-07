@@ -1,0 +1,5 @@
+# claimcheck fixture table (tests/claimcheck_test.om); not release evidence
+G1	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G2	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G3	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-
+G4	GATE	-	-	tests/fixtures/claimcheck/gate.txt	-

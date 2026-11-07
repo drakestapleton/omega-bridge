@@ -1,0 +1,19 @@
+# host: Linux 7.0.0-1019-nvidia aarch64, taskset -c 18 nice -n 10, seeded omc omega-mv e5b32567 sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+# tree: hive/dra-107-claims-ledger working tree on top of 0fbcf75a (this commit)
+# command: build/claimcheck prep
+# rc: 0
+GATE-OPEN G1 evidence/native-x86-physical-be8c5130.json
+GATE-OPEN G2 evidence/device-window/README.md
+GATE-OPEN G3 evidence/release-v1/independent-review.md
+GATE-OPEN G4 evidence/attach-torch-cpu-d8174ed/README.md
+CLAIMCHECK PASS rows=70 checked=120 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+
+# command: build/claimcheck tag   (expected: refused, exit 3, gates open)
+# rc: 3
+GATE-OPEN G1 evidence/native-x86-physical-be8c5130.json
+GATE-OPEN G2 evidence/device-window/README.md
+GATE-OPEN G3 evidence/release-v1/independent-review.md
+GATE-OPEN G4 evidence/attach-torch-cpu-d8174ed/README.md
+CLAIMCHECK PASS rows=70 checked=120 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no

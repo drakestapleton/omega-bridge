@@ -1,0 +1,3 @@
+M	tag
+R	C1	SUPPORTED	D	1	x	x
+R	C2	SUPPORTED	C	1	x	x

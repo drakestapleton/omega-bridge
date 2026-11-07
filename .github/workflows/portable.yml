@@ -31,6 +31,10 @@ jobs:
           git -C "$RUNNER_TEMP/cudapp" checkout -q dbb1b5002fd7d96ff4695b2da4dcb3238db226c2
       - name: Unchanged baseline behavioral and refusal suites
         run: sh tools/test.sh
+      - name: Release claims check, seeded Omega gate and real claims table
+        run: |
+          "$OMEGA_SEEDED_OMC" < tests/claimcheck_test.om > build/claimcheck_test && chmod +x build/claimcheck_test && build/claimcheck_test "$OMEGA_SEEDED_OMC"
+          build/claimcheck prep
       - name: Explicit x86 verification oracle, never a production dependency
         shell: bash
         run: |

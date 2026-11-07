@@ -1,8 +1,23 @@
-note claimcheck.om: the judge of the release claims check (DRA-107, tools/claimcheck.sh).
-note Built with the repository's bootstrap seed (build/bootstrap/omc, sha256 191b776e...).
-note tools/claimcheck.sh does the file I/O: for every row of the claims table it looks up the
-note cited document and receipt lines and streams them here. This program decides.
-note Input on stdin, one record per line, fields separated by one tab byte:
+om2
+note claimcheck.om: the release claims check (DRA-107), in one seeded Omega program.
+note Built with the seeded omc (omega-mv e5b32567, sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f).
+note Usage, from the repository root: claimcheck [prep|tag] [TABLE]   (TABLE defaults to
+note evidence/release-v1/claims.tsv; an empty argument takes the default), or claimcheck judge, which
+note judges a record stream on stdin (the format below) and is used by tests/claimcheck_test.om.
+note For every row of the claims table this program looks up the cited document line and receipt
+note line and judges them: each cited line must contain the row's expect text, every row needs a
+note document citation, SUPPORTED rows need a receipt, and in tag mode every release gate receipt
+note must exist and no row may be UNSUPPORTED.
+note Exit: 0 pass; 1 a BAD row; 2 usage or table missing; 3 tag mode with an open gate or UNSUPPORTED
+note row; 4 malformed table or stream. It replaces tools/claimcheck.sh (removed): the table checks,
+note path and line lookups and the gate list moved here from shell, awk and sed; the judge below is
+note the former tools/claimcheck.om unchanged except the om2 line and the stream source.
+note The release gates (DRA-104, DRA-105, DRA-106, DRA-103) are G1 G2 G3 G4 (text treq); each must
+note have one GATE row in the table, a missing row counts as an open gate. Changing the list is a
+note reviewed edit here.
+note A cited path is used only if it is relative, has no .. component, is a regular file (symlinks
+note followed) and resolves under the repository root (the current directory, physical path).
+note Internal record stream, one record per line, fields separated by one tab byte:
 note   M  mode                                    mode prep or tag, first record
 note   R  id status side found expect actual      side D (document) or C (receipt)
 note   G  id found path                           a release gate receipt
@@ -14,8 +29,8 @@ note Exit 0 pass; 1 a BAD record; 3 tag mode while a gate is open or a row is UN
 note 4 malformed input: M not first or repeated, mode not prep or tag, a record with the wrong
 note field count or an unknown side, found or record kind, no claim rows, 512 KiB or more.
 note Every D record must be followed directly by the C record of the same id (exit 4 otherwise).
-note The producer, tools/claimcheck.sh, guarantees one G record per required gate id; a missing
-note GATE row there becomes a G record with found 0, so this judge sees it as an open gate.
+note The producer (fn produce) emits one G record per required gate id; a missing GATE row
+note becomes a G record with found 0, so the judge sees it as an open gate.
 global inb uchar 524288
 global fs ulong 8
 global fl ulong 8
@@ -328,7 +343,8 @@ fn pstat k ulong v ulong to void
 pent k
 pnum v
 end
-fn main to int
+note rdstdin: the judge mode reads its stream from stdin into inb.
+fn rdstdin to ulong
 off = ulong 0
 go = true
 while go bound 999999
@@ -345,6 +361,10 @@ exit 4
 end
 end
 end
+ret off
+end
+note judge: decide the stream inb 0..off.
+fn judge off ulong to int
 s = ulong 0
 i = ulong 0
 while lt i off bound 999999
@@ -399,4 +419,670 @@ ret 3
 end
 end
 ret 0
+end
+
+note ---- producer: table checks, path and line lookups, the record stream into inb ----
+global tbl uchar 4194304
+global lb uchar 524288
+global rb uchar 65536
+global pth uchar 8192
+global lk uchar 4096
+global rt uchar 4096
+global targ uchar 4096
+global md uchar 4096
+global gof ulong 65536
+global gln ulong 65536
+global qs ulong 8
+global ql ulong 8
+global pg ulong 16
+note pg: 0 table bytes, 1 stream bytes, 2 root length, 3 gate ids stored, 4 path length,
+note 5 captured line length, 6 table argument length, 7 mode argument length
+const TCAP ulong 4194304
+text tdeft "evidence/release-v1/claims.tsv"
+text tusage "usage: claimcheck [prep|tag] [TABLE]   (run from the repository root; claimcheck judge reads a record stream)\n"
+text tmissing "claims table missing: "
+text ttoobig ": larger than 4194303 bytes\n"
+text tlinee ": line "
+text tcolsp ": "
+text twant6 " fields, want 6\n"
+text tfielde ": field "
+text tempty " empty\n"
+text ttoken ": id is not one token\n"
+text tgatee ": gate "
+text trepeat " repeated\n"
+text tnoclaim ": no claim rows\n"
+text tnonl ": last line has no newline\n"
+text tgword "GATE"
+text tjudge "judge"
+text tprepw "prep"
+text ttagw "tag"
+text tprocfd "/proc/self/fd/"
+text treq "G1 G2 G3 G4"
+text tnorow "\t0\t(no GATE row in the table)\n"
+text tnlb "\n"
+fn eput t view uchar * to void
+w = write 2 t 0 len t
+end
+fn eputtb o ulong n ulong to void
+w = write 2 tbl o n
+end
+fn eputn v ulong to void
+d = new uchar 24 0
+x = v
+k = ulong 0
+go = true
+while go bound 30
+put d k uchar add 48 rem x 10
+k = add k 1
+x = div x 10
+go = gt x 0
+end
+while gt k 0 bound 30
+k = sub k 1
+w = write 2 d k 1
+end
+end
+fn eputarg to void
+w = write 2 targ 0 get pg 6
+end
+fn elinehead nr ulong to void
+eputarg
+eput tlinee
+eputn nr
+end
+note ---- stream output into inb (512 KiB or more is malformed, exit 4, as the judge's own limit) ----
+fn sob b uchar to void
+k = get pg 1
+if ge k 524287
+exit 4
+end
+put inb k b
+put pg 1 add k 1
+end
+fn sot t view uchar * to void
+for i ulong len t
+sob get t i
+end
+end
+fn sotb o ulong n ulong to void
+for i ulong n
+sob get tbl add o i
+end
+end
+note ---- table fields: qs and ql hold offset and length of fields 0..5 of a line ----
+fn tfields s ulong e ulong to ulong
+if eq s e
+ret 0
+end
+k = ulong 0
+put qs 0 s
+i = s
+while lt i e bound 999999
+if eq get tbl i 9
+if lt k 7
+put ql k sub i get qs k
+end
+k = add k 1
+if lt k 7
+put qs k add i 1
+end
+end
+i = add i 1
+end
+if lt k 7
+put ql k sub e get qs k
+end
+ret add k 1
+end
+fn tokch c uchar to bool
+if and ge c 65 le c 90
+ret true
+end
+if and ge c 97 le c 122
+ret true
+end
+if and ge c 48 le c 57
+ret true
+end
+ret or or eq c 95 eq c 46 eq c 45
+end
+fn idtoken to bool
+n = get ql 0
+if eq n 0
+ret false
+end
+o = get qs 0
+for i ulong n
+if not tokch get tbl add o i
+ret false
+end
+end
+ret true
+end
+fn tbeq a ulong b ulong n ulong to bool
+for i ulong n
+if ne get tbl add a i get tbl add b i
+ret false
+end
+end
+ret true
+end
+fn feqt f ulong t view uchar * to bool
+if ne get ql f len t
+ret false
+end
+o = get qs f
+for i ulong len t
+if ne get tbl add o i get t i
+ret false
+end
+end
+ret true
+end
+note seen: field 0 equals a stored gate id
+fn seen to bool
+ng = get pg 3
+n = get ql 0
+o = get qs 0
+for i ulong ng
+if eq get gln i n
+if tbeq get gof i o n
+ret true
+end
+end
+end
+ret false
+end
+fn keepgate to void
+ng = get pg 3
+if ge ng 65536
+exit 4
+end
+put gof ng get qs 0
+put gln ng get ql 0
+put pg 3 add ng 1
+end
+note check1: the shape checks of one line (number nr); returns 1 when the line is bad.
+fn check1 s ulong e ulong nr ulong to ulong
+nf = tfields s e
+if ne nf 6
+elinehead nr
+eput tcolsp
+eputn nf
+eput twant6
+ret 1
+end
+b = ulong 0
+for i ulong 6
+if eq get ql i 0
+elinehead nr
+eput tfielde
+eputn add i 1
+eput tempty
+b = 1
+end
+end
+if not idtoken
+elinehead nr
+eput ttoken
+b = 1
+end
+if feqt 1 tgword
+if seen
+elinehead nr
+eput tgatee
+eputtb get qs 0 get ql 0
+eput trepeat
+b = 1
+end
+keepgate
+else
+b = or b 2
+end
+ret b
+end
+note validate: every line; prints each problem on stderr; false when the table is malformed.
+fn validate to bool
+n = get pg 0
+s = ulong 0
+nr = ulong 0
+bd = false
+claims = false
+while lt s n bound 999999
+e = s
+while and lt e n ne get tbl e 10 bound 999999
+e = add e 1
+end
+nr = add nr 1
+if ne get tbl s 35
+r = check1 s e nr
+if ne and r 1 0
+bd = true
+end
+if ne and r 2 0
+claims = true
+end
+end
+s = add e 1
+end
+if not claims
+eputarg
+eput tnoclaim
+bd = true
+end
+ret not bd
+end
+
+note ---- cited paths ----
+global pp uchar 64
+note fdlink: the resolved path of descriptor fd (the /proc/self/fd link) into lk; its length.
+fn fdlink fd long to long
+for j ulong len tprocfd
+put pp j get tprocfd j
+end
+q = len tprocfd
+dg = new uchar 24 0
+x = ulong fd
+k = ulong 0
+go = true
+while go bound 30
+put dg k uchar add 48 rem x 10
+k = add k 1
+x = div x 10
+go = gt x 0
+end
+while gt k 0 bound 30
+k = sub k 1
+put pp q get dg k
+q = add q 1
+end
+ret readlnk pp 0 q lk 0 4096
+end
+note pathok: pth 0..pg 4 is relative, has no .. component, names a regular file (symlinks
+note followed) and resolves under the root rt.
+note relpath: pth 0..n is nonempty, relative and has no .. component.
+fn relpath n ulong to bool
+if eq n 0
+ret false
+end
+if eq get pth 0 47
+ret false
+end
+s = ulong 0
+i = ulong 0
+while le i n bound 999999
+c = uchar 47
+if lt i n
+c = get pth i
+end
+if eq c 47
+if eq sub i s 2
+if and eq get pth s 46 eq get pth add s 1 46
+ret false
+end
+end
+s = add i 1
+end
+i = add i 1
+end
+ret true
+end
+fn pathok to bool
+n = get pg 4
+if not relpath n
+ret false
+end
+st = new uchar 128 0
+r = stat pth 0 n st 0 128
+if lt r 0
+ret false
+end
+if ne and get st 17 240 128
+ret false
+end
+fd = fopen pth 0 n 2097152 0
+if lt fd 0
+ret false
+end
+m = fdlink fd
+c2 = fclose int fd
+if lt m 0
+ret false
+end
+rn = get pg 2
+if le ulong m rn
+ret false
+end
+for j ulong rn
+if ne get lk j get rt j
+ret false
+end
+end
+ret eq get lk rn 47
+end
+note findline: line n (1-based) of the file pth, newline-terminated, into lb; pg 5 its length.
+fn findline n ulong to bool
+fd = fopen pth 0 get pg 4 0 0
+if lt fd 0
+ret false
+end
+nl2 = ulong 0
+cap = ulong 0
+go = true
+found = false
+while go bound 999999
+k = read int fd rb 0 65536
+if le k 0
+go = false
+else
+for i ulong ulong k
+if not found
+c = get rb i
+if eq c 10
+nl2 = add nl2 1
+if eq nl2 n
+found = true
+end
+else
+if eq nl2 sub n 1
+if ge cap 524287
+exit 4
+end
+put lb cap c
+cap = add cap 1
+end
+end
+end
+end
+if found
+go = false
+end
+end
+end
+c3 = fclose int fd
+put pg 5 cap
+ret found
+end
+note cite: parse field f as PATH:N and look the line up; true when found (line in lb).
+fn cite f ulong to bool
+o = get qs f
+n = get ql f
+lc = n
+i = ulong 0
+while lt i n bound 999999
+if eq get tbl add o i 58
+lc = i
+end
+i = add i 1
+end
+if eq lc n
+ret false
+end
+nd = sub sub n lc 1
+if or eq nd 0 gt nd 18
+ret false
+end
+v = ulong 0
+for j ulong nd
+c = get tbl add add o lc add j 1
+if or lt c 48 gt c 57
+ret false
+end
+v = add mul v 10 ulong sub c 48
+end
+if eq v 0
+ret false
+end
+if ge lc 8192
+ret false
+end
+for j ulong lc
+put pth j get tbl add o j
+end
+put pg 4 lc
+if not pathok
+ret false
+end
+ret findline v
+end
+note emit: one R record for side sd (68 D, 67 C) from cite field f and expect field f+1.
+fn emit sd uchar f ulong to void
+sob 82
+sob 9
+sotb get qs 0 get ql 0
+sob 9
+sotb get qs 1 get ql 1
+sob 9
+sob sd
+sob 9
+if and eq get ql f 1 eq get tbl get qs f 45
+sob 45
+sob 9
+sob 45
+sob 9
+sob 45
+sob 10
+ret
+end
+ok = cite f
+if ok
+sob 49
+else
+sob 48
+end
+sob 9
+e = add f 1
+sotb get qs e get ql e
+sob 9
+if ok
+for i ulong get pg 5
+sob get lb i
+end
+else
+sob 45
+end
+sob 10
+end
+fn gaterec to void
+sob 71
+sob 9
+sotb get qs 0 get ql 0
+sob 9
+n = get ql 4
+ok = false
+if lt n 8192
+o = get qs 4
+for j ulong n
+put pth j get tbl add o j
+end
+put pg 4 n
+ok = pathok
+end
+if ok
+sob 49
+else
+sob 48
+end
+sob 9
+sotb get qs 4 n
+sob 10
+end
+fn treqeq o ulong s ulong k ulong to bool
+for j ulong k
+if ne get tbl add o j get treq add s j
+ret false
+end
+end
+ret true
+end
+note hasgate: treq s..s+k is a stored gate id.
+fn hasgate s ulong k ulong to bool
+for g ulong get pg 3
+if eq get gln g k
+if treqeq get gof g s k
+ret true
+end
+end
+end
+ret false
+end
+note reqgates: a G record with found 0 for every required gate id without a GATE row.
+fn reqgates to void
+s = ulong 0
+i = ulong 0
+n = len treq
+while le i n bound 100
+c = uchar 32
+if lt i n
+c = get treq i
+end
+if eq c 32
+k = sub i s
+if not hasgate s k
+sob 71
+sob 9
+for j ulong k
+sob get treq add s j
+end
+sot tnorow
+end
+s = add i 1
+end
+i = add i 1
+end
+end
+note produce: the stream for mode t (prep or tag) from the validated table.
+fn produce t view uchar * to ulong
+sob 77
+sob 9
+sot t
+sob 10
+n = get pg 0
+s = ulong 0
+while lt s n bound 999999
+e = s
+while ne get tbl e 10 bound 999999
+e = add e 1
+end
+if ne get tbl s 35
+nf = tfields s e
+if feqt 1 tgword
+gaterec
+else
+emit 68 2
+emit 67 4
+end
+end
+s = add e 1
+end
+reqgates
+ret get pg 1
+end
+fn mdeq n ulong t view uchar * to bool
+if ne n len t
+ret false
+end
+for i ulong n
+if ne get md i get t i
+ret false
+end
+end
+ret true
+end
+fn main to int
+c = argcnt
+mn = long 0
+if ge c 2
+mn = argread 1 md 0 4096
+if lt mn 0
+eput tusage
+ret 2
+end
+end
+if eq mn 0
+for i ulong len tprepw
+put md i get tprepw i
+end
+mn = long len tprepw
+end
+put pg 7 ulong mn
+if mdeq ulong mn tjudge
+ret judge rdstdin
+end
+tg = mdeq ulong mn ttagw
+if not or tg mdeq ulong mn tprepw
+eput tusage
+ret 2
+end
+tn = long 0
+if ge c 3
+tn = argread 2 targ 0 4096
+if lt tn 0
+eput tusage
+ret 2
+end
+end
+if eq tn 0
+for i ulong len tdeft
+put targ i get tdeft i
+end
+tn = long len tdeft
+end
+put pg 6 ulong tn
+st = new uchar 128 0
+r = stat targ 0 ulong tn st 0 128
+reg = false
+if ge r 0
+reg = eq and get st 17 240 128
+end
+if not reg
+eput tmissing
+eputarg
+eput tnlb
+ret 2
+end
+fd = fopen targ 0 ulong tn 0 0
+if lt fd 0
+eput tmissing
+eputarg
+eput tnlb
+ret 2
+end
+tot = ulong 0
+go = true
+while go bound 999999
+k = read int fd tbl tot sub TCAP tot
+if lt k 0
+exit 4
+end
+if eq k 0
+go = false
+else
+tot = add tot ulong k
+if eq tot TCAP
+eputarg
+eput ttoobig
+exit 4
+end
+end
+end
+c4 = fclose int fd
+put pg 0 tot
+if not validate
+ret 4
+end
+if ne get tbl sub tot 1 10
+eputarg
+eput tnonl
+ret 4
+end
+rl = cwd rt 0 4096
+if lt rl 1
+exit 4
+end
+put pg 2 sub ulong rl 1
+if tg
+ret judge produce ttagw
+end
+ret judge produce tprepw
 end

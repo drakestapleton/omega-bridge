@@ -1,0 +1,102 @@
+# old: sh tools/claimcheck.sh ARGS at 0fbcf75a (judge built by bootstrap omc 191b776e); new: build/claimcheck ARGS from tools/claimcheck.om (seeded omc 2c824805). Same fixture tables and symlinks in both trees.
+# 83 table/argument runs + 16 judge streams; differences: hugeline prep/tag (old stderr carries dash "[: Illegal number" noise, rc and stdout equal) and bogus mode (usage wording).
+args	old_rc	new_rc	stdout_equal	stderr_equal
+prep evidence/release-v1/claims.tsv	0	0	True	True
+tag evidence/release-v1/claims.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/comment.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/comment.tsv	0	0	True	True
+prep tests/fixtures/claimcheck/cases/crlf.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/crlf.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/dashexpect.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/dashexpect.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/docline.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/docline.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/dotdotend.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/dotdotend.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/dotslash.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/dotslash.tsv	0	0	True	True
+prep tests/fixtures/claimcheck/cases/empty.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/empty.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/emptyfield.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/emptyfield.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/emptyline.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/emptyline.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/escape.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/escape.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/expect.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/expect.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/gate.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/gate.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/gateabs.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/gateabs.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/gatecombined.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/gatecombined.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/gatedir.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/gatedir.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/gatemissingrow.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/gatemissingrow.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/gaterepeat.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/gaterepeat.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/gatetrav.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/gatetrav.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/hugeline.tsv	1	1	True	False
+tag tests/fixtures/claimcheck/cases/hugeline.tsv	1	1	True	False
+prep tests/fixtures/claimcheck/cases/lastline.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/lastline.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/leadzero.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/leadzero.tsv	0	0	True	True
+prep tests/fixtures/claimcheck/cases/linezero.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/linezero.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/malformed.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/malformed.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/missing.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/missing.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/multierr.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/multierr.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/nocite.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/nocite.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/noclaims.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/noclaims.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/cases/nocolon.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/nocolon.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/nodoc.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/nodoc.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/nonnum.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/nonnum.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/pastend.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/pastend.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/status.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/status.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/symlink.tsv	1	1	True	True
+tag tests/fixtures/claimcheck/cases/symlink.tsv	1	1	True	True
+prep tests/fixtures/claimcheck/cases/symlinkin.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/symlinkin.tsv	0	0	True	True
+prep tests/fixtures/claimcheck/cases/unsup.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/cases/unsup.tsv	3	3	True	True
+prep tests/fixtures/claimcheck/cases/unterminated.tsv	4	4	True	True
+tag tests/fixtures/claimcheck/cases/unterminated.tsv	4	4	True	True
+prep tests/fixtures/claimcheck/table.tsv	0	0	True	True
+tag tests/fixtures/claimcheck/table.tsv	0	0	True	True
+(none)	0	0	True	True
+prep	0	0	True	True
+tag	3	3	True	True
+bogus	2	2	True	False
+prep tests/fixtures/claimcheck/nonexistent.tsv	2	2	True	True
+prep tests/fixtures/claimcheck	2	2	True	True
+tag evidence/release-v1/claims.tsv	3	3	True	True
+judge < tests/fixtures/claimcheck/streams/bad-mismatch.txt	1	1	True	True
+judge < tests/fixtures/claimcheck/streams/judge-document-without-receipt.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-gate-inside-pair.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-mode-missing.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-mode-repeated.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-mode-unknown.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-no-claim-rows.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-no-mode.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-receipt-other-id.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-receipt-without-document.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-short-gate.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-short-record.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-unknown-found.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-unknown-side.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/judge-unterminated.txt	4	4	True	True
+judge < tests/fixtures/claimcheck/streams/well-formed.txt	0	0	True	True

@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `claims.tsv` | One row per claim in README.md, AGENTS.md and MISSION-REPORT.md: document line, receipt line, the text each must contain, status. Gate rows G1-G4. Input of `tools/claimcheck.sh`. |
+| `claims.tsv` | One row per claim in README.md, AGENTS.md and MISSION-REPORT.md: document line, receipt line, the text each must contain, status. Gate rows G1-G4. Input of `tools/claimcheck.om` (seeded Omega; replaced `tools/claimcheck.sh`). |
 | `claims-ledger-d8174edd.md` | The same rows for people, with notes and the findings of each revision. |
 | `RELEASE-NOTES-v1.0.0.draft.md` | Draft release notes: evidence per claim. DRAFT until the tag. |
 | `fresh-clone-d8174edd-rehearsal.log` | Revision 1 pre-tag rehearsal at main `d8174edd` (`ALL SUITES RC=0`). |
@@ -26,7 +26,7 @@ None of these files is a tag, a release or hardware evidence.
    receipt, and rename the ledger to the head (`claims-ledger-<sha8>.md`).
 3. From a fresh clone of that head on Linux AArch64:
    `tools/bootstrap.sh && tools/build.sh && tools/test.sh` must end
-   `ALL SUITES RC=0`; `sh tools/claimcheck.sh tag` must exit 0 and print
+   `ALL SUITES RC=0`; `build/claimcheck tag` (built with `"$OMEGA_SEEDED_OMC" < tools/claimcheck.om > build/claimcheck && chmod +x build/claimcheck`) must exit 0 and print
    `TAG-READY yes`.
 4. The desk tags that exact head (annotated, signed if the key ceremony allows),
    `git tag -a v1.0.0 <sha>`, and publishes the release notes with the `DRAFT`

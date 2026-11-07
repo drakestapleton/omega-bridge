@@ -1,4 +1,4 @@
-# DRA-107 claims table for tools/claimcheck.sh (judge: tools/claimcheck.om). One row per claim in README.md, AGENTS.md, MISSION-REPORT.md.
+# DRA-107 claims table for tools/claimcheck.om (seeded Omega). One row per claim in README.md, AGENTS.md, MISSION-REPORT.md.
 # Columns (tab-separated, no empty field; - means none): id, status, document path:line, text that line must contain, receipt path:line, text that line must contain.
 # Status: SUPPORTED (receipt in this repository, required), FIXED (text corrected in this pass), EXTERNAL (evidence in another repository or on GitHub; see claims-ledger), NOT_RUN, UNSUPPORTED. GATE rows name a receipt that must exist before the v1.0.0 tag.
 R1	SUPPORTED	README.md:3	`src/toc.om` is an Omega program that converts	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:136	cases=113 failures=0 RC=0

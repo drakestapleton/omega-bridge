@@ -1,0 +1,4 @@
+M	tag
+R	C1	SUPPORTED	D	1	x	ax
+R	C1	SUPPORTED	C	1	y	yy
+G	G1	1	p

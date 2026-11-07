@@ -1,0 +1,762 @@
+om2
+note claimcheck_test.om: the gate for tools/claimcheck.om, the release claims check (DRA-107).
+note usage: claimcheck_test OMC, run from the repository root. OMC must be the seeded omc (omega-mv
+note e5b32567, sha256 2c824805...), else exit 65. It compiles tools/claimcheck.om into build/claimcheck,
+note then runs every case of the list tcases (name, exit status, mode, table, one line the merged
+note stdout and stderr must contain as a whole line; table - means no table argument) on the fixture
+note tables in tests/fixtures/claimcheck/cases, and every judge-mode stream of tjcases
+note (tests/fixtures/claimcheck/streams/NAME.txt on stdin; line - means the output must be empty).
+note The tables are the ones the replaced tests/claimcheck.sh generated with sed (git 0fbcf75a).
+note Negative control: a judge mutant (the expect-text substring test always succeeding) is compiled
+note and must accept the receipt-text mismatch, which shows the decision is made in claimcheck.om.
+note Output: one PASS or FAIL line per case, then claimcheck cases=N failures=F RC=0|1; exit 0 or 1;
+note a setup failure exits 2. Scratch: build/claimcheck-tests (symlink fixtures, outputs, the mutant)
+note and /tmp/omega-bridge-claimcheck-outside (a receipt outside the repository, removed at the end).
+global fbuf uchar 4194304
+global eb uchar 4194304
+global hexo uchar 64
+global ob uchar 1048576
+global pk uchar 8192
+global omc uchar 4096
+global pa uchar 4096
+global pb uchar 4096
+global cb uchar 4096
+global gv ulong 16
+const OMN ulong 1
+const PKN ulong 2
+const PAN ulong 3
+const PBN ulong 4
+const FAILS ulong 5
+const CASES ulong 6
+const ON ulong 7
+const CBN ulong 8
+const FCAP ulong 4194304
+note SHA-256 (FIPS 180-4) of fbuf[0..n), digest as 64 lowercase hex bytes in hexo[0..64).
+note The schedule, round and padding code is copied from omega-mv e5b32567 om/sha256/sha256-om2.om
+note (Apache-2.0), changed only to read the message from the global fbuf instead of an unsized view.
+fn kinit k edit uint 64 to void
+put k 0 0x428a2f98
+put k 1 0x71374491
+put k 2 0xb5c0fbcf
+put k 3 0xe9b5dba5
+put k 4 0x3956c25b
+put k 5 0x59f111f1
+put k 6 0x923f82a4
+put k 7 0xab1c5ed5
+put k 8 0xd807aa98
+put k 9 0x12835b01
+put k 10 0x243185be
+put k 11 0x550c7dc3
+put k 12 0x72be5d74
+put k 13 0x80deb1fe
+put k 14 0x9bdc06a7
+put k 15 0xc19bf174
+put k 16 0xe49b69c1
+put k 17 0xefbe4786
+put k 18 0x0fc19dc6
+put k 19 0x240ca1cc
+put k 20 0x2de92c6f
+put k 21 0x4a7484aa
+put k 22 0x5cb0a9dc
+put k 23 0x76f988da
+put k 24 0x983e5152
+put k 25 0xa831c66d
+put k 26 0xb00327c8
+put k 27 0xbf597fc7
+put k 28 0xc6e00bf3
+put k 29 0xd5a79147
+put k 30 0x06ca6351
+put k 31 0x14292967
+put k 32 0x27b70a85
+put k 33 0x2e1b2138
+put k 34 0x4d2c6dfc
+put k 35 0x53380d13
+put k 36 0x650a7354
+put k 37 0x766a0abb
+put k 38 0x81c2c92e
+put k 39 0x92722c85
+put k 40 0xa2bfe8a1
+put k 41 0xa81a664b
+put k 42 0xc24b8b70
+put k 43 0xc76c51a3
+put k 44 0xd192e819
+put k 45 0xd6990624
+put k 46 0xf40e3585
+put k 47 0x106aa070
+put k 48 0x19a4c116
+put k 49 0x1e376c08
+put k 50 0x2748774c
+put k 51 0x34b0bcb5
+put k 52 0x391c0cb3
+put k 53 0x4ed8aa4a
+put k 54 0x5b9cca4f
+put k 55 0x682e6ff3
+put k 56 0x748f82ee
+put k 57 0x78a5636f
+put k 58 0x84c87814
+put k 59 0x8cc70208
+put k 60 0x90befffa
+put k 61 0xa4506ceb
+put k 62 0xbef9a3f7
+put k 63 0xc67178f2
+end
+fn iv s edit uint 8 to void
+put s 0 0x6a09e667
+put s 1 0xbb67ae85
+put s 2 0x3c6ef372
+put s 3 0xa54ff53a
+put s 4 0x510e527f
+put s 5 0x9b05688c
+put s 6 0x1f83d9ab
+put s 7 0x5be0cd19
+end
+fn sched w edit uint 64 o ulong to void
+q = ulong 0
+x = uint 0
+y = uint 0
+for i ulong 16 unroll
+q = add o mul i 4
+x = uint get fbuf q
+x = or shl x 8 uint get fbuf add q 1
+x = or shl x 8 uint get fbuf add q 2
+put w i or shl x 8 uint get fbuf add q 3
+end
+for i ulong 48 unroll
+x = get w add i 1
+y = get w add i 14
+x = add add get w i get w add i 9 xor xor rotr x 7 rotr x 18 shr x 3
+put w add i 16 add x xor xor rotr y 17 rotr y 19 shr y 10
+end
+end
+fn schedp w edit uint 64 p view uchar 128 o ulong to void
+q = ulong 0
+x = uint 0
+y = uint 0
+for i ulong 16 unroll
+q = add o mul i 4
+x = uint get p q
+x = or shl x 8 uint get p add q 1
+x = or shl x 8 uint get p add q 2
+put w i or shl x 8 uint get p add q 3
+end
+for i ulong 48 unroll
+x = get w add i 1
+y = get w add i 14
+x = add add get w i get w add i 9 xor xor rotr x 7 rotr x 18 shr x 3
+put w add i 16 add x xor xor rotr y 17 rotr y 19 shr y 10
+end
+end
+fn rounds s edit uint 8 w view uint 64 kt view uint 64 to void
+a = get s 0
+b = get s 1
+c = get s 2
+d = get s 3
+e = get s 4
+f = get s 5
+g = get s 6
+h = get s 7
+t = uint 0
+for i ulong 64 unroll
+h = add h get kt i
+h = add h get w i
+t = xor rotr e 6 rotr e 11
+t = xor t rotr e 25
+h = add h t
+h = add h xor g and e xor f g
+d = add d h
+t = xor rotr a 2 rotr a 13
+t = xor t rotr a 22
+h = add h t
+t = and c or a b
+h = add h or and a b t
+t = h
+h = g
+g = f
+f = e
+e = d
+d = c
+c = b
+b = a
+a = t
+end
+put s 0 add get s 0 a
+put s 1 add get s 1 b
+put s 2 add get s 2 c
+put s 3 add get s 3 d
+put s 4 add get s 4 e
+put s 5 add get s 5 f
+put s 6 add get s 6 g
+put s 7 add get s 7 h
+end
+text hexd "0123456789abcdef"
+fn hexout s view uint 8 to void
+for i ulong 8
+v = get s i
+for j2 ulong 8
+sh = sub uint 28 mul uint j2 4
+d = ulong and shr v sh 15
+q = add mul i 8 j2
+put hexo q get hexd d
+end
+end
+end
+fn tailblk s edit uint 8 w edit uint 64 kt view uint 64 n ulong to void
+p = new uchar 128 0
+off = shl shr n 6 6
+k = sub n off
+for i ulong k
+put p i get fbuf add off i
+end
+put p k 0x80
+e = ulong 64
+if ge k 56
+e = 128
+end
+bits = shl n 3
+for i ulong 8 unroll
+put p sub e add i 1 uchar and shr bits mul i 8 0xff
+end
+schedp w view p 0
+rounds s view w kt
+if eq e 128
+schedp w view p 64
+rounds s view w kt
+end
+end
+fn shafbuf n ulong to void
+s = new uint 8 0
+w = new uint 64 0
+kt = new uint 64 0
+kinit kt
+iv s
+nbl = shr n 6
+j = ulong 0
+while lt j nbl bound 999999
+sched w shl j 6
+rounds s view w view kt
+j = add j 1
+end
+tailblk s w view kt n
+hexout view s
+end
+text tline "\n"
+fn say t view uchar * to void
+w = write 1 t 0 len t
+end
+fn sayn v ulong to void
+d = new uchar 24 0
+x = v
+k = ulong 0
+go = true
+while go bound 30
+put d k uchar add 48 rem x 10
+k = add k 1
+x = div x 10
+go = gt x 0
+end
+while gt k 0 bound 30
+k = sub k 1
+w = write 1 d k 1
+end
+end
+fn pab b uchar to void
+k = get gv PAN
+put pa k b
+put gv PAN add k 1
+end
+fn pat t view uchar * to void
+for i ulong len t
+pab get t i
+end
+end
+fn setpa t view uchar * to void
+put gv PAN 0
+pat t
+end
+fn pbcopy to void
+k = get gv PAN
+for i ulong k
+put pb i get pa i
+end
+put gv PBN k
+end
+fn pkstart to void
+put pk 0 0
+put pk 1 0
+put gv PKN 2
+end
+fn pkb b uchar to void
+k = get gv PKN
+put pk k b
+put gv PKN add k 1
+end
+fn pkcnt to void
+c = add ulong get pk 0 shl ulong get pk 1 8
+c = add c 1
+put pk 0 uchar and c 255
+put pk 1 uchar shr c 8
+end
+fn pkt t view uchar * to void
+pkcnt
+n = len t
+pkb uchar and n 255
+pkb uchar shr n 8
+for i ulong n
+pkb get t i
+end
+end
+note pkfb: append fbuf o..o+n as one argument
+fn pkfb o ulong n ulong to void
+pkcnt
+pkb uchar and n 255
+pkb uchar shr n 8
+for i ulong n
+pkb get eb add o i
+end
+end
+fn pkpa to void
+pkcnt
+n = get gv PAN
+pkb uchar and n 255
+pkb uchar shr n 8
+for i ulong n
+pkb get pa i
+end
+end
+fn pkbin which ulong to void
+pkcnt
+n = get gv OMN
+if eq which 1
+n = get gv CBN
+end
+pkb uchar and n 255
+pkb uchar shr n 8
+for i ulong n
+if eq which 1
+pkb get cb i
+else
+pkb get omc i
+end
+end
+end
+fn rdpa to long
+fd = fopen pa 0 get gv PAN 0 0
+if lt fd 0
+ret fd
+end
+n = ulong 0
+go = true
+while go bound 999999
+r = read int fd fbuf n sub FCAP n
+if le r 0
+go = false
+else
+n = add n ulong r
+end
+if eq n FCAP
+go = false
+end
+end
+c = fclose int fd
+ret long n
+end
+fn wrpa n ulong to bool
+fd = fopen pa 0 get gv PAN 577 420
+if lt fd 0
+ret false
+end
+o = ulong 0
+while lt o n bound 999999
+w = write int fd eb o sub n o
+if le w 0
+c = fclose int fd
+ret false
+end
+o = add o ulong w
+end
+c2 = fclose int fd
+ret true
+end
+fn waitst pid long to long
+st = new uchar 8 0
+r = waitpid int pid st 0 8 0
+if lt r 0
+ret -1
+end
+s = ulong get st 0
+if ne and s 127 0
+ret long add 1000 and s 127
+end
+ret long get st 1
+end
+note spawn pk with stdin from pb (/dev/null when PBN is 0), stdout and stderr merged into pa
+text tnull "/dev/null"
+fn spawn to long
+pid = fork
+if lt pid 0
+ret -1
+end
+if eq pid 0
+i = int 0
+if eq get gv PBN 0
+i = int fopen tnull 0 len tnull 0 0
+else
+i = int fopen pb 0 get gv PBN 0 0
+end
+o = int fopen pa 0 get gv PAN 577 493
+if or lt i 0 lt o 0
+exit 120
+end
+d0 = dupfd i 0 0
+d1 = dupfd o 1 0
+d2 = dupfd o 2 0
+x = execprog pk 0 get gv PKN
+exit 121
+end
+ret waitst pid
+end
+text tout "build/claimcheck-tests/out"
+note run pk; the merged output is read into ob (ON bytes)
+fn runcase to long
+setpa tout
+rc = spawn
+n = rdpa
+put gv ON 0
+if ge n 0
+for i ulong ulong n
+put ob i get fbuf i
+end
+put gv ON ulong n
+end
+ret rc
+end
+fn obeq s ulong o ulong m ulong to bool
+for i ulong m
+if ne get ob add s i get eb add o i
+ret false
+end
+end
+ret true
+end
+note hasline: eb o..o+m is a whole line of ob
+fn hasline o ulong m ulong to bool
+n = get gv ON
+if lt n add m 1
+ret false
+end
+s = ulong 0
+while le s sub n add m 1 bound 999999
+st = eq s 0
+if not st
+st = eq get ob sub s 1 10
+end
+if st
+if eq get ob add s m 10
+if obeq s o m
+ret true
+end
+end
+end
+s = add s 1
+end
+ret false
+end
+text tpass "PASS "
+text tfailc "FAIL "
+text trc " (rc="
+text tgot " got rc="
+text tclose ")\n"
+fn verdict ok bool no ulong nn ulong rc long to void
+put gv CASES add get gv CASES 1
+if ok
+say tpass
+else
+say tfailc
+put gv FAILS add get gv FAILS 1
+end
+w = write 1 eb no nn
+if ok
+say trc
+else
+say tgot
+end
+v = ulong rc
+if lt rc 0
+v = 999
+end
+sayn v
+say tclose
+end
+note list fields: fld returns the end of the field starting at o in eb (tab or newline)
+fn fld o ulong to ulong
+e = o
+while and ne get eb e 9 ne get eb e 10 bound 999999
+e = add e 1
+end
+ret e
+end
+fn num o ulong e ulong to long
+v = long 0
+for i ulong sub e o
+v = add mul v 10 long sub get eb add o i 48
+end
+ret v
+end
+fn ldtext t view uchar * to ulong
+for i ulong len t
+put eb i get t i
+end
+ret len t
+end
+text tdash "-"
+fn isdash o ulong e ulong to bool
+ret and eq sub e o 1 eq get eb o 45
+end
+note one table case starting at o of the list in eb; returns the next record offset
+fn tcase o ulong which ulong to ulong
+e1 = fld o
+e2 = fld add e1 1
+e3 = fld add e2 1
+e4 = fld add e3 1
+e5 = fld add e4 1
+want = num add e1 1 e2
+pkstart
+pkbin which
+pkfb add e2 1 sub sub e3 e2 1
+if not isdash add e3 1 e4
+pkfb add e3 1 sub sub e4 e3 1
+end
+put gv PBN 0
+rc = runcase
+ok = and eq rc want hasline add e4 1 sub sub e5 e4 1
+verdict ok o sub e1 o rc
+ret add e5 1
+end
+text tbin "build/claimcheck"
+text tjudge "judge"
+text tstr "tests/fixtures/claimcheck/streams/"
+text ttxt ".txt"
+fn jcase o ulong to ulong
+e1 = fld o
+e2 = fld add e1 1
+e3 = fld add e2 1
+want = num add e1 1 e2
+put gv PAN 0
+pat tstr
+for i ulong sub e1 o
+pab get eb add o i
+end
+pat ttxt
+pbcopy
+pkstart
+pkbin 1
+pkt tjudge
+rc = runcase
+ok = eq rc want
+if isdash add e2 1 e3
+ok = and ok eq get gv ON 0
+else
+ok = and ok hasline add e2 1 sub sub e3 e2 1
+end
+verdict ok o sub e1 o rc
+ret add e3 1
+end
+text tcases "good-prep\t0\tprep\ttests/fixtures/claimcheck/table.tsv\tCLAIMCHECK PASS rows=3 checked=4 not_run=1 unsupported=0 external=1 fixed=0 gates=4 gates_open=0\ngood-tag\t0\ttag\ttests/fixtures/claimcheck/table.tsv\tTAG-READY yes\nreceipt-text-mismatch\t1\tprep\ttests/fixtures/claimcheck/cases/expect.tsv\tBAD C1 C mismatch\ndocument-line-moved\t1\tprep\ttests/fixtures/claimcheck/cases/docline.tsv\tBAD C1 D mismatch\nreceipt-line-past-end\t1\tprep\ttests/fixtures/claimcheck/cases/pastend.tsv\tBAD C1 C missing\nreceipt-file-missing\t1\tprep\ttests/fixtures/claimcheck/cases/missing.tsv\tBAD C1 C missing\nsupported-without-receipt\t1\tprep\ttests/fixtures/claimcheck/cases/nocite.tsv\tBAD C1 C nocite\nrow-without-document\t1\tprep\ttests/fixtures/claimcheck/cases/nodoc.tsv\tBAD C1 D nodoc\ncited-dash-expect\t1\tprep\ttests/fixtures/claimcheck/cases/dashexpect.tsv\tBAD C1 C noexpect\nunknown-status\t1\tprep\ttests/fixtures/claimcheck/cases/status.tsv\tBAD C1 D status\npath-escape-refused\t1\tprep\ttests/fixtures/claimcheck/cases/escape.tsv\tBAD C1 C missing\nnon-numeric-line\t1\tprep\ttests/fixtures/claimcheck/cases/nonnum.tsv\tBAD C1 C missing\nsymlink-inside-accepted\t0\tprep\ttests/fixtures/claimcheck/cases/symlinkin.tsv\tCLAIMCHECK PASS rows=3 checked=4 not_run=1 unsupported=0 external=1 fixed=0 gates=4 gates_open=0\nsymlink-outside-refused\t1\tprep\ttests/fixtures/claimcheck/cases/symlink.tsv\tBAD C1 C missing\nunsupported-prep\t0\tprep\ttests/fixtures/claimcheck/cases/unsup.tsv\tTAG-READY no\nunsupported-tag\t3\ttag\ttests/fixtures/claimcheck/cases/unsup.tsv\tTAG-READY no\ngate-open-tag\t3\ttag\ttests/fixtures/claimcheck/cases/gate.tsv\tGATE-OPEN G1 tests/fixtures/claimcheck/gate-absent.txt\ngate-directory-refused\t3\ttag\ttests/fixtures/claimcheck/cases/gatedir.tsv\tGATE-OPEN G1 tests/fixtures/claimcheck\ngate-absolute-refused\t3\ttag\ttests/fixtures/claimcheck/cases/gateabs.tsv\tGATE-OPEN G1 /bin/sh\ngate-traversal-refused\t3\ttag\ttests/fixtures/claimcheck/cases/gatetrav.tsv\tGATE-OPEN G1 tests/../tests/fixtures/claimcheck/gate.txt\nrequired-gate-row-absent\t3\ttag\ttests/fixtures/claimcheck/cases/gatemissingrow.tsv\tGATE-OPEN G4 (no GATE row in the table)\ngate-id-repeated\t4\tprep\ttests/fixtures/claimcheck/cases/gaterepeat.tsv\ttests/fixtures/claimcheck/cases/gaterepeat.tsv: line 6: gate G1 repeated\ngate-id-combined\t4\ttag\ttests/fixtures/claimcheck/cases/gatecombined.tsv\ttests/fixtures/claimcheck/cases/gatecombined.tsv: line 5: id is not one token\nmalformed-table\t4\tprep\ttests/fixtures/claimcheck/cases/malformed.tsv\ttests/fixtures/claimcheck/cases/malformed.tsv: line 1: 2 fields, want 6\nempty-field\t4\tprep\ttests/fixtures/claimcheck/cases/emptyfield.tsv\ttests/fixtures/claimcheck/cases/emptyfield.tsv: line 2: field 4 empty\nno-claim-rows\t4\tprep\ttests/fixtures/claimcheck/cases/noclaims.tsv\ttests/fixtures/claimcheck/cases/noclaims.tsv: no claim rows\nunterminated-table\t4\ttag\ttests/fixtures/claimcheck/cases/unterminated.tsv\ttests/fixtures/claimcheck/cases/unterminated.tsv: last line has no newline\ncomment-lines-skipped\t0\ttag\ttests/fixtures/claimcheck/cases/comment.tsv\tTAG-READY yes\ncite-without-line-number\t1\tprep\ttests/fixtures/claimcheck/cases/nocolon.tsv\tBAD C1 C missing\nline-number-leading-zero\t0\tprep\ttests/fixtures/claimcheck/cases/leadzero.tsv\tCLAIMCHECK PASS rows=3 checked=4 not_run=1 unsupported=0 external=1 fixed=0 gates=4 gates_open=0\nline-number-zero\t1\tprep\ttests/fixtures/claimcheck/cases/linezero.tsv\tBAD C1 C missing\nline-number-overflow\t1\tprep\ttests/fixtures/claimcheck/cases/hugeline.tsv\tBAD C1 C missing\ncarriage-return-kept\t1\tprep\ttests/fixtures/claimcheck/cases/crlf.tsv\tBAD C1 C mismatch\nwrong-receipt-line\t1\tprep\ttests/fixtures/claimcheck/cases/lastline.tsv\tBAD C1 C mismatch\ndot-slash-path\t0\tprep\ttests/fixtures/claimcheck/cases/dotslash.tsv\tCLAIMCHECK PASS rows=3 checked=4 not_run=1 unsupported=0 external=1 fixed=0 gates=4 gates_open=0\ndotdot-final-component\t1\tprep\ttests/fixtures/claimcheck/cases/dotdotend.tsv\tBAD C1 C missing\nempty-line\t4\tprep\ttests/fixtures/claimcheck/cases/emptyline.tsv\ttests/fixtures/claimcheck/cases/emptyline.tsv: line 9: 0 fields, want 6\nevery-shape-error-reported\t4\tprep\ttests/fixtures/claimcheck/cases/multierr.tsv\ttests/fixtures/claimcheck/cases/multierr.tsv: line 4: gate C9 repeated\nempty-table\t4\tprep\ttests/fixtures/claimcheck/cases/empty.tsv\ttests/fixtures/claimcheck/cases/empty.tsv: no claim rows\ntable-missing\t2\tprep\ttests/fixtures/claimcheck/cases/nonexistent.tsv\tclaims table missing: tests/fixtures/claimcheck/cases/nonexistent.tsv\ntable-directory\t2\ttag\ttests/fixtures/claimcheck\tclaims table missing: tests/fixtures/claimcheck\nunknown-mode\t2\tbogus\t-\tusage: claimcheck [prep|tag] [TABLE]   (run from the repository root; claimcheck judge reads a record stream)\n"
+text tjcases "judge-no-mode\t4\t-\njudge-mode-repeated\t4\t-\njudge-mode-unknown\t4\t-\njudge-mode-missing\t4\t-\njudge-short-record\t4\t-\njudge-unknown-side\t4\t-\njudge-unknown-found\t4\t-\njudge-short-gate\t4\t-\njudge-no-claim-rows\t4\t-\njudge-unterminated\t4\t-\njudge-document-without-receipt\t4\t-\njudge-receipt-without-document\t4\t-\njudge-receipt-other-id\t4\t-\njudge-gate-inside-pair\t4\t-\nwell-formed\t0\tTAG-READY yes\nbad-mismatch\t1\tBAD C1 D mismatch\n"
+fn allcases to void
+n = ldtext tcases
+o = ulong 0
+while lt o n bound 1000
+o = tcase o 1
+end
+n2 = ldtext tjcases
+o2 = ulong 0
+while lt o2 n2 bound 1000
+o2 = jcase o2
+end
+end
+note ---- mutant: one line of tools/claimcheck.om replaced, compiled to build/claimcheck-tests/mutant ----
+text tsrc "tools/claimcheck.om"
+text tma "\nif has 5 6\n"
+text tmb "\nif ge get fl 6 0\n"
+text tmsrc "build/claimcheck-tests/mutant.om"
+text tmbin "build/claimcheck-tests/mutant"
+text tmcase "judge-mutant-accepts-mismatch\t0\tprep\ttests/fixtures/claimcheck/cases/expect.tsv\tCLAIMCHECK PASS rows=3 checked=4 not_run=1 unsupported=0 external=1 fixed=0 gates=4 gates_open=0\n"
+fn matchat s ulong to bool
+for i ulong len tma
+if ne get fbuf add s i get tma i
+ret false
+end
+end
+ret true
+end
+note mutate: fbuf 0..n with tma replaced by tmb (exactly one occurrence) into eb; its length, 0 if not one
+fn mutate n ulong to ulong
+hits = ulong 0
+o = ulong 0
+s = ulong 0
+while lt s n bound 999999
+if and le add s len tma n matchat s
+hits = add hits 1
+for i ulong len tmb
+put eb add o i get tmb i
+end
+o = add o len tmb
+s = add s len tma
+else
+put eb o get fbuf s
+o = add o 1
+s = add s 1
+end
+end
+if ne hits 1
+ret 0
+end
+ret o
+end
+fn compile to bool
+pkstart
+pkbin 0
+rc = spawn
+ret eq rc 0
+end
+fn setcb to void
+k = get gv PAN
+for i ulong k
+put cb i get pa i
+end
+put gv CBN k
+end
+fn mutant to bool
+setpa tsrc
+n = rdpa
+if le n 0
+ret false
+end
+m = mutate ulong n
+if eq m 0
+ret false
+end
+setpa tmsrc
+if not wrpa m
+ret false
+end
+pbcopy
+setpa tmbin
+if not compile
+ret false
+end
+setcb
+n2 = ldtext tmcase
+o = tcase 0 1
+ret true
+end
+note ---- setup ----
+text tbuild "build"
+text tw "build/claimcheck-tests"
+text tinl "build/claimcheck-tests/inside-link"
+text tint "../../tests/fixtures/claimcheck/receipt.log"
+text toutl "build/claimcheck-tests/outside-link"
+text toutf "/tmp/omega-bridge-claimcheck-outside"
+text toutc "PASS 7 of 7\n"
+fn mklink tgt view uchar * lnk view uchar * to bool
+setpa lnk
+u = unlink pa 0 get gv PAN
+pkstart
+pkt tgt
+pkt lnk
+r = symlnk pk 0 get gv PKN
+ret ge r 0
+end
+fn setup to bool
+setpa tbuild
+m = makedir pa 0 get gv PAN 493
+setpa tw
+m2 = makedir pa 0 get gv PAN 493
+setpa toutf
+k = ldtext toutc
+if not wrpa k
+ret false
+end
+ret and mklink tint tinl mklink toutf toutl
+end
+text tusage "usage: claimcheck_test OMC   (run from the repository root)\n"
+text tpin "2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f"
+text twrong "claimcheck_test: omc sha256 is not the seeded omega-mv e5b32567 compiler 2c824805\n"
+text tsetup "claimcheck_test: setup failed: "
+text tssym "scratch directory or symlink fixtures\n"
+text tscomp "compiling tools/claimcheck.om\n"
+text tsmut "building the judge mutant\n"
+text tsum1 "claimcheck cases="
+text tsum2 " failures="
+text tsum3 " RC="
+fn omcok to bool
+put gv PAN 0
+k = get gv OMN
+for i ulong k
+pab get omc i
+end
+n = rdpa
+if lt n 0
+ret false
+end
+shafbuf ulong n
+for i ulong 64
+if ne get hexo i get tpin i
+ret false
+end
+end
+ret true
+end
+fn setupfail t view uchar * to int
+say tsetup
+say t
+ret 2
+end
+fn main to int
+if ne argcnt 2
+w = write 2 tusage 0 len tusage
+ret 2
+end
+r = argread 1 omc 0 4096
+if le r 0
+w2 = write 2 tusage 0 len tusage
+ret 2
+end
+put gv OMN ulong r
+if not omcok
+say twrong
+ret 65
+end
+if not setup
+ret setupfail tssym
+end
+setpa tsrc
+pbcopy
+setpa tbin
+if not compile
+ret setupfail tscomp
+end
+setcb
+put gv PBN 0
+allcases
+if not mutant
+ret setupfail tsmut
+end
+setpa toutf
+u = unlink pa 0 get gv PAN
+say tsum1
+sayn get gv CASES
+say tsum2
+f = get gv FAILS
+sayn f
+say tsum3
+if eq f 0
+sayn 0
+say tline
+ret 0
+end
+sayn 1
+say tline
+ret 1
+end
