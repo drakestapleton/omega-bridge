@@ -56,6 +56,11 @@ jobs:
           python3 tests/seeded_float.py
           python3 tests/seeded_views.py
           python3 tests/seeded_runtime_views.py
+      - name: Device-window evidence directory is created once (CPU only, no GPU, no spark-window)
+        run: |
+          "$OMEGA_SEEDED_OMC" < tests/device-window/race.om > "$RUNNER_TEMP/race"
+          chmod +x "$RUNNER_TEMP/race"
+          "$RUNNER_TEMP/race" tools/run-device-window.sh "$RUNNER_TEMP/race-scratch" 50
       - name: Actual scalar roots, checked hosted ABI and import-free controls
         run: python3 tests/freest.py
       - name: Import-free checked borrowed views, hosted differential and emitter mutants

@@ -1,0 +1,5 @@
+LOAD cuModuleLoadDataEx -> 0 no error
+LOAD error_log=""
+LOAD info_log=""
+LOAD cuModuleGetFunction(omega_matmul_bf16) -> 0 no error
+cubin=/home/drakestapleton/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/matmul-16x16x8.cubin fn=omega_matmul_bf16 M=16 K=16 N=8 worst_abs=0 bad=0 untouched=0 window=20261107T030848Z-b5d44f

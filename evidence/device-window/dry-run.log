@@ -1,0 +1,59 @@
+# host spark-b87b 2026-11-06T20:28:14Z head 64f76a5698b1afd9004ffa484c0017f243b08d01 script sha256 02377643308615bb3bf45abb12c85259639ef37c559f7619bdc3d48198f36fb1
+# inputs built CPU-only (not executed): CUDApp b774723f537cec16a359fe082b8100317a5b5490 make cubin-probe -> cubin_probe sha256 866cd6036db958092a7715e16fba899af7a309e75d93534c7c658a663506ee83; make CC="gcc -fPIC" OUT_DIR=build-pic libomega_gpu + attach/torch/build.sh -> libcudapp_attach.so sha256 9ab55c775184ba78cecc5a0549703b974423a06dc6058513c0743b556a23c3c7 (outside repo, not committed)
+# CPU timing: CUDA_VISIBLE_DEVICES= sh conformance/run.sh (no --device) rc=0 CONFORMANCE HARNESS PASS, 39.46 s wall; host diagnostic only, not a device timing
+## 1 dry-run: CUDA_VISIBLE_DEVICES= CUDAPP=<CUDApp clone> CUDAPP_TORCH_LIB=<built .so> sh tools/run-device-window.sh --ledger DRYRUN-DRA105 --dry-run
+DRY-RUN ledger=DRYRUN-DRA105 window=maxinterop-device-DRYRUN-DRA105 pairs=5 out=evidence/device-window/DRYRUN-DRA105
+WOULD: spark-window open maxinterop-device-DRYRUN-DRA105 --ledger DRYRUN-DRA105 --gb10 shared --quiet none --lease 10
+PLAN 01-cubin-matmul: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/cubin_probe /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 02-cubin-gqa: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/cubin_probe /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/attention-hd128-gqa8.cubin omega_gqa_attention_causal 2 8 1
+PLAN 03-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 04-pair1-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 05-pair2-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 06-pair3-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 07-pair4-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 08-pair5-conformance-device: spark-window run /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh --device
+PLAN 09-torch-cudapp: spark-window run env CUDAPP_TORCH_LIB=/home/drakestapleton/work/hive/BridgeCompiler/W105Window/artifacts/libcudapp_attach.so PYTHONPATH=/home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/attach/torch python3 /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/attach/torch/test_cudapp_torch.py /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/evidence/device-window/DRYRUN-DRA105/torch-receipt.json
+INPUTS
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/cubin_probe
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/attention-hd128-gqa8.cubin
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/max_runner.py
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/attach/torch/test_cudapp_torch.py
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/artifacts/libcudapp_attach.so
+OK      /home/drakestapleton/workspace/maxinterop/venv/bin/python
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/libomega_gpu.a
+ROWS 9 (2 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN PASS: plan complete, no device opened
+rc=0
+## 2 negative: missing --ledger
+REFUSE: no ledger id; usage: run-device-window.sh --ledger ID [--dry-run] [--pairs N]
+rc=2
+## 3 negative: visible-device simulation CUDA_VISIBLE_DEVICES=0 (env only; no device opened)
+REFUSE: dry-run requires CUDA_VISIBLE_DEVICES set and empty (got '0')
+rc=3
+## 4 negative: CUDA_VISIBLE_DEVICES unset
+REFUSE: dry-run requires CUDA_VISIBLE_DEVICES set and empty (got 'unset')
+rc=3
+## 5 negative: --pairs 4
+REFUSE: --pairs 4 < 5
+rc=2
+## 6 negative: torch lib absent (default CUDAPP_TORCH_LIB path)
+DRY-RUN ledger=DRYRUN-DRA105 window=maxinterop-device-DRYRUN-DRA105 pairs=5 out=evidence/device-window/DRYRUN-DRA105
+WOULD: spark-window open maxinterop-device-DRYRUN-DRA105 --ledger DRYRUN-DRA105 --gb10 shared --quiet none --lease 10
+INPUTS
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/cubin_probe
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/evidence/MAX-INTEROP/68/attention-hd128-gqa8.cubin
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/run.sh
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/conformance/max_runner.py
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/attach/torch/test_cudapp_torch.py
+MISSING /home/drakestapleton/work/hive/BridgeCompiler/W105Window/omega-bridge/attach/torch/libcudapp_attach.so
+OK      /home/drakestapleton/workspace/maxinterop/venv/bin/python
+OK      /home/drakestapleton/work/hive/BridgeCompiler/W105Window/cudapp/build/libomega_gpu.a
+ROWS 9 (2 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN INCOMPLETE: build missing inputs before the window
+rc=1
+## 7 evidence dir not created by dry-run
+ls: cannot access 'evidence/device-window/DRYRUN-DRA105': No such file or directory
+rc=2

@@ -1,0 +1,1 @@
+FAIL cuCtxCreate(&ctx, &cparams, 0, dev) -> 2 out of memory

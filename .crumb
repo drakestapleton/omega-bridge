@@ -58,20 +58,20 @@
         },
         {
           "digest": "7e92c8db0109ce936e359caa8053f020410ab1e3069b385dba39fb9aae820653",
-          "last_commit": "f072eef",
+          "last_commit": "882e3c0",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
       "children_root": "sha256:597042075a340681491a693fbc06b51838d998c45782a3a268f5a6e5c31871e9",
-      "compiled_at": "2026-11-07T08:03:31Z",
+      "compiled_at": "2026-11-07T11:02:41Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:c7447345a57635a749bf85db8e9c51fdaf176b2bea324f9b540f2c7ac7cd0f92",
-      "evidence_files": 621,
-      "evidence_root": "sha256:88d4d131b43fedf2de5b0fbb94bbcd1cf9a59ebbb8e6ddd9a18fe953ebdbbb21",
-      "files": 1024,
-      "generated_at_commit": "f072eef56f701f3c0ad9c5525e51ab671aada0d9",
-      "source_tree": "sha256:a11f1bf0c0c440819bc509983c04652a228c81128e51041118abf8e443d3d56a"
+      "digest": "sha256:5345dee06ce5640ac9a9b3197c93918ab019cddc33794e56283bb3f322cace88",
+      "evidence_files": 832,
+      "evidence_root": "sha256:112106505ae9bb5b46d796cfc6965419ac7e0d5821798a8119c947fe675283f9",
+      "files": 1237,
+      "generated_at_commit": "882e3c061723205fbaf34c8a949e1be3451ac9e7",
+      "source_tree": "sha256:41aac190f7b980d17c2a11d17816ec0e2effb55481f2e497dc3905de424e1536"
     }
   },
   "name": "BridgeHostAienX86",
