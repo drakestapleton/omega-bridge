@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-07T09:37:09Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:a3b61349d484efaeb351a54b1e5170f1323ba9cb14636ccebecd3045deab86bb",
+      "evidence_files": 0,
+      "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 11,
+      "generated_at_commit": "8bfb307bc6a6e81f0724fe2d7f6de30a62ba046c",
+      "source_tree": "sha256:79b7d069d460c293a4a6177a7f6f7e013ccc336da94ce406fcdae21018dcef8a"
+    }
+  },
+  "layer": "tests",
+  "name": "cabi-1-gate",
+  "purpose": "Seeded Omega gate for the cabi-1 C ABI library emitter; cc, nm, readelf and caller.c are test-only ORACLE tools",
+  "schema_version": "1.0.0"
+}

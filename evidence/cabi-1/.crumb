@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "generated": {
+      "children": [],
+      "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compiled_at": "2026-11-07T09:50:08Z",
+      "compiler": "crumb-compile/1",
+      "digest": "sha256:25801afc2c1de93f6b5d4a5c59a8bd9260279161abacef5ee5e9cfc25fcafc8b",
+      "evidence_files": 17,
+      "evidence_root": "sha256:fc288c713e5a6d43772d36a08308c2eee748b92e88efb4b5109109c85628061a",
+      "files": 17,
+      "generated_at_commit": "d8174eddf953ad53e16f19eb5841459df99e24bb",
+      "source_tree": "sha256:83ae588b0bbeb32fe4a4c1be4a91fde54f03e0bb0414a7ccdb6365184e18675f"
+    }
+  },
+  "layer": "evidence",
+  "name": "cabi-1-evidence",
+  "purpose": "Fresh-clone gate, regression and negative-control logs for the cabi-1 C ABI library emitter (omega-bridge#83)",
+  "schema_version": "1.0.0"
+}

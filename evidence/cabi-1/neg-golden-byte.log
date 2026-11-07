@@ -1,0 +1,3 @@
+PASS generated C, header and version map: deterministic, provenance line and golden bytes
+CABI GATE FAIL: exported wrapper equals its golden
+rc=1

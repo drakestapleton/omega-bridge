@@ -3,10 +3,16 @@
     "generated": {
       "children": [
         {
-          "digest": "d491916ad163c4b3783bbaf3e9a74ae9e84a5fc527fee36a256909cb57b5a9f8",
+          "digest": "f210812237040ce7370f5bfee47ec98f3eacd636f95ee027b497548e202ca333",
           "last_commit": "f072eef",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
+        },
+        {
+          "digest": "25801afc2c1de93f6b5d4a5c59a8bd9260279161abacef5ee5e9cfc25fcafc8b",
+          "last_commit": "",
+          "name": "evidence/cabi-1",
+          "purpose": "Fresh-clone gate, regression and negative-control logs for the cabi-1 C ABI library emitter (ome"
         },
         {
           "digest": "7c14a81f63904b84316ff03ec3eb080eb86f108f2d12ae70b01e61880c1edd26",
@@ -39,10 +45,16 @@
           "purpose": "DeepInfer FlopsEstimator floor_prefix/capped_prefix/pairs as an OM-2 Omega unit: differential ha"
         },
         {
-          "digest": "ed236e744dc942696b18451c368100565d5c8b00e1a0696880d54b42249e6e25",
+          "digest": "8c635f378df88344be70c4c5856ecd23f7004b212b892fc3d9bc125d097ae9a5",
           "last_commit": "d90433a",
           "name": "src",
           "purpose": "Seeded native bridge generator and strict compiler pins"
+        },
+        {
+          "digest": "a3b61349d484efaeb351a54b1e5170f1323ba9cb14636ccebecd3045deab86bb",
+          "last_commit": "",
+          "name": "tests/cabi",
+          "purpose": "Seeded Omega gate for the cabi-1 C ABI library emitter; cc, nm, readelf and caller.c are test-on"
         },
         {
           "digest": "3a1409c71ed647da0ae7dae923a033cdc8d6eeaf653a57775d3e460c136ce381",
@@ -63,15 +75,15 @@
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:597042075a340681491a693fbc06b51838d998c45782a3a268f5a6e5c31871e9",
-      "compiled_at": "2026-11-07T11:02:41Z",
+      "children_root": "sha256:4a190cbc2f62d1c943b8df44e79ea291a8bd90d15cbc6f288da64301615b021b",
+      "compiled_at": "2026-11-07T11:38:47Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:5345dee06ce5640ac9a9b3197c93918ab019cddc33794e56283bb3f322cace88",
-      "evidence_files": 832,
-      "evidence_root": "sha256:112106505ae9bb5b46d796cfc6965419ac7e0d5821798a8119c947fe675283f9",
-      "files": 1237,
-      "generated_at_commit": "882e3c061723205fbaf34c8a949e1be3451ac9e7",
-      "source_tree": "sha256:41aac190f7b980d17c2a11d17816ec0e2effb55481f2e497dc3905de424e1536"
+      "digest": "sha256:9642084cbb8dd7b8ec01bda86364d65c057714c7e6ffad5b7fdec83b51a155a5",
+      "evidence_files": 849,
+      "evidence_root": "sha256:c3fd7cd0d7932efccc25c197ad0e4130e0c8398653fa833bbb5d2373efbb443c",
+      "files": 1267,
+      "generated_at_commit": "f9c59e418e27842d968aa8554f678cd0145e9ad5",
+      "source_tree": "sha256:74945d6a120749904aaa10957cc1bbdd4c702651d86e86ef4288054068098ee7"
     }
   },
   "name": "BridgeHostAienX86",

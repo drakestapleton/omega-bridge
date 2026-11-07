@@ -61,6 +61,11 @@ jobs:
           "$OMEGA_SEEDED_OMC" < tests/device-window/race.om > "$RUNNER_TEMP/race"
           chmod +x "$RUNNER_TEMP/race"
           "$RUNNER_TEMP/race" tools/run-device-window.sh "$RUNNER_TEMP/race-scratch" 50
+      - name: C ABI library gate (cabi-1); cc, nm, readelf and caller.c are test-only oracles
+        run: |
+          cat tests/cabi/proc.om tests/cabi/gate.om | "$OMEGA_SEEDED_OMC" > build/cabi-gate
+          chmod +x build/cabi-gate
+          build/cabi-gate
       - name: Actual scalar roots, checked hosted ABI and import-free controls
         run: python3 tests/freest.py
       - name: Import-free checked borrowed views, hosted differential and emitter mutants

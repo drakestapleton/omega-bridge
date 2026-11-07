@@ -1,0 +1,2 @@
+NOT_RUN: set OMEGA_SEEDED_OMC (omega-mv e5b32567 omc), run tools/build.sh, and start from the omega-bridge checkout root
+rc=77

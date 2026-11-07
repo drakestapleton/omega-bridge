@@ -6,7 +6,9 @@ next=0
 runtime=0
 if [ "${1-}" = --runtime-views ]; then runtime=1; shift; fi
 if [ "${1-}" = --float-next ]; then next=1; shift; fi
-case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; *) echo 'usage: tools/bridge-seeded [--runtime-views | --float-next] c|python|h source.om' >&2; exit 64;; esac
+case ${1-} in c) mode=D;; python) mode=Q;; h) mode=H;; lib-c) mode=L;; lib-h) mode=M;; lib-map) mode=V;; *) echo 'usage: tools/bridge-seeded [--runtime-views | --float-next] c|python|h|lib-c|lib-h|lib-map source.om' >&2; exit 64;; esac
+case $mode in L|M|V) lib=1;; *) lib=0;; esac
+[ "$lib" = 0 ] || [ "$next$runtime" = 00 ] || { echo 'library modes use the frozen e5 profile' >&2; exit 24; }
 if [ "$next" = 1 ]; then
   case $mode in D) mode=E;; H) mode=J;; *) echo 'next float profile supports c|h only' >&2; exit 24;; esac
 fi
@@ -34,4 +36,11 @@ trap 'find "$tmp" -type f -delete; rmdir "$tmp"' EXIT HUP INT TERM
 cat "$input" > "$tmp/input.om"
 "$seed" < "$tmp/input.om" > "$tmp/native"
 [ -s "$tmp/native" ] || exit 65
-{ printf '%s' "$mode"; cat "$tmp/input.om"; } | build/bridge
+if [ "$lib" = 1 ]; then
+  # cabi-1 provenance trailer: generator and source digests. src/toc.om recomputes both with its own
+  # SHA-256 (generator bytes on fd 3, source bytes from stdin) and refuses a mismatch with error 52.
+  # Successor: a seeded-Omega driver replaces this shell (ISSUES-TO-FILE.md, bridge-seeded successor).
+  { printf '%s' "$mode"; cat "$tmp/input.om"; printf '\n%s %s\n' "$(sha256sum src/toc.om | cut -d' ' -f1)" "$(sha256sum "$tmp/input.om" | cut -d' ' -f1)"; } | build/bridge 3< src/toc.om
+else
+  { printf '%s' "$mode"; cat "$tmp/input.om"; } | build/bridge
+fi

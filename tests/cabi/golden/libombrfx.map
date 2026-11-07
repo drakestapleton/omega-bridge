@@ -1,0 +1,13 @@
+{
+  global:
+    nvmlDeviceGetCount_v2;
+    nvmlDeviceGetHandleByIndex_v2;
+    nvmlDeviceGetName;
+    nvmlDeviceGetMemoryInfo;
+    nvmlDeviceGetComputeRunningProcesses_v2;
+    nvmlErrorString;
+    ombrFxBump;
+    ombrFxSum;
+  local:
+    *;
+};

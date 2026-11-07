@@ -1,0 +1,4 @@
+usage: tools/bridge-seeded [--runtime-views | --float-next] c|python|h source.om
+cabi gate exec refusal: expected=0 wait[0]=0 wait[1]=64 wait[2]=0 wait[3]=0 exec-pipe=0 exec-byte=0 argv0=/usr/bin/env
+cabi gate refused
+rc=90

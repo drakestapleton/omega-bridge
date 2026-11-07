@@ -1,0 +1,12 @@
+diff --git a/src/toc.om b/src/toc.om
+index 002975c..0b9eabe 100644
+--- a/src/toc.om
++++ b/src/toc.om
+@@ -6925,7 +6925,6 @@ end
+ if ne get ng 0 0
+ fail 51
+ end
+-ab_provsum
+ ab_scan
+ ab_resolve
+ end

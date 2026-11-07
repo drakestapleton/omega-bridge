@@ -192,6 +192,81 @@ checks all 512 literal/oracle rows copied from that exact compiler revision
 and compiler-side fixpoint, seed/host gate and exact-oracle mutants are recorded
 in omega-mv #1049. Neither PR is merged or deployed.
 
+### C ABI library mode (cabi-1, omega-bridge#83)
+
+`OMEGA_SEEDED_OMC=/path/to/e5b32567/omc tools/bridge-seeded lib-c|lib-h|lib-map unit.om`
+lowers one seeded Omega unit into a C shared library: `lib-c` emits the library C
+(the unit's functions, the runtime and one exported wrapper per declared symbol),
+`lib-h` the public header and `lib-map` the GNU ld version script (declared exports
+global, everything else local). Library modes use the frozen e5 profile only;
+`--float-next` and `--runtime-views` with a library mode exit 24. The pinned seed
+compiler checks the whole unit first, as in the other modes.
+
+The C surface is declared in `note cabi ...` lines, so the unit stays plain seeded
+Omega. Directives (fixture: `tests/cabi/fixture.om`; production user: CUDApp
+`native/nvml/api.om`):
+
+- `library SONAME header HEADER`; `lock NAME process mutex` (one process-wide pthread mutex).
+- `status TYPE ENUMTAG int32 trap CODE`, `value TYPE NAME N`, `enum TYPE TAG uint32`,
+  `define NAME TEXT`, `alias OLD NEW` under `aliasguard MACRO`.
+- `handle TYPE STRUCT pool STATE count N lock L`: opaque handles are tagged slot
+  addresses; a forged, foreign or never-issued handle decodes as invalid.
+- `record TYPE STRUCT size S align A [alias NAME]` and `field TYPE NAME KIND OFFSET`:
+  offsets and sizes are checked against the C layout rules.
+- `state NAME ELEM N process lock L`: library state lives in fixed C arrays owned by
+  the wrapper and passed to Omega as views; an Omega `global` in a library unit is
+  refused (error 51).
+- `cstr STATE slots N width W fallback "TEXT" lock L`: stable string storage for a
+  `const char *` result.
+- `export SYMBOL FN status TYPE lock L` (or `cstr STATE`), `bind SYMBOL PARAM STATE`,
+  `arg SYMBOL NAME [nullable] in|out|inout TYPE [length ARG|count ARG] [commit BIT]
+  [data STATE OFFSET]`.
+- `import FN SYMBOL result R (value P | span P OFFSET LENGTH)...` on a body-less
+  stub: calls an external C symbol (for example a unit emitted by `tools/bridge-seeded c`).
+
+Each export calls `FN fr edit ulong N ...` with a frame: slot 0 the status, slot 1
+the commit mask, one slot per argument (pointer arguments carry their non-null flag;
+length/count outputs add a slot). The wrapper takes the lock, runs the Omega
+function, and publishes nothing unless the call returned without a trap, the status
+is a declared value, the commit mask names only declared outputs and every committed
+output is in bounds: a record array must fit the caller's count, a string output must
+fit the caller's length and end in its NUL, a `data` copy must lie inside its state.
+Any violation returns the declared trap status (`NVML_ERROR_UNKNOWN`, 999, in the
+fixture) with no output written. A `cstr` result always points into its stable
+storage or at the fallback text.
+
+Refusals, all with nothing on stdout: 40 malformed lock kind, 41 duplicate export
+symbol, 42 unknown lock/state/function/alias target, 43 wrong nullability, 44 bad
+record offset or size, 45 bind to state of the wrong extent or a record array
+without a count, 46 raw pointer result or argument, 47 out span without length,
+48 non-stable or out-of-storage string, 49 import stub with a body, 50 `main` in a
+library unit, 51 Omega global, 52 provenance mismatch.
+
+Provenance: every artifact's first line names the SHA-256 of `src/toc.om` and of the
+source. `tools/bridge-seeded` appends both digests as a trailer and opens
+`src/toc.om` on descriptor 3; `build/bridge` recomputes both with its own SHA-256
+(in Omega) and refuses any mismatch, a missing trailer or a withheld descriptor 3
+with error 52.
+
+Gate (seeded Omega; cc, nm, readelf, sha256sum and `tests/cabi/caller.c` are
+test-only ORACLE tools and never shipped), from the checkout root after
+`tools/build.sh`:
+
+```sh
+cat tests/cabi/proc.om tests/cabi/gate.om | "$OMEGA_SEEDED_OMC" > build/cabi-gate
+chmod +x build/cabi-gate
+OMEGA_SEEDED_OMC=/path/to/omc build/cabi-gate
+```
+
+It checks deterministic generation and golden bytes, exactly 8 exports and the
+soname, a 57-check caller (null and out-parameters, handles, forged handles, stable
+strings, 8 threads x 2000 calls with no lost update), cc refusing an import
+declaration that disagrees with the external header, 18 refusal cases (errors 40-50), eight
+direct `build/bridge` provenance cases, and four mutants the caller must catch
+(null-out commit, publication, lock removal and a ulong import span moved from
+element 3 to element 2). It prints `OMEGA-BRIDGE CABI GATE PASS`, exits 77 when
+unconfigured and 1 on any failure. Evidence: `evidence/cabi-1/`.
+
 ## Portable import-free scalar and checked borrowed-view profiles
 
 `tools/bridge-freest c|h SOURCE.om` selects one of two fail-closed import-free

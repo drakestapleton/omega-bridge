@@ -1,0 +1,4 @@
+PASS killed fsqrt32 mutant
+PASS killed fsqrt64 mutant
+PASS seeded binary32/binary64 byte differential (native/C/x86, 132 constants vs exact oracle, one-ulp mutant detected); baseline/Python/f64-array/converter refusals
+rc=0

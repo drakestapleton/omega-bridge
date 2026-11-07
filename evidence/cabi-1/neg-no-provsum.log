@@ -1,0 +1,28 @@
+PASS generated C, header and version map: deterministic, provenance line and golden bytes
+PASS golden wrappers: nvmlDeviceGetCount_v2, nvmlDeviceGetName, nvmlErrorString
+PASS ORACLE nm/readelf: 8 exports, no omega_ symbols, soname libombrfx.so.1
+PASS ORACLE caller: 57 checks, nulls, out-params, handles, forged handles, stable strings, 8 threads x 2000 calls lost=0
+PASS ORACLE cc refuses an import declaration that disagrees with the external unit's generated header
+PASS refused error 40: malformed lock kind
+PASS refused error 41: duplicate export symbol
+PASS refused error 42: unknown lock
+PASS refused error 42: undeclared state
+PASS refused error 42: export of a missing function
+PASS refused error 42: alias of a missing export
+PASS refused error 43: wrong nullability
+PASS refused error 44: bad record offset
+PASS refused error 44: bad record size
+PASS refused error 45: bind to state of the wrong extent
+PASS refused error 45: record array without count no longer matches the frame
+PASS refused error 46: raw pointer result
+PASS refused error 46: raw pointer argument
+PASS refused error 47: out span without length
+PASS refused error 48: non-stable string storage
+PASS refused error 48: cstr outside its storage
+PASS refused error 49: import stub with a body
+PASS refused error 50: main in a library unit
+PASS direct build/bridge input: recomputed digests match; output equals the wrapper's (exit 0)
+PASS direct build/bridge input: no provenance trailer refused (error 52)
+cabi gate exec refusal: expected=52 wait[0]=0 wait[1]=0 wait[2]=0 wait[3]=0 exec-pipe=0 exec-byte=0 argv0=build/bridge
+cabi gate refused
+rc=90
