@@ -1,0 +1,9 @@
+01-cubin-matmul rc=4
+02-cubin-gqa rc=4
+03-conformance-device rc=1
+04-pair1-conformance-device rc=1
+05-pair2-conformance-device rc=1
+06-pair3-conformance-device rc=1
+07-pair4-conformance-device rc=1
+08-pair5-conformance-device rc=1
+09-torch-cudapp rc=0
