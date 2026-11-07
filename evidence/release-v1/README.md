@@ -7,7 +7,8 @@
 | `RELEASE-NOTES-v1.0.0.draft.md` | Draft release notes: evidence per claim. DRAFT until the tag. |
 | `fresh-clone-d8174edd-rehearsal.log` | Revision 1 pre-tag rehearsal at main `d8174edd` (`ALL SUITES RC=0`). |
 | `fresh-clone-claims-r2-rehearsal.log` | Revision 2 rehearsal at `3c2d599f` (before the review fixes): bootstrap, build, test (including `tests/claimcheck.sh`) and `tools/claimcheck.sh prep`. |
-| `fresh-clone-claims-r2-after-review-rehearsal.log` | The same at the head after the reviewer's findings on `d9583619` were fixed. |
+| `fresh-clone-claims-r2-after-review-rehearsal.log` | The same at `e0e7a68a`, after the reviewer's findings on `d9583619` were fixed. |
+| `fresh-clone-claims-r2-review2-rehearsal.log` | The same at `cf1ef566`, after the re-review finding on `2a90893c` was fixed (46 controls). |
 | `claimcheck-prep.log`, `claimcheck-tag.log`, `claimcheck-negative-controls.log` | Revision 2 claims check before the review: prep PASS, tag refused (gates open), and planted failures. |
 | `claimcheck-*-after-review.log` | The same after the review fixes (70 rows). |
 | `ledger-check-negative-control.log` | Revision 1 path-check control (history). |
