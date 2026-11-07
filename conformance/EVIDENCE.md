@@ -15,5 +15,13 @@ CONFORMANCE HARNESS PASS
 ```
 
 The 4x5x3 matmul fixture is exact in fp32, so it does not distinguish fp32 from
-fp64 accumulation. GPU runs are NOT_RUN; the chip is reserved. Every GPU result
+fp64 accumulation. The CPU block above predates the GPU runs. Every GPU result
 must carry a `SPARK_WINDOW` id and is not independently attested beyond that.
+
+GB10 device runs (2026-11-07, DRA-105): `tools/run-device-window.sh` ran
+`conformance/run.sh --device` six times per window. In window
+`20261107T030848Z-b5d44f` (`evidence/device-window/L939-w3/`) all six printed
+`CONFORMANCE HARNESS PASS`: Omega native GPU matmul 12 checks max abs error 0
+and GQA 13 checks 2.39e-07; MAX 26.7 GPU matmul 12 checks 0 and GQA 13 checks
+2.70e-07. Earlier windows and their failures are listed in
+`evidence/device-window/README.md`.

@@ -1,0 +1,15 @@
+{
+  "runner": "omega-native",
+  "device": "gpu",
+  "shape": [4, 3],
+  "contract_id": "647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704",
+  "seconds": 0.055188049,
+  "spark_window": "20261107T030848Z-b5d44f",
+  "output_sha256": "60a7f7d46597cfff1cd126df12aa8583f191fc6c64a2a608341608f2de8e70a4",
+  "omega_rc": 0,
+  "target_chip": "NVIDIA DGX Spark (Grace Blackwell GB10)",
+  "sm_architecture": 121,
+  "call_ns": 55173201,
+  "parity_verified": true,
+  "max_abs_err": 0
+}

@@ -47,12 +47,37 @@ output digest. It is a provenance/identity record, not a device result.
 
 ## 3. Blocked or not run
 
+### 3a. GB10 device windows (2026-11-07, DRA-105; supersedes the first four rows below)
+
+Three exclusive `spark-window` leases (`--gb10 exclusive --quiet none`,
+value checks), opened and closed by id by `tools/run-device-window.sh`. Raw
+output and rc for every row: `evidence/device-window/L939*/`, summary in
+`evidence/device-window/README.md`. Driver 580.173.02, CUDApp `b774723f`.
+Window 3 (`20261107T030848Z-b5d44f`, ledger dir `L939-w3`) ran all 10 rows rc 0:
+
+| Row | Result (window 3) |
+|---|---|
+| `cubin_probe` load + launch, matmul 16x16x8 cubin from the current CUDApp writer | EXERCISED PASS: load 0, `worst_abs=0 bad=0 untouched=0` against the fp32 oracle |
+| `cubin_probe` GQA cubin (hq 8, hkv 1, hd 128) | load + resolve PASS; launch NOT_RUN (the probe launches the matmul ABI; needs an attention probe, MAX Gate 3) |
+| Pre-fix cubin `cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin` | rejected 200 `INVALID_IMAGE` as expected (negative control) |
+| Omega native matmul/GQA on GB10 (`conformance/run.sh --device`) | EXERCISED PASS 6/6 runs: matmul 12 checks, max abs error 0; GQA 13 checks, 2.39e-7 |
+| MAX 26.7 graph matmul/GQA on GB10 (`max_runner.py --device gpu`) | EXERCISED PASS 6/6 runs: matmul 12 checks, 0, output SHA-256 equal to Omega's; GQA 13 checks, 2.70e-7 |
+| Paired runs (6 of each path) | done; per-run timings in `<row>.out/*.json` are shared-machine diagnostics of different spans (Omega: whole API call; MAX: execute only), not a speed comparison |
+| `attach/torch/test_cudapp_torch.py` (PR #30) | EXERCISED PASS: 12 cases inside bound, gemm_ex mutant caught |
+
+Window 1 (`L939`) used the stale 68 cubins (rc 4, 200) and hit a MAX harness
+defect (host-resident inputs); both were fixed before window 2. Window 2
+(`L939-w2`) had 2 `CUDA_ERROR_OUT_OF_MEMORY` failures at context creation (one
+`cuCtxCreate`, one MAX `Accelerator()`) in 2 of its 10 rows; window 3 had none.
+That intermittent context-create failure is not explained. Not QUALIFIED: one
+chip, one driver, tiny shapes, no independent attestation beyond `SPARK_WINDOW`.
+
 | Item | Reason | What unblocks it |
 |---|---|---|
-| `cuModuleLoadData` + launch of the exported cubin on GB10 | chip reserved by the coordinator (`CHIP-RESERVED`); `spark-window` refuses | an authorized `spark-window` with `--gb10 shared --quiet none`; run `build/cubin_probe` |
-| Omega native matmul/GQA on GB10 | same | same window; `conformance/run.sh --device` |
-| MAX 26.7 graph matmul/GQA on GB10 | same | same window; `max_runner.py --device gpu` |
-| Paired ≥5-run benchmarks | requires two device paths | after the above |
+| `cuModuleLoadData` + launch of the exported cubin on GB10 | chip reserved by the coordinator (`CHIP-RESERVED`); `spark-window` refuses | an authorized `spark-window` with `--gb10 shared --quiet none`; run `build/cubin_probe` (DONE for matmul, §3a) |
+| Omega native matmul/GQA on GB10 | same | same window; `conformance/run.sh --device` (DONE, §3a) |
+| MAX 26.7 graph matmul/GQA on GB10 | same | same window; `max_runner.py --device gpu` (DONE, §3a) |
+| Paired ≥5-run benchmarks | requires two device paths | after the above (runs DONE, §3a; no speed claim) |
 | In-MAX native Omega cubin execution | pinned 26.7.0 has no byte-safe native module API; `load_function` takes `String` and only PTX is tested; the main-branch HAL path is not in the release, not production, and not reachable from public Python | upstream change in §4, or a decision to test main |
 | AMD/Intel/Metal | no adapter, no hardware test | separate owner and qualification |
 
