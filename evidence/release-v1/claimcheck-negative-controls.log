@@ -1,0 +1,59 @@
+# DRA-107 claims check, revision 2 (kanban t_5fd2df46), 2026-11-07T04:23:27Z, spark-b87b aarch64
+# tree: branch hive/dra-107-claims-ledger, parent 9505ed5d88650ccb4be6fce5cb5994c06894aea1, plus the revision 2 working-tree changes committed with this log
+# seed: build/bootstrap/omc sha256 191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9 (tools/bootstrap.sh)
+# cpu: flock -o pool-10-11.lock taskset -c 10,11 nice -n 10
+# Each control copies evidence/release-v1/claims.tsv, plants one change and runs
+# sh tools/claimcheck.sh MODE COPY. Expected: the named BAD line and rc=1, or rc=3 in tag mode.
+
+## neg-docline: R10 document cite README.md:17 -> README.md:18 (claim text not on that line)
+BAD R10 D mismatch
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-expect: R10 receipt text 'cases=20 failures=8 RC=1' -> 'cases=20 failures=7 RC=1'
+BAD R10 C mismatch
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-pastend: R10 receipt evidence/01-recovered-red.log:21 -> :22 (file has 21 lines)
+BAD R10 C missing
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-missing: R10 receipt -> evidence/does-not-exist.log:1
+BAD R10 C missing
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-nocite: R10 (SUPPORTED) receipt cite and text -> - -
+BAD R10 C nocite
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-status: R10 status SUPPORTED -> PROVEN
+BAD R10 D status
+BAD R10 C status
+CLAIMCHECK FAIL bad=2 rows=68 checked=116 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-escape: R10 receipt -> ../../etc/passwd:1 (outside the repository)
+BAD R10 C missing
+CLAIMCHECK FAIL bad=1 rows=69 checked=117 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=1
+
+## neg-unsup-prep: M8 status EXTERNAL -> UNSUPPORTED, prep mode (counted, rc 0, TAG-READY no)
+CLAIMCHECK PASS rows=69 checked=118 not_run=6 unsupported=1 external=7 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=0
+
+## neg-unsup-tag: M8 status EXTERNAL -> UNSUPPORTED, tag mode (rc 3)
+CLAIMCHECK PASS rows=69 checked=118 not_run=6 unsupported=1 external=7 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=3

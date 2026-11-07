@@ -1,0 +1,76 @@
+# DRA-107 claims table for tools/claimcheck.sh (judge: tools/claimcheck.om). One row per claim in README.md, AGENTS.md, MISSION-REPORT.md.
+# Columns (tab-separated, no empty field; - means none): id, status, document path:line, text that line must contain, receipt path:line, text that line must contain.
+# Status: SUPPORTED (receipt in this repository, required), FIXED (text corrected in this pass), EXTERNAL (evidence in another repository or on GitHub; see claims-ledger), NOT_RUN, UNSUPPORTED. GATE rows name a receipt that must exist before the v1.0.0 tag.
+R1	SUPPORTED	README.md:3	`src/toc.om` is an Omega program that converts	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:136	cases=113 failures=0 RC=0
+R2	SUPPORTED	README.md:3	Apache-2.0 WITH LLVM-exception.	LICENSE:204	---- LLVM Exceptions to the Apache 2.0 License ----
+R3	EXTERNAL	README.md:5	Ownership rule ([ARCH-0042]	-	-
+R4	FIXED	README.md:7	PyTorch via #23/#30 and GGML via ggml-omega#1/#2, all merged	-	-
+R5	EXTERNAL	README.md:8	new compiler work goes to Omega ([omega-mv#870]	-	-
+R6	SUPPORTED	README.md:9	`conformance/build.sh` links `conformance/omega_runner.c` against its `libomega_gpu.a`	conformance/build.sh:9	omega_runner.c "$cudapp/build/libomega_gpu.a"
+R6b	SUPPORTED	README.md:9	`tools/run-device-window.sh` calls its `cubin_probe`	tools/run-device-window.sh:30	spark-window run "$cudapp/build/cubin_probe"
+R7	SUPPORTED	README.md:11	The source-only bootstrap of the pinned Omega compiler currently requires Linux AArch64.	tools/bootstrap.sh:5	bootstrap requires Linux AArch64
+R8	NOT_RUN	README.md:11	independent review remains required before release	-	-
+R9	SUPPORTED	README.md:15	the seed compiler against pin `191b776e…`	tools/bridge:10	191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9
+R10	SUPPORTED	README.md:17	its emitter failed 8 of 20 inherited cases	evidence/01-recovered-red.log:21	cases=20 failures=8 RC=1
+R11	SUPPORTED	README.md:17	a refusal case (exit 24) and a tampered-pin control (exit 65)	docs/WALKTHROUGH.md:157	`rc=24`
+R12	SUPPORTED	README.md:27	The bootstrap fetches the exact Omega source commit recorded in docs/PROVENANCE.md.	tools/bootstrap.sh:6	pin=29b12760f4c962606411d6bf25032aedef063301
+R13	SUPPORTED	README.md:29	The `Portable bridge behavior` workflow runs the existing baseline suite,	.github/workflows/portable.yml:2	name: Portable bridge behavior
+R14	EXTERNAL	README.md:35	`Ampere native x86 host` workflow	-	-
+R15	SUPPORTED	README.md:43	`tests/freest.py` compares accepted shifts against the	evidence/freest-fixed-view-regression/freest-host.log:4	PASS literal-count shifts: seed/native-C parity and wrong-direction negative control
+R16	SUPPORTED	README.md:49	tools/bridge c tests/fixtures/fib.om > build/fib.c	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:25	PASS fib
+R17	SUPPORTED	README.md:61	quiet-build python3 tests/attachments.py	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:190	attachment cases=2 failures=0 RC=0
+R18	SUPPORTED	README.md:64	The additive seeded C frontend supports f32/f64 scalars	evidence/typed-views-seeded-device-free.log:1	SEEDED CONVERTER differential C/Python/native/x86 and pin/arithmetic/ABI controls PASS
+R19	SUPPORTED	README.md:64	The native `tools/native --float` profile also exposes typed scalar floats in C, Python, Rust, Zig and Go	evidence/typed-views-native-float-e5.log:10	NATIVE-FLOAT PASS
+R20	SUPPORTED	README.md:66	PyTorch: `torch.compile(model, backend="omega")` runs a small set of float32 core-ATen ops	evidence/omega-torch-m1/tests-m1.log:25	Ran 22 tests
+R20b	FIXED	README.md:66	It is about 66x slower than eager on the same core	evidence/omega-torch-m1/timings-low.json:58	"omega_ns": [
+R21	SUPPORTED	README.md:68	DeepInfer (deepseek-ai/DeepInfer) is a proposed translation and attachment target	docs/DEEPINFER.md:1	# DeepInfer as a bridge target
+R22	SUPPORTED	README.md:76	One generator, [src/native.om](src/native.om), writes all six.	evidence/native-call-v1/run.log:14	NATIVE-CALL PASS (not run: none)
+R23	SUPPORTED	README.md:78	A worked integration: [examples/deepinfer](examples/deepinfer/README.md)	evidence/deepinfer-flops-pairs/run.log:6	PASS C++ grid (upstream = Omega = enumeration)
+R24	SUPPORTED	README.md:80	`f32` and `ushort` array kinds (4-byte and 2-byte elements) are qualified by	evidence/typed-views-native-kinds.log:2	PASS fsum f32 lanes == C oracle
+R25	SUPPORTED	README.md:82	`tools/native --host` admits nine OM-2 file/identity words	evidence/native-v2-compiler-profile/split-v2.log:84	host=fclose,fopen,fstat,stat,getuid,geteuid,getgid,getegid,lstat
+R25b	SUPPORTED	README.md:82	add C exports selecting explicit contexts with capacity1..4098	evidence/native-x86-aien-abi1/v2-final.log:132	NATIVE-CONTEXT PASS capacity4098
+R25c	SUPPORTED	README.md:82	`tests/native/v2/dev/run.py` exercises libc ioctl comparisons	evidence/native-x86-aien-abi1/v2-final.log:165	NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 5 ioctl controls
+R26	FIXED	README.md:82	This draft contract is merged on main (commit `5b1fd722` via merge `6afaec6`)	-	-
+R27	NOT_RUN	README.md:82	Emulation is not native x86 qualification. GPU/chip qualification is NOT_RUN.	-	-
+R28	SUPPORTED	README.md:84	The staged AArch64 profile also admits five exact aien-gpu ABI1 ioctl requests,	evidence/native-x86-aien-abi1/v2-final.log:165	5 ioctl controls
+R29	FIXED	README.md:87	This trust-surface draft is merged on main (commit `249df29` via merge `6afaec6`).	-	-
+R30	SUPPORTED	README.md:90	The native target defaults to `aarch64linux`. Hosted x86-64 SysV Linux bindings	tools/native:52	X86_PIN=be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a
+R31	SUPPORTED	README.md:104	`--freestanding` also accepts `--target x86linux` (omega-mv#940).	evidence/native-x86-hosted/qualification.log:483	PASS freestanding x86 epoch/MAX trap, nested and signed trap, four threads EMULATED
+R32	SUPPORTED	README.md:111	QEMU 8.2.2 has observed signal and `/proc/self/maps` limitations for these	docs/NATIVE-ABI.md:110	`/proc/self/maps` paths under QEMU 8.2.2
+R33	SUPPORTED	README.md:113	failed/missing-toolchain controls passed EMULATED; see	evidence/native-x86-be8c5130-controls.log:316	NATIVE-X86 EMULATED PASS (six languages built and run; native x86 NOT_RUN)
+R33b	SUPPORTED	README.md:112	At the current x86 compiler pin, the full suite plus mismatched-pin and	evidence/native-x86-be8c5130-controls.log:262	PASS mismatched x86 compiler refuses before creating outputs
+R34	NOT_RUN	README.md:115	Physical x86	-	-
+R35	SUPPORTED	README.md:120	[`src/kernel_leaf.om`](src/kernel_leaf.om) emits a fixed-symbol AArch64 assembly	src/kernel_leaf.om:1	not a loader or code validator
+R36	FIXED	README.md:137	host device (ggml-omega#1, merged): 16 ops on Omega CPU code	-	-
+R37	EXTERNAL	README.md:137	MUL_MAT 871 / RMS_NORM 7 / SWIGLU 12 cases OK, 0 FAIL	-	-
+R38	SUPPORTED	README.md:138	receipt `evidence/attach-gb10-20261027T0726Z/`, EXERCISED on a single GB10	evidence/attach-gb10-20261027T0726Z/torch.log:15	torch rc=0
+R39	FIXED	README.md:140	`attach/torch` has not run a model on the GB10.	-	-
+R40	EXTERNAL	README.md:146	https://doi.org/10.5281/zenodo.23682548	-	-
+A1	SUPPORTED	AGENTS.md:3	exercised under QEMU 10.0.14 (physical x86 NOT_RUN)	evidence/native-x86-be8c5130.json:5	"native_x86": "NOT_RUN"
+A2	FIXED	AGENTS.md:13	`bridge`, `bridge-seeded`, `bridge-freest`, `native`	tools/bridge-freest:1	#!/
+A4	SUPPORTED	AGENTS.md:30	It ends with `bootstrap fixpoint RC=0` and leaves the seed at `build/bootstrap/omc`	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:13	bootstrap fixpoint RC=0
+A5	SUPPORTED	AGENTS.md:36	sha256 `734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61` (omega-mv PR #696)	tools/native:51	PIN=734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
+A6	SUPPORTED	AGENTS.md:38	sha256 `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911`	evidence/native-v2-compiler-profile/README.md:22	c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911
+A6b	SUPPORTED	AGENTS.md:38	sha256 `078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7`	evidence/native-v2-compiler-profile/README.md:21	078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7
+A7	SUPPORTED	AGENTS.md:39	sha256 `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`	docs/NATIVE-ABI.md:876	b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195
+A8	SUPPORTED	AGENTS.md:40	sha256 `be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a` (omega-mv main `seed/out/omc` since #994)	evidence/native-x86-be8c5130.json:11	"x86_omc_sha256": "be8c51301307555254fc59e351d281aae1aa096d91521777e33a41c8b446448a"
+A10	SUPPORTED	AGENTS.md:44	omega-mv `e5b32567`, sha256 `2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`	tools/bridge-seeded:21	2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f
+A11	SUPPORTED	AGENTS.md:79	`tools/test.sh` ends with `ALL SUITES RC=0`.	evidence/release-v1/fresh-clone-d8174edd-rehearsal.log:200	ALL SUITES RC=0
+A12	SUPPORTED	AGENTS.md:79	`tests/native/run.sh` emits `NATIVE-CALL PASS` only after all seven required callers	evidence/native-call-v1/run.log:3	PASS c-bti caller
+A13	NOT_RUN	AGENTS.md:81	`conformance/run.sh --device` and `tools/run-device-window.sh --ledger <ID>` need the NVIDIA GB10	-	-
+A14	FIXED	AGENTS.md:105	`docs/NATIVE-ABI.md` (native call ABI v1/v2)	evidence/native-abi-v2/v2-run.log:3	ABI v1 bindings byte-identical
+M1	FIXED	MISSION-REPORT.md:7	Status note (claims pass at omega-bridge `d8174edd`, DRA-107): this is a dated	-	-
+M2	SUPPORTED	MISSION-REPORT.md:24	`191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9`.	tools/build.sh:5	want=191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9
+M3	EXTERNAL	MISSION-REPORT.md:31	`omega/evidence/MAX-INTEROP/680/`	-	-
+M4	SUPPORTED	MISSION-REPORT.md:37	Bridge GPU adapter v1 (negotiation + admission	evidence/MAX-INTEROP/3/tests.log:1	SUMMARY {"checks": 49, "fail": 0}
+M5	SUPPORTED	MISSION-REPORT.md:39	MAX 26.7 source/API/licence pin and capability matrix	docs/max/MAX-26.7-FEASIBILITY.md:9	Pinned ref: tag `max/v26.7.0`
+M6	SUPPORTED	MISSION-REPORT.md:40	Separate-process MAX vs Omega harness	evidence/MAX-INTEROP/5/harness.log:10	CONFORMANCE HARNESS PASS
+M6b	SUPPORTED	MISSION-REPORT.md:41	bit-identical matmul SHA-256; GQA max abs error 2.7e-7	evidence/MAX-INTEROP/5/RESULT.md:16	worst absolute error `2.7e-7`
+M7	NOT_RUN	MISSION-REPORT.md:59	Omega native matmul/GQA on GB10	-	-
+M8	EXTERNAL	MISSION-REPORT.md:75	No PR exists (checked 2026-11-07	-	-
+M9	EXTERNAL	MISSION-REPORT.md:80	has an ongoing email thread with Modular	-	-
+M10	NOT_RUN	MISSION-REPORT.md:101	The cubin container is offline-valid only.	-	-
+G1	GATE	-	-	evidence/native-x86-physical-be8c5130.json	-
+G2	GATE	-	-	evidence/device-window/README.md	-
+G3	GATE	-	-	evidence/release-v1/independent-review.md	-
+G4	GATE	-	-	evidence/attach-torch-cpu-d8174ed/README.md	-

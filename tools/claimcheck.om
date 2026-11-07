@@ -1,0 +1,307 @@
+note claimcheck.om: the judge of the release claims check (DRA-107, tools/claimcheck.sh).
+note Built with the repository's bootstrap seed (build/bootstrap/omc, sha256 191b776e...).
+note tools/claimcheck.sh does the file I/O: for every row of the claims table it looks up the
+note cited document and receipt lines and streams them here. This program decides.
+note Input on stdin, one record per line, fields separated by one tab byte:
+note   M  mode                                    mode prep or tag, first record
+note   R  id status side found expect actual      side D (document) or C (receipt)
+note   G  id found path                           a release gate receipt
+note found: 1 the file exists and has the line, 0 it does not, - nothing is cited.
+note A cited line must contain its expect text byte for byte. SUPPORTED and FIXED rows need
+note a receipt citation. A missing file, a missing line or a mismatch is BAD.
+note Exit 0 pass; 1 a BAD record; 3 tag mode while a gate is open or a row is UNSUPPORTED;
+note 4 malformed input (no M record first, unknown record, 512 KiB or more).
+global inb uchar 524288
+global fs ulong 8
+global fl ulong 8
+global cnt ulong 16
+global ob uchar 32
+global eo ulong 2
+note cnt: 0 rows, 1 checked, 2 not_run, 3 unsupported, 4 external, 5 gates, 6 gates_open,
+note 7 bad, 8 mode (1 tag), 9 mode seen, 10 fixed
+text tb "SUPPORTED\nFIXED\nEXTERNAL\nNOT_RUN\nUNSUPPORTED\nprep\ntag\nBAD \n status\n nocite\n missing\n noexpect\n mismatch\nGATE-OPEN \nCLAIMCHECK PASS\nCLAIMCHECK FAIL bad=\n rows=\n checked=\n not_run=\n unsupported=\n external=\n fixed=\n gates=\n gates_open=\nTAG-READY yes\nTAG-READY no\n"
+text nl "\n"
+text sp " "
+note ent: put the offset and length of table entry k into eo 0 and eo 1.
+fn ent k ulong to void
+i = ulong 0
+n = ulong 0
+s = ulong 0
+while lt i len tb bound 100000
+if eq get tb i 10
+if eq n k
+put eo 0 s
+put eo 1 sub i s
+ret
+end
+n = add n 1
+s = add i 1
+end
+i = add i 1
+end
+put eo 0 0
+put eo 1 0
+end
+fn pent k ulong to void
+ent k
+w = write 1 tb get eo 0 get eo 1
+end
+fn pfld f ulong to void
+w = write 1 inb get fs f get fl f
+end
+fn pnum v ulong to void
+n = ulong 0
+x = v
+c = true
+while c bound 30
+put ob sub 31 n uchar add 48 rem x 10
+n = add n 1
+x = div x 10
+c = ne x 0
+end
+w = write 1 ob sub 32 n n
+end
+note same: inb at p equals inb at q for n bytes.
+fn same p ulong q ulong n ulong to bool
+i = ulong 0
+while lt i n bound 999999
+if ne get inb add p i get inb add q i
+ret false
+end
+i = add i 1
+end
+ret true
+end
+note has: field e occurs in field a.
+fn has e ulong a ulong to bool
+n = get fl e
+m = get fl a
+if gt n m
+ret false
+end
+p = get fs a
+q = get fs e
+i = ulong 0
+while le i sub m n bound 999999
+if same add p i q n
+ret true
+end
+i = add i 1
+end
+ret false
+end
+note fkw: field f equals table entry k.
+fn fkw f ulong k ulong to bool
+ent k
+n = get eo 1
+if ne get fl f n
+ret false
+end
+s = get eo 0
+p = get fs f
+i = ulong 0
+while lt i n bound 100000
+if ne get inb add p i get tb add s i
+ret false
+end
+i = add i 1
+end
+ret true
+end
+fn fch f ulong c uchar to bool
+if ne get fl f 1
+ret false
+end
+ret eq get inb get fs f c
+end
+fn inc k ulong to void
+put cnt k add get cnt k 1
+end
+fn bad f ulong side ulong why ulong to void
+inc 7
+pent 7
+pfld 1
+w = write 1 sp 0 1
+pfld side
+pent why
+w = write 1 nl 0 1
+end
+note split: fields of the line inb s..e (e exclusive); at most 7, the last takes the rest.
+fn split s ulong e ulong to ulong
+k = ulong 0
+i = s
+put fs 0 s
+while lt i e bound 999999
+if eq get inb i 9
+if lt k 6
+put fl k sub i get fs k
+k = add k 1
+put fs k add i 1
+end
+end
+i = add i 1
+end
+put fl k sub e get fs k
+ret add k 1
+end
+fn stword f ulong to ulong
+k = ulong 0
+while lt k 5 bound 6
+if fkw f k
+ret k
+end
+k = add k 1
+end
+ret 9
+end
+fn rec nf ulong to void
+st = stword 2
+if eq st 9
+bad 1 3 8
+ret
+end
+if fch 3 68
+inc 0
+if eq st 1
+inc 10
+end
+if eq st 2
+inc 4
+end
+if eq st 3
+inc 2
+end
+if eq st 4
+inc 3
+end
+end
+if fch 4 45
+if fch 3 67
+if eq st 0
+bad 1 3 9
+end
+end
+ret
+end
+if fch 4 48
+bad 1 3 10
+ret
+end
+if lt nf 7
+bad 1 3 11
+ret
+end
+if eq get fl 5 0
+bad 1 3 11
+ret
+end
+if has 5 6
+inc 1
+ret
+end
+bad 1 3 12
+end
+fn gate to void
+inc 5
+if fch 2 49
+ret
+end
+inc 6
+pent 13
+pfld 1
+w = write 1 sp 0 1
+pfld 3
+w = write 1 nl 0 1
+end
+fn line s ulong e ulong to ulong
+nf = split s e
+if fch 0 77
+if fkw 1 6
+put cnt 8 1
+end
+put cnt 9 1
+ret 0
+end
+if eq get cnt 9 0
+ret 4
+end
+if fch 0 82
+rec nf
+ret 0
+end
+if fch 0 71
+gate
+ret 0
+end
+ret 4
+end
+fn pstat k ulong v ulong to void
+pent k
+pnum v
+end
+fn main to int
+off = ulong 0
+go = true
+while go bound 999999
+k = read 0 inb off sub 524288 off
+if lt k 0
+exit 4
+end
+if eq k 0
+go = false
+else
+off = add off ulong k
+if eq off 524288
+exit 4
+end
+end
+end
+s = ulong 0
+i = ulong 0
+while lt i off bound 999999
+if eq get inb i 10
+r = line s i
+if ne r 0
+exit 4
+end
+s = add i 1
+end
+i = add i 1
+end
+if lt s off
+exit 4
+end
+if eq get cnt 9 0
+exit 4
+end
+if eq get cnt 7 0
+pent 14
+else
+pstat 15 get cnt 7
+end
+pstat 16 get cnt 0
+pstat 17 get cnt 1
+pstat 18 get cnt 2
+pstat 19 get cnt 3
+pstat 20 get cnt 4
+pstat 21 get cnt 10
+pstat 22 get cnt 5
+pstat 23 get cnt 6
+w = write 1 nl 0 1
+rdy = and eq get cnt 6 0 eq get cnt 3 0
+if and rdy eq get cnt 7 0
+pent 24
+else
+pent 25
+end
+w = write 1 nl 0 1
+if ne get cnt 7 0
+ret 1
+end
+if eq get cnt 8 1
+if not rdy
+ret 3
+end
+end
+ret 0
+end
