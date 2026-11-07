@@ -9,6 +9,14 @@ clean clone of that revision on 2026-11-06; the logs, the exit-code table and th
 are in `evidence/audit/2026-11-06-d8174edd/`. The previous run, of `2954d46` on 2026-11-05, stays
 in `evidence/audit/2026-11-05-2954d46/`. Items marked NOT_RUN were not executed.
 
+Refresh, 2026-11-07: `main` is still `d8174edd`. Three open PRs change what a reviewer reads and
+runs: #78 (`07f276fc`, GB10 device window), #79 (`6d5c0ddb`, physical x86 receipt checker) and
+#81 (`d9791209`, torch docs). Their commands were run from fresh clones of those exact heads; see
+"Open changes on top of the candidate" below and `evidence/audit/2026-11-07-pr-heads/`. The
+release-candidate revision is still to be chosen. It should be a `main` commit that contains
+whichever of these PRs merge, and this document's clean-clone run is repeated at that commit
+before it goes to the outside reviewer.
+
 ## What this repository is
 
 Omega Bridge is a compiler written in Omega that emits executable C (GNU C11, POSIX) and Python 3
@@ -22,7 +30,12 @@ x86 compiler; that path is EXERCISED under emulation only (`evidence/native-x86-
 and native x86-64 execution is NOT_RUN. `src/gpu_adapter.om` is an opt-in GPU adapter that
 negotiates and admits artifacts; it opens no device and converts no host program. `max-cpu/` runs
 an Omega kernel as a Modular MAX 26.7.0 CPU custom op (status EXERCISED on a host CPU;
-`evidence/MAX-CPU/README.md`). The default target is Linux AArch64. There is no C or
+`evidence/MAX-CPU/README.md`). `pytorch/` is an opt-in `torch.compile` backend that runs a
+fixed set of Omega kernels (`pytorch/kernels/*.om`) through the native binding on the host CPU,
+about 66 times slower than eager PyTorch on one core (median per-round ratio 65.86 over 30
+rounds in `evidence/omega-torch-m1/timings-low.json`; #81 states this in `docs/OMEGA-TORCH.md`). `attach/torch/` loads a
+CUDApp-built `libcudapp_attach.so` into PyTorch with `ctypes`; `build.sh` refuses an archive
+without `omega_gpu_gemm_ex`. The default target is Linux AArch64. There is no C or
 Python input frontend. The Python under `tests/` and `conformance/` is test infrastructure and
 does not ship. Status: local differential tests and caller demos; independent review required
 before release.
@@ -56,8 +69,14 @@ before release.
    EMULATED), `tests/native/test_build_failures.sh`, `tests/native/float.py`,
    `tests/seeded.py`, `tests/seeded_float.py`, `tests/seeded_views.py`,
    `tests/seeded_runtime_views.py`, `tests/seeded_next.py`, `tests/freest.py`,
-   `tests/freest_views.py`, `tests/gpu/test_gpu_adapter.py`, `max-cpu/run.sh` and
-   `max-cpu/test_run_evidence.py`.
+   `tests/freest_views.py`, `tests/gpu/test_gpu_adapter.py`, `max-cpu/run.sh`,
+   `max-cpu/test_run_evidence.py`, `pytorch/tests/test_omega_torch.py` and
+   `attach/torch/test_cudapp_torch.py` (GB10 only). `tests/native/test_freestanding_aggregate.py`
+   is a CUDApp composition qualification script (`docs/NATIVE-ABI.md`); it needs a CUDApp
+   regalloc tree and core roots and is not part of the default list.
+8. Framework attachments: `pytorch/omega_torch/__init__.py` (graph capture, which ops it lowers
+   and which it refuses, ctypes marshalling of tensors) and `attach/torch/cudapp_torch.py` plus
+   `attach/torch/build.sh` (library loading and the exported-symbol gate).
 
 `.github/workflows/ci.yml` (added by the audit-readiness change) replays the compiler from
 source with `tools/bootstrap.sh` and runs `sh tools/test.sh` on a GitHub-hosted arm64 runner;
@@ -157,6 +176,8 @@ python3 tests/gpu/test_gpu_adapter.py
 MAXPY=/path/to/venv/bin/python conformance/run.sh      # needs ../../cudapp built: make all
 python3 max-cpu/test_run_evidence.py
 MAXPY=/path/to/venv/bin/python OMEGA_REPO=/path/to/omega-mv max-cpu/run.sh
+OMEGA_OMC=$SOMC /path/to/torch-venv/bin/python -m unittest -v pytorch/tests/test_omega_torch.py
+sh attach/torch/build.sh /path/to/CUDApp/build-pic/libomega_gpu.a /path/to/libcudapp_attach.so
 conformance/run.sh --device
 tools/run-device-window.sh --ledger <ID>
 ```
@@ -213,6 +234,44 @@ which also explains every nonzero row):
 | Control: `tests/native/float.py` with the baseline compiler as float compiler | 1 | `float omc sha256 734f…, pinned 2c82…` | red as expected |
 | `conformance/run.sh --device`, `tools/run-device-window.sh` | — | GPU window not authorized | NOT_RUN |
 
+The two framework rows were not in the 2026-11-06 run. They were run on 2026-11-07 from a fresh
+clone of #81 `d9791209`, whose `pytorch/`, `attach/`, `src/`, `tools/` and `tests/` are identical
+to `d8174edd` (`git diff --stat` empty), with the same host rules on cores 10 and 11
+(`evidence/audit/2026-11-07-pr-heads/`):
+
+| Command | Exit | Final line | Label |
+|---|---|---|---|
+| `pytorch/tests/test_omega_torch.py` (`OMEGA_OMC` = `2c824805…`, torch 2.14.0) | 0 | `Ran 22 tests`, `OK` | PASS |
+| Control: same with the `734f0a39…` compiler | 1 | `FAILED (errors=3)` | red as expected |
+| `attach/torch/build.sh` with CUDApp `b774723f` `build-pic/libomega_gpu.a` | 0 | `BUILT`, `libcudapp_attach.so` `9ab55c77…` | PASS (build only) |
+| Control: `attach/torch/build.sh` with an archive lacking `omega_gpu_gemm_ex` | 1 | `FAIL … has no omega_gpu_gemm_ex` | red as expected |
+
+## Open changes on top of the candidate (refresh 2026-11-07)
+
+None of these is merged. Each row was run from a fresh clone of the exact head named; the
+logs and the results table are in `evidence/audit/2026-11-07-pr-heads/`.
+
+| PR | Head | Files a reviewer must add | Commands (fresh clone) | Result |
+|---|---|---|---|---|
+| #78 (DRA-105) | `07f276fc80c85217cf6c266b35527b2e13906081` | `tools/run-device-window.sh`, `conformance/max_runner.py`, `MISSION-REPORT.md` §3a, `evidence/device-window/` | `CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger <ID> --dry-run` and its eight refusals; `conformance/run.sh`; `tools/test.sh` | dry-run PASS after the cubin export, refusals red for the stated reason, `CONFORMANCE HARNESS PASS`, `ALL SUITES RC=0`; exported cubins and every CUDApp input byte-identical to #78's records |
+| #79 (DRA-104) | `6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f` | `tests/native/x86/check_physical_receipt.py`, `docs/NATIVE-X86-PHYSICAL.md` | `python3 tests/native/x86/check_physical_receipt.py RECEIPT.json` on the committed receipts | every receipt REJECTED (exit 1); the forged-receipt control and the accept path are not reproducible from a clean clone (finding F1); crumbs STALE 3 of 12 (F2) |
+| #81 (DRA-103) | `d9791209a3c0b4b6893a7bcdd6ab9d761e232182` | `docs/OMEGA-TORCH.md` | the two framework rows above | PASS; controls red |
+
+Device rows: on the candidate they are NOT_RUN. On #78 they are EXERCISED (not QUALIFIED) in
+GB10 window `20261107T030848Z-b5d44f` at bridge `43ab4751`, all 10 rows exit 0
+(`evidence/device-window/README.md` on that branch). `07f276fc` adds only docs, evidence and crumbs
+to `43ab4751`. Window 2 on the same branch had two unexplained `CUDA_ERROR_OUT_OF_MEMORY` failures
+at context creation; they are kept as FAIL.
+
+Agent findings from this refresh (none is a defect in shipped code), each with an owner:
+
+- F1 (#79): commit the receipt log directories and the synthetic accept fixture, and run the five
+  checker controls from `tools/test.sh`.
+- F2 (#79): add a `crumb compile .` commit.
+- F3 (desk): #78, #81 and this branch each recompiled the root `.crumb`. A later merge conflicts
+  there only; take either side and commit `crumb compile .` (12 current in the trial merge).
+- F4 (this branch): the framework attachments were missing from this document; added above.
+
 ## Known limitations and NOT_RUN
 
 - Capacity limits: 32 functions, four parameters, eight globals, eight-character names, 262,144
@@ -240,7 +299,8 @@ which also explains every nonzero row):
 Raw logs and manifests live in `evidence/` (numbered red and green logs, `manifest.json`,
 `differential-results.json`, `control-results.json`, `files.sha256`, `native-call-v1/`,
 `MAX-INTEROP/`, and the clean-clone runs of this document in `audit/2026-11-06-d8174edd/`
-(candidate) and `audit/2026-11-05-2954d46/` (previous revision)).
+(candidate), `audit/2026-11-07-pr-heads/` (open PR heads and the framework rows) and
+`audit/2026-11-05-2954d46/` (previous revision)).
 AGENTS.md: keep the failing log beside the passing one, and never rewrite an
 existing evidence log. Cross-repository receipts, where filed, belong under
 `aien-dev/aien-receipts` `omega-bridge/<sha>/`; whether any exist is unknown from the repository.

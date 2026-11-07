@@ -1,0 +1,27 @@
+DRY-RUN ledger=L939-w3 window=maxinterop-device-L939-w3 pairs=5 out=evidence/device-window/L939-w3
+WOULD: spark-window open maxinterop-device-L939-w3 --ledger L939-w3 --gb10 exclusive --quiet none --lease 20 --wait
+PLAN 01-cubin-matmul: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/cubin_probe ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/window-cubins/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 02-cubin-gqa-load: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/cubin_probe --load-only ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin omega_gqa_attention_causal 2 8 1
+PLAN 03-cubin-stale-reject: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/cubin_probe --expect-reject ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 04-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 05-pair1-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 06-pair2-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 07-pair3-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 08-pair4-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 09-pair5-conformance-device: spark-window run ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh --device
+PLAN 10-torch-cudapp: spark-window run env CUDAPP_TORCH_LIB=~/work/hive/t_38ba341b/art/libcudapp_attach.so PYTHONPATH=~/work/hive/t_38ba341b/run/omega-bridge-78/attach/torch ~/work/BridgeAttach/venv/bin/python ~/work/hive/t_38ba341b/run/omega-bridge-78/attach/torch/test_cudapp_torch.py ~/work/hive/t_38ba341b/run/omega-bridge-78/evidence/device-window/L939-w3/torch-receipt.json
+INPUTS
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/cubin_probe
+MISSING ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/window-cubins/matmul-16x16x8.cubin
+MISSING ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/run.sh
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/conformance/max_runner.py
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/attach/torch/test_cudapp_torch.py
+OK      ~/work/hive/t_38ba341b/art/libcudapp_attach.so
+OK      ~/workspace/maxinterop/venv/bin/python
+OK      ~/work/hive/t_38ba341b/run/omega-bridge-78/../cudapp/build/libomega_gpu.a
+OK      torch importable by PYTHON=~/work/BridgeAttach/venv/bin/python
+EXISTS  ~/work/hive/t_38ba341b/run/omega-bridge-78/evidence/device-window/L939-w3 (device mode refuses to overwrite evidence)
+ROWS 10 (3 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN INCOMPLETE: build missing inputs before the window

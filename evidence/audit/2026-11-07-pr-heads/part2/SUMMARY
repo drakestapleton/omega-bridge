@@ -1,0 +1,12 @@
+export-build rc=0 last=make: Nothing to be done for 'cubin-probe'.
+export-matmul rc=0 last=cubin=build/window-cubins/matmul-16x16x8.cubin
+export-attention rc=0 last=cubin=build/window-cubins/attention-hd128-gqa8.cubin
+cubin-compare rc=0 last=16 SAME 0 DIFF
+78-dryrun rc=0 last=DRY-RUN PASS: plan complete, no device opened
+78-neg-existing-ledger rc=1 last=DRY-RUN INCOMPLETE: build missing inputs before the window
+78-neg-torch-absent rc=1 last=DRY-RUN INCOMPLETE: build missing inputs before the window
+78-neg-python-no-torch rc=1 last=DRY-RUN INCOMPLETE: build missing inputs before the window
+78-neg-device-existing-ledger rc=2 last=REFUSE: ~/work/hive/t_38ba341b/run/omega-bridge-78/evidence/device-window/L939-w3 exists; evidence is never overwritten, use a new --ledger id
+78-dryrun-no-evidence-dir rc=0 last=
+omega-bridge-78 after: head 07f276fc80c85217cf6c266b35527b2e13906081 porcelain []
+spark-window status after: no window open

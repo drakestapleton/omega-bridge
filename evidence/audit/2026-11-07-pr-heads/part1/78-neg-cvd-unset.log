@@ -1,0 +1,1 @@
+REFUSE: dry-run requires CUDA_VISIBLE_DEVICES set and empty (got 'unset')

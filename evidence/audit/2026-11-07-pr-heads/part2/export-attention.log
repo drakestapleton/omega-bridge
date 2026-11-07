@@ -1,0 +1,4 @@
+artifact_id=43645ef61f29ffef503420a2530709333e5d2eee7321f64409e13937be3e532c
+op=gqa-causal-attention
+contract_id=003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359
+cubin=build/window-cubins/attention-hd128-gqa8.cubin

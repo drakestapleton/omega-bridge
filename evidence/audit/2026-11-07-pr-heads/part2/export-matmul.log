@@ -1,0 +1,4 @@
+artifact_id=5fa1eb86547376a1336be32947b65c313f7401c1091feefc5ef5191b9ece3cb5
+op=matmul
+contract_id=647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704
+cubin=build/window-cubins/matmul-16x16x8.cubin

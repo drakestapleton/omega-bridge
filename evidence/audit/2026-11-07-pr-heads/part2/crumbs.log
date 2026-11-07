@@ -1,0 +1,57 @@
+# 2026-11-07T03:23:23Z crumb 29002ba5a72d5eec (installed; omega-bridge has no crumb.lock)
+## #78 head 07f276fc80c85217cf6c266b35527b2e13906081
+crumb verify: OK: 12 crumbs current
+rc=0
+## #79 head 6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f
+STALE      tests/native/x86
+STALE      docs
+STALE      .
+crumb verify: FAIL: 3 of 12 crumbs stale; run: crumb compile
+rc=1
+## #81 head d9791209a3c0b4b6893a7bcdd6ab9d761e232182
+crumb verify: OK: 12 crumbs current
+rc=0
+## main d8174eddf953ad53e16f19eb5841459df99e24bb
+crumb verify: OK: 12 crumbs current
+rc=0
+## #82 head f2e2f449ce375515ea3b2bf4f1f5e208fb393f26
+crumb verify: OK: 12 crumbs current
+rc=0
+## merge origin/hive/dra-105-window-script 07f276fc80c85217cf6c266b35527b2e13906081
+merge clean
+## merge origin/hive/dra-104-x86-runbook 6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f
+merge clean
+## merge origin/hive/dra-103-attach-recheck d9791209a3c0b4b6893a7bcdd6ab9d761e232182
+Auto-merging .crumb
+CONFLICT (content): Merge conflict in .crumb
+Automatic merge failed; fix conflicts and then commit the result.
+conflicts: .crumb 
+resolved (crumb files only, taking the incoming side)
+## merge origin/hive/dra-106-audit-d8174edd f2e2f449ce375515ea3b2bf4f1f5e208fb393f26
+Auto-merging .crumb
+CONFLICT (content): Merge conflict in .crumb
+Automatic merge failed; fix conflicts and then commit the result.
+conflicts: .crumb 
+resolved (crumb files only, taking the incoming side)
+## trial tree before compile
+STALE      tests/native/x86
+STALE      docs
+STALE      .
+crumb verify: FAIL: 3 of 12 crumbs stale; run: crumb compile
+rc=1
+## trial tree after crumb compile ( 3 files changed, 21 insertions(+), 21 deletions(-))
+crumb verify: OK: 12 crumbs current
+rc=0
+## files changed by the stack vs main (non-evidence)
+ .crumb                                     |  24 ++--
+ AUDIT_SCOPE.md                             |  90 +++++++++------
+ MISSION-REPORT.md                          |  33 +++++-
+ conformance/EVIDENCE.md                    |  10 +-
+ conformance/max_runner.py                  |   9 +-
+ docs/.crumb                                |   8 +-
+ docs/NATIVE-X86-PHYSICAL.md                |  24 ++++
+ docs/OMEGA-TORCH.md                        |  16 ++-
+ tests/native/x86/.crumb                    |  10 +-
+ tests/native/x86/check_physical_receipt.py | 133 +++++++++++++++++++++
+ tools/run-device-window.sh                 | 179 +++++++++++++++++++++++++----
+ 11 files changed, 448 insertions(+), 88 deletions(-)
