@@ -1,0 +1,6 @@
+819f83e329b65dee6544fb58d81898f9e6abece3b728992d10fcff702079b407  max-gpu-attn.bin
+8eb7749b0b4126483b51dbd690aeb9e30ad9dc36db79e162519dbf3efcc45282  max-gpu-attn.json
+c062db95ae8c50e1106347aba70ccd796fc2b6349bc90baad4a28b7948068d4a  omega-gpu-attn.bin
+573f7e410cefd3fae0bd819504757322fa4ed1f59f13286c8fdfd5a4b4632622  omega-gpu-attn.json
+60a7f7d46597cfff1cd126df12aa8583f191fc6c64a2a608341608f2de8e70a4  omega-gpu-matmul.bin
+9766c7d4ff34b69ed88bd161366da34d89e23abfecd79cb83fe3e9c45dd0df09  omega-gpu-matmul.json

@@ -1,0 +1,17 @@
+{
+  "accelerator_api": "cuda",
+  "compile_seconds": 2.0111567529384047,
+  "contract_id": "003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359",
+  "device": "gpu",
+  "execute_seconds": 0.0012978499289602041,
+  "max_version": "unknown",
+  "numeric_path": "fp32-softmax",
+  "output_sha256": "819f83e329b65dee6544fb58d81898f9e6abece3b728992d10fcff702079b407",
+  "runner": "modular-max",
+  "shape": [
+    2,
+    4,
+    128
+  ],
+  "spark_window": "20261107T030636Z-94ee34"
+}

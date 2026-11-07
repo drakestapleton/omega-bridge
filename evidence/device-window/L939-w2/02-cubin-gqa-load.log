@@ -1,0 +1,5 @@
+LOAD cuModuleLoadDataEx -> 0 no error
+LOAD error_log=""
+LOAD info_log=""
+LOAD cuModuleGetFunction(omega_gqa_attention_causal) -> 0 no error
+LOAD-PASS cubin=/home/drakestapleton/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin fn=omega_gqa_attention_causal window=20261107T030636Z-94ee34
