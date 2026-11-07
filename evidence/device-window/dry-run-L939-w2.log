@@ -1,0 +1,155 @@
+# host spark-b87b 2026-11-07T03:00:56Z cudapp b774723f537cec16a359fe082b8100317a5b5490
+## 0a build artifact-export
+$ make -j2 artifact-export
+cc -std=gnu11 -Wall -Wextra -Werror -MMD -MP -D_GNU_SOURCE -O2 -Isrc -I./m16 -I./nvrm -I./third_party/nvidia-open-580.173.02/src/common/sdk/nvidia/inc -I./third_party/nvidia-open-580.173.02/kernel-open/common/inc -I./third_party/nvidia-open-580.173.02/kernel-open/nvidia-uvm -I./third_party/nvidia-open-580.173.02/src/nvidia/arch/nvalloc/unix/include -I./third_party/aien-gpu-abi1 -DCUDAPP_MIGRATION_PENDING_GEMM_EX=1 -o build/artifact-export tools/artifact_export.c src/omega_native_artifact.c src/omega_cubin.c build/libomega_gpu.a -lpthread -lm
+rc=0
+## 0b export matmul 16x16x8
+$ build/artifact-export matmul --m 16 --k 16 --n 8 --contract-id 647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704 --out build/window-cubins/matmul-16x16x8 --commit b774723f537cec16a359fe082b8100317a5b5490
+artifact_id=5fa1eb86547376a1336be32947b65c313f7401c1091feefc5ef5191b9ece3cb5
+op=matmul
+contract_id=647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704
+cubin=build/window-cubins/matmul-16x16x8.cubin
+rc=0
+## 0c export attention hq8 hkv1
+$ build/artifact-export attention --q-heads 8 --kv-heads 1 --contract-id 003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359 --out build/window-cubins/attention-hd128-gqa8 --commit b774723f537cec16a359fe082b8100317a5b5490
+artifact_id=43645ef61f29ffef503420a2530709333e5d2eee7321f64409e13937be3e532c
+op=gqa-causal-attention
+contract_id=003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359
+cubin=build/window-cubins/attention-hd128-gqa8.cubin
+rc=0
+## 0d re-export refuses an existing file
+$ build/artifact-export matmul --m 16 --k 16 --n 8 --contract-id 647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704 --out build/window-cubins/matmul-16x16x8 --commit b774723f537cec16a359fe082b8100317a5b5490
+artifact-export refused: IO: 
+rc=3
+## 0e smoke (nvdisasm/cuobjdump on our own cubins, 12 sections + tkinfo)
+$ sh tools/artifact_smoke.sh build/window-cubins
+== build/window-cubins/attention-hd128-gqa8.cubin
+nvdisasm: PASS
+cuobjdump: PASS
+artifact_id=43645ef61f29ffef503420a2530709333e5d2eee7321f64409e13937be3e532c
+== build/window-cubins/matmul-16x16x8.cubin
+nvdisasm: PASS
+cuobjdump: PASS
+artifact_id=5fa1eb86547376a1336be32947b65c313f7401c1091feefc5ef5191b9ece3cb5
+ARTIFACT SMOKE PASS
+rc=0
+# cubin sha256
+90b5c752f793d1187485f7dcec0921001443498584075d13cfb47bf9236d2169  build/window-cubins/attention-hd128-gqa8.cubin
+1dac563e82ff3523681261d9fb79d89db74f4081ca0a6328049940fc1c4c007b  build/window-cubins/matmul-16x16x8.cubin
+4d8ab7ae60f3550ab90710b2bc87af71e9ffeec91ad0190eb72f004b9d997ab7  evidence/MAX-INTEROP/68/attention-hd128-gqa8.cubin
+7d1306933b67fa24a20dba59d39bf48fbd4aa5cec37e046e3b664e5e0c4b34eb  evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+# bridge head 3c5f0902d12388ffe661559e6856b0335a748f3d script sha256 1c52514755e41e2880b59324a1625850e64fed11f4af47889b1e6b04c6bbd926
+## 1 dry-run (L939-w2)
+$ env CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger L939-w2 --dry-run
+DRY-RUN ledger=L939-w2 window=maxinterop-device-L939-w2 pairs=5 out=evidence/device-window/L939-w2
+WOULD: spark-window open maxinterop-device-L939-w2 --ledger L939-w2 --gb10 exclusive --quiet none --lease 20 --wait
+PLAN 01-cubin-matmul: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 02-cubin-gqa-load: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --load-only ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin omega_gqa_attention_causal 2 8 1
+PLAN 03-cubin-stale-reject: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --expect-reject ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 04-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 05-pair1-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 06-pair2-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 07-pair3-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 08-pair4-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 09-pair5-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 10-torch-cudapp: spark-window run env CUDAPP_TORCH_LIB=~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so PYTHONPATH=~/work/hive/t_a2d9375e/omega-bridge/attach/torch ~/work/BridgeAttach/venv/bin/python ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py ~/work/hive/t_a2d9375e/omega-bridge/evidence/device-window/L939-w2/torch-receipt.json
+INPUTS
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/matmul-16x16x8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/max_runner.py
+OK      ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py
+OK      ~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so
+OK      ~/workspace/maxinterop/venv/bin/python
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/libomega_gpu.a
+OK      torch importable by PYTHON=~/work/BridgeAttach/venv/bin/python
+ROWS 10 (3 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN PASS: plan complete, no device opened
+rc=0
+## 2 negative: existing ledger dir L939 (window 1 evidence)
+$ env CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger L939 --dry-run
+DRY-RUN ledger=L939 window=maxinterop-device-L939 pairs=5 out=evidence/device-window/L939
+WOULD: spark-window open maxinterop-device-L939 --ledger L939 --gb10 exclusive --quiet none --lease 20 --wait
+PLAN 01-cubin-matmul: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 02-cubin-gqa-load: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --load-only ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin omega_gqa_attention_causal 2 8 1
+PLAN 03-cubin-stale-reject: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --expect-reject ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 04-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 05-pair1-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 06-pair2-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 07-pair3-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 08-pair4-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 09-pair5-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 10-torch-cudapp: spark-window run env CUDAPP_TORCH_LIB=~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so PYTHONPATH=~/work/hive/t_a2d9375e/omega-bridge/attach/torch ~/work/BridgeAttach/venv/bin/python ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py ~/work/hive/t_a2d9375e/omega-bridge/evidence/device-window/L939/torch-receipt.json
+INPUTS
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/matmul-16x16x8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/window-cubins/attention-hd128-gqa8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/max_runner.py
+OK      ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py
+OK      ~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so
+OK      ~/workspace/maxinterop/venv/bin/python
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/libomega_gpu.a
+OK      torch importable by PYTHON=~/work/BridgeAttach/venv/bin/python
+EXISTS  ~/work/hive/t_a2d9375e/omega-bridge/evidence/device-window/L939 (device mode refuses to overwrite evidence)
+ROWS 10 (3 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN INCOMPLETE: build missing inputs before the window
+rc=1
+## 3 negative: CUBIN_DIR without exported cubins
+$ env CUDA_VISIBLE_DEVICES= CUBIN_DIR=~/work/hive/t_a2d9375e/artifacts/no-cubins sh tools/run-device-window.sh --ledger L939-w2 --dry-run
+DRY-RUN ledger=L939-w2 window=maxinterop-device-L939-w2 pairs=5 out=evidence/device-window/L939-w2
+WOULD: spark-window open maxinterop-device-L939-w2 --ledger L939-w2 --gb10 exclusive --quiet none --lease 20 --wait
+PLAN 01-cubin-matmul: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe ~/work/hive/t_a2d9375e/artifacts/no-cubins/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 02-cubin-gqa-load: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --load-only ~/work/hive/t_a2d9375e/artifacts/no-cubins/attention-hd128-gqa8.cubin omega_gqa_attention_causal 2 8 1
+PLAN 03-cubin-stale-reject: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe --expect-reject ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin omega_matmul_bf16 16 16 8
+PLAN 04-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 05-pair1-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 06-pair2-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 07-pair3-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 08-pair4-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 09-pair5-conformance-device: spark-window run ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh --device
+PLAN 10-torch-cudapp: spark-window run env CUDAPP_TORCH_LIB=~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so PYTHONPATH=~/work/hive/t_a2d9375e/omega-bridge/attach/torch ~/work/BridgeAttach/venv/bin/python ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py ~/work/hive/t_a2d9375e/omega-bridge/evidence/device-window/L939-w2/torch-receipt.json
+INPUTS
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/cubin_probe
+MISSING ~/work/hive/t_a2d9375e/artifacts/no-cubins/matmul-16x16x8.cubin
+MISSING ~/work/hive/t_a2d9375e/artifacts/no-cubins/attention-hd128-gqa8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/run.sh
+OK      ~/work/hive/t_a2d9375e/omega-bridge/conformance/max_runner.py
+OK      ~/work/hive/t_a2d9375e/omega-bridge/attach/torch/test_cudapp_torch.py
+OK      ~/work/hive/t_a2d9375e/artifacts/libcudapp_attach.so
+OK      ~/workspace/maxinterop/venv/bin/python
+OK      ~/work/hive/t_a2d9375e/omega-bridge/../cudapp/build/libomega_gpu.a
+OK      torch importable by PYTHON=~/work/BridgeAttach/venv/bin/python
+ROWS 10 (3 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN INCOMPLETE: build missing inputs before the window
+rc=1
+## 4 CPU conformance (no --device), max_runner.py with .to(dev)
+$ env CUDA_VISIBLE_DEVICES= sh conformance/run.sh
+test_hidden_accelerator_proceeds_to_cpu (__main__.CpuRunHidesGpuTests.test_hidden_accelerator_proceeds_to_cpu) ... ok
+test_visible_accelerator_is_refused (__main__.CpuRunHidesGpuTests.test_visible_accelerator_is_refused) ... ok
+test_invalid_version_is_unknown (__main__.MaxVersionMetadataTests.test_invalid_version_is_unknown) ... ok
+test_missing_version_is_unknown (__main__.MaxVersionMetadataTests.test_missing_version_is_unknown) ... ok
+test_observed_version_is_preserved (__main__.MaxVersionMetadataTests.test_observed_version_is_preserved) ... ok
+test_unavailable_module_is_unknown (__main__.MaxVersionMetadataTests.test_unavailable_module_is_unknown) ... ok
+test_unreadable_version_is_unknown (__main__.MaxVersionMetadataTests.test_unreadable_version_is_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.054s
+
+OK
+build/fixtures/matmul-v1.json {'a': '3aa39ad076cf6dc08de24cfb31132d2d6adc6444623933786889b2bca15a76cf', 'b': 'ecad04839ce22217a1f5e35def8ceee26fce87819d28a70067574fc4cb7604fe'}
+build/fixtures/gqa-causal-v1.json {'q': '1644b426e47bebd43a1c9b91bb11376f07e7a2678e727a43b37a681313e9c729', 'k': 'a621e99db699a04a01876ff78e30f85f4ccdfa6aa2d4507ae6c92db4fdbd4b08', 'v': '4427d100d96dfe263dde83154be5f60ec368d068b86baaea0f02dd878014ddc9'}
+build/omega_runner: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=53286a8bc75888ddd484cc22f50a76c85e3c794b, for GNU/Linux 3.7.0, not stripped
+{"accelerator_api": "cpu", "compile_seconds": 2.0407582230400294, "contract_id": "647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704", "device": "cpu", "execute_seconds": 0.0004572040634229779, "max_version": "unknown", "numeric_path": "fp32-mul-add (exact for this fixture)", "output_sha256": "60a7f7d46597cfff1cd126df12aa8583f191fc6c64a2a608341608f2de8e70a4", "runner": "modular-max", "shape": [4, 3], "spark_window": null}
+{"checks": 11, "contract_id": "647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704", "device": "cpu", "fail": 0, "fixture": "matmul-v1", "max_abs_error": 0, "runner": "modular-max"}
+{"accelerator_api": "cpu", "compile_seconds": 2.013016375945881, "contract_id": "003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359", "device": "cpu", "execute_seconds": 0.0005371239967644215, "max_version": "unknown", "numeric_path": "fp32-softmax", "output_sha256": "4e9b2bf0402156d5a431dce04d46ac8cd62069c9c6193491e0889e39f1f2fcb0", "runner": "modular-max", "shape": [2, 4, 128], "spark_window": null}
+{"checks": 12, "contract_id": "003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359", "device": "cpu", "fail": 0, "fixture": "gqa-causal-v1", "max_abs_error": 2.6951289600063433e-07, "runner": "modular-max"}
+{"checks": 11, "contract_id": "647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704", "device": "host-wiring", "fail": 0, "fixture": "matmul-v1", "max_abs_error": 0, "runner": "omega-native"}
+DEVICE RUNS: NOT_RUN (pass --device inside an authorized spark-window)
+CONFORMANCE HARNESS PASS
+rc=0
+# git status --porcelain: []
