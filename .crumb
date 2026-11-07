@@ -4,7 +4,7 @@
       "children": [
         {
           "digest": "d491916ad163c4b3783bbaf3e9a74ae9e84a5fc527fee36a256909cb57b5a9f8",
-          "last_commit": "6d5c0dd",
+          "last_commit": "f072eef",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -57,21 +57,21 @@
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
-          "digest": "cdeda2fb5bc2f15bd3f5ab4100ebea4b9dd45e425f40c3ebe5623e1259e4fc82",
-          "last_commit": "6d5c0dd",
+          "digest": "7e92c8db0109ce936e359caa8053f020410ab1e3069b385dba39fb9aae820653",
+          "last_commit": "f072eef",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:467d39b3d5e3d66195c96bff5f7a7b10d17ee2ac5d64831db3e2ccf8934ec9e1",
-      "compiled_at": "2026-11-07T08:03:12Z",
+      "children_root": "sha256:597042075a340681491a693fbc06b51838d998c45782a3a268f5a6e5c31871e9",
+      "compiled_at": "2026-11-07T08:03:31Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:9ad0db30e780124c13b3185b33fc859f1c4f660225e6beae6c4aa9d657db2e7d",
+      "digest": "sha256:c7447345a57635a749bf85db8e9c51fdaf176b2bea324f9b540f2c7ac7cd0f92",
       "evidence_files": 621,
       "evidence_root": "sha256:88d4d131b43fedf2de5b0fbb94bbcd1cf9a59ebbb8e6ddd9a18fe953ebdbbb21",
       "files": 1024,
-      "generated_at_commit": "6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f",
-      "source_tree": "sha256:8116653c9e7eb201bb353001afc40879835caad9eb36a52ce05788d3b08d167c"
+      "generated_at_commit": "f072eef56f701f3c0ad9c5525e51ab671aada0d9",
+      "source_tree": "sha256:a11f1bf0c0c440819bc509983c04652a228c81128e51041118abf8e443d3d56a"
     }
   },
   "name": "BridgeHostAienX86",
