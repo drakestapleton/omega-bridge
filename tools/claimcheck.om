@@ -13,12 +13,16 @@ note EXTERNAL and NOT_RUN rows may have none). A missing file or line, or a mism
 note Exit 0 pass; 1 a BAD record; 3 tag mode while a gate is open or a row is UNSUPPORTED;
 note 4 malformed input: M not first or repeated, mode not prep or tag, a record with the wrong
 note field count or an unknown side, found or record kind, no claim rows, 512 KiB or more.
+note Every D record must be followed directly by the C record of the same id (exit 4 otherwise).
+note The producer, tools/claimcheck.sh, guarantees one G record per required gate id; a missing
+note GATE row there becomes a G record with found 0, so this judge sees it as an open gate.
 global inb uchar 524288
 global fs ulong 8
 global fl ulong 8
 global cnt ulong 16
 global ob uchar 32
 global eo ulong 2
+global pv ulong 4
 note cnt: 0 rows, 1 checked, 2 not_run, 3 unsupported, 4 external, 5 gates, 6 gates_open,
 note 7 bad, 8 mode (1 tag), 9 mode seen, 10 fixed
 text tb "SUPPORTED\nFIXED\nEXTERNAL\nNOT_RUN\nUNSUPPORTED\nprep\ntag\nBAD \n status\n nocite\n missing\n noexpect\n mismatch\nGATE-OPEN \nCLAIMCHECK PASS\nCLAIMCHECK FAIL bad=\n rows=\n checked=\n not_run=\n unsupported=\n external=\n fixed=\n gates=\n gates_open=\nTAG-READY yes\nTAG-READY no\n nodoc\n"
@@ -156,6 +160,30 @@ k = add k 1
 end
 ret 9
 end
+note pair: every D record is followed by the C record of the same id, and nothing else.
+note pv 0, 1: offset and length of the last D id; pv 2: 1 while its C record is awaited.
+fn pair sd ulong to ulong
+if eq sd 1
+if ne get pv 2 0
+ret 4
+end
+put pv 0 get fs 1
+put pv 1 get fl 1
+put pv 2 1
+ret 0
+end
+if eq get pv 2 0
+ret 4
+end
+put pv 2 0
+if ne get fl 1 get pv 1
+ret 4
+end
+if same get fs 1 get pv 0 get fl 1
+ret 0
+end
+ret 4
+end
 note rec: one R record. Returns 4 for a malformed record (field count, side, found), else 0.
 fn rec nf ulong to ulong
 if ne nf 7
@@ -182,6 +210,10 @@ if fch 4 45
 fd = ulong 3
 end
 if eq fd 0
+ret 4
+end
+pr = pair sd
+if ne pr 0
 ret 4
 end
 st = stword 2
@@ -236,6 +268,9 @@ ret 0
 end
 note gate: one G record. Returns 4 for a malformed record, else 0.
 fn gate nf ulong to ulong
+if ne get pv 2 0
+ret 4
+end
 if ne nf 4
 ret 4
 end
@@ -326,6 +361,9 @@ if lt s off
 exit 4
 end
 if eq get cnt 9 0
+exit 4
+end
+if ne get pv 2 0
 exit 4
 end
 if eq get cnt 0 0

@@ -64,6 +64,10 @@ requires.
    document citation passed, gate paths were not contained in the repository,
    and M6b overstated the GQA comparison. All are fixed; `tests/claimcheck.sh`
    has a control for each (40 cases).
+9. The re-review of `2a90893c` (MERGE_AFTER_FIX, 1 finding) showed one gate row
+   with the id `G1 G2 G3 G4` satisfied all four required gates. Ids must now be
+   one token, and the judge also requires each document record to be followed
+   by the receipt record of the same id (non-blocking finding). 46 controls.
 
 ## Rows
 

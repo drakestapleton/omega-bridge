@@ -32,6 +32,7 @@ awk -F "$tab" '
     {
         if (NF != 6) { printf "%s: line %d: %d fields, want 6\n", FILENAME, NR, NF > "/dev/stderr"; bad = 1; next }
         for (i = 1; i <= NF; i++) if ($i == "") { printf "%s: line %d: field %d empty\n", FILENAME, NR, i > "/dev/stderr"; bad = 1 }
+        if ($1 !~ /^[A-Za-z0-9_.-]+$/) { printf "%s: line %d: id is not one token\n", FILENAME, NR > "/dev/stderr"; bad = 1 }
         if ($2 == "GATE") { if (seen[$1]++) { printf "%s: line %d: gate %s repeated\n", FILENAME, NR, $1 > "/dev/stderr"; bad = 1 } }
         else claims++
     }

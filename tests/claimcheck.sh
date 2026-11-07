@@ -54,6 +54,8 @@ mk gateabs "s#^\(G1.*\)tests/fixtures/claimcheck/gate.txt#\1/bin/sh#"
 mk gatetrav "s#^\(G1.*\)tests/fixtures/claimcheck/gate.txt#\1tests/../tests/fixtures/claimcheck/gate.txt#"
 mk gatemissingrow "/^G4${tab}/d"
 mk gaterepeat "s#^G2${tab}#G1${tab}#"
+# One row whose id names all four gates must not satisfy the four required gates.
+{ grep -v '^G[0-9]' $good; printf 'G1 G2 G3 G4\tGATE\t-\t-\ttests/fixtures/claimcheck/gate.txt\t-\n'; } > $W/gatecombined.tsv
 mk escape "s#tests/fixtures/claimcheck/receipt.log:2#../tests/fixtures/claimcheck/receipt.log:2#"
 mk nonnum "s#receipt.log:2#receipt.log:x2#"
 mk emptyfield "s#${tab}alpha claim${tab}#${tab}${tab}#"
@@ -96,6 +98,7 @@ check gate-absolute-refused 3 'GATE-OPEN G1 /bin/sh' $W/gateabs.tsv tag
 check gate-traversal-refused 3 'GATE-OPEN G1 tests/../tests/fixtures/claimcheck/gate.txt' $W/gatetrav.tsv tag
 check required-gate-row-absent 3 'GATE-OPEN G4 (no GATE row in the table)' $W/gatemissingrow.tsv tag
 check gate-id-repeated 4 "$W/gaterepeat.tsv: line 6: gate G1 repeated" $W/gaterepeat.tsv prep
+check gate-id-combined 4 "$W/gatecombined.tsv: line 5: id is not one token" $W/gatecombined.tsv tag
 check malformed-table 4 "$W/malformed.tsv: line 1: 2 fields, want 6" $W/malformed.tsv prep
 check empty-field 4 "$W/emptyfield.tsv: line 2: field 4 empty" $W/emptyfield.tsv prep
 check no-claim-rows 4 "$W/noclaims.tsv: no claim rows" $W/noclaims.tsv prep
@@ -112,17 +115,28 @@ rc=$?
 set -e
 if [ -f build/bootstrap/omc ]; then want=0; line=$pass; else want=2; line='seed missing: run tools/bootstrap.sh first'; fi
 if [ "$rc" = "$want" ] && printf '%s\n' "$out" | grep -q -x -F -- "$line"; then ok "seed-unset (rc=$rc: $line)"; else no "seed-unset: rc=$rc" "$out"; fi
-# The compiled judge refuses malformed streams on its own.
+# The compiled judge accepts a well-formed stream (so the refusals below are not trivial) ...
+cases=$((cases + 1))
+set +e
+out=$(printf 'M\ttag\nR\tC1\tSUPPORTED\tD\t1\tx\tax\nR\tC1\tSUPPORTED\tC\t1\ty\tyy\nG\tG1\t1\tp\n' | build/claimcheck 2>&1)
+rc=$?
+set -e
+if [ "$rc" = 0 ] && printf '%s\n' "$out" | grep -q -x -F 'TAG-READY yes'; then ok 'judge-well-formed-stream (rc=0: TAG-READY yes)'; else no "judge-well-formed-stream: rc=$rc" "$out"; fi
+# ... and refuses malformed streams on its own.
 judge judge-no-mode 'R\tx\n'
-judge judge-mode-repeated 'M\tprep\nM\ttag\nR\tC1\tEXTERNAL\tD\t1\tx\tx\n'
-judge judge-mode-unknown 'M\tgarbage\nR\tC1\tEXTERNAL\tD\t1\tx\tx\n'
-judge judge-mode-missing 'M\nR\tC1\tEXTERNAL\tD\t1\tx\tx\n'
-judge judge-short-record 'M\tprep\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\n'
+judge judge-mode-repeated 'M\tprep\nM\ttag\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-\n'
+judge judge-mode-unknown 'M\tgarbage\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-\n'
+judge judge-mode-missing 'M\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-\n'
+judge judge-short-record 'M\tprep\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-\nR\n'
 judge judge-unknown-side 'M\ttag\nR\tC1\tSUPPORTED\tZ\t1\tx\tx\n'
 judge judge-unknown-found 'M\ttag\nR\tC1\tSUPPORTED\tD\t2\tx\tx\n'
-judge judge-short-gate 'M\ttag\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nG\tG1\n'
+judge judge-short-gate 'M\ttag\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-\nG\tG1\n'
 judge judge-no-claim-rows 'M\ttag\nG\tG1\t1\tp\n'
-judge judge-unterminated 'M\tprep\nR\tC1\tEXTERNAL\tD\t1\tx\tx'
+judge judge-unterminated 'M\tprep\nR\tC1\tEXTERNAL\tD\t1\tx\tx\nR\tC1\tEXTERNAL\tC\t-\t-\t-'
+judge judge-document-without-receipt 'M\ttag\nR\tC1\tSUPPORTED\tD\t1\tx\tx\n'
+judge judge-receipt-without-document 'M\ttag\nR\tC1\tSUPPORTED\tC\t1\tx\tx\n'
+judge judge-receipt-other-id 'M\ttag\nR\tC1\tSUPPORTED\tD\t1\tx\tx\nR\tC2\tSUPPORTED\tC\t1\tx\tx\n'
+judge judge-gate-inside-pair 'M\ttag\nR\tC1\tSUPPORTED\tD\t1\tx\tx\nG\tG1\t1\tp\nR\tC1\tSUPPORTED\tC\t1\tx\tx\n'
 # Judge mutant: a substring test that always succeeds must let the mismatch through, which shows
 # the decision is made by claimcheck.om and not by the shell.
 M=$W/mutant
