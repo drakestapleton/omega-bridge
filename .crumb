@@ -64,14 +64,14 @@
         }
       ],
       "children_root": "sha256:1b2dd79450d79cdf42d895cd7ec0db578db08215ad3497eab3c4ba8b56deece7",
-      "compiled_at": "2026-11-06T20:40:03Z",
+      "compiled_at": "2026-11-07T03:25:50Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:b9b8b40bcd14913ca8031bb3351aa0b4ff16032d4116f6f4b584b3fd1fcea535",
-      "evidence_files": 652,
-      "evidence_root": "sha256:6843ac8e3148b25999913818d366a9de3491e98f5dbea5d6a39783d1828ddbe9",
-      "files": 1010,
-      "generated_at_commit": "92de7940137136d942c22ed882e0a36720ef602b",
-      "source_tree": "sha256:75d6f7ac19b1fff1a46dd16c1ac0c181c454d860b9c5270408b04cab3f3641f2"
+      "digest": "sha256:e97c96fa8938c225959291a64e4e9fe8d168817a52026e388d3a0b03339ff548",
+      "evidence_files": 695,
+      "evidence_root": "sha256:bc5168bfd9e406ef89e6c7ef365c352063a52f0b871212a9bc06ba9d92d37c04",
+      "files": 1053,
+      "generated_at_commit": "61249e91aae7215fdd12275b920200a3c359dd20",
+      "source_tree": "sha256:39764ae75c440e80982bacfb62ea7d40c184e63f8215cc2258d928550b810fea"
     }
   },
   "name": "BridgeHostAienX86",
