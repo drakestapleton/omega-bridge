@@ -1,0 +1,5 @@
+cubin-compare rc=0 last=CUBIN-COMPARE PASS
+negctl-missing-file rc=1 last=CUBIN-COMPARE FAIL
+negctl-changed-file rc=1 last=CUBIN-COMPARE FAIL
+negctl-extra-file rc=1 last=CUBIN-COMPARE FAIL
+trial-merge rc=0 last=rc=0

@@ -4,9 +4,12 @@ Written for an outside, independent security audit. Candidate revision:
 `d8174eddf953ad53e16f19eb5841459df99e24bb` (`main` after #74 and #77, 2026-11-06). This is a
 **candidate only, pending Drake's release-candidate choice**; the outside reviewer is chosen by
 Drake and agent reviews do not count as the independent review. Everything below is taken from the
-repository's own files at that revision. Every command under "Run every test" was run from a
-clean clone of that revision on 2026-11-06; the logs, the exit-code table and the tool versions
-are in `evidence/audit/2026-11-06-d8174edd/`. The previous run, of `2954d46` on 2026-11-05, stays
+repository's own files at that revision. Every CPU command under "Run every test" was run from a
+clean clone of that revision on 2026-11-06, except the two framework commands (`pytorch/`,
+`attach/torch/build.sh`), which were added on 2026-11-07 and run then at #81 `d9791209`, whose code
+is identical to `d8174edd`. The two device commands are NOT_RUN on the candidate. The logs, the
+exit-code tables and the tool versions are in `evidence/audit/2026-11-06-d8174edd/` and
+`evidence/audit/2026-11-07-pr-heads/`. The previous run, of `2954d46` on 2026-11-05, stays
 in `evidence/audit/2026-11-05-2954d46/`. Items marked NOT_RUN were not executed.
 
 Refresh, 2026-11-07: `main` is still `d8174edd`. Three open PRs change what a reviewer reads and
@@ -93,6 +96,17 @@ pinned by commit sha and the token is read-only.
   writes isolated temporary build files and never installs or replaces an application.
 - Isolated: the GPU adapter has no daemon, no environment hook, no network, no telemetry and no
   install path.
+- Framework attachments (opt-in, not part of the converter):
+  - `pytorch/omega_torch` trusts the compiler named by `OMEGA_OMC`, which is checked against a
+    pinned sha256, the binding generator it compiles from `src/native.om` into the cache, the host `cc`, and the kernel and
+    cache directories (`OMEGA_TORCH_KERNELS`, `OMEGA_TORCH_CACHE`). A shared library already in
+    the cache is loaded without re-hashing its bytes. The cache key is a hash of the unit source,
+    the compiler digest and `src/native.om`, not of the library. The cache must be owned by the
+    caller and not writable by anyone else.
+  - Both attachments trust PyTorch's graph capture and guards.
+  - `attach/torch/cudapp_torch.py` loads `CUDAPP_TORCH_LIB` with `ctypes` at import. The library,
+    its CUDApp source revision and its ABI are trusted. `attach/torch/build.sh` checks that one
+    symbol (`omega_gpu_gemm_ex`) exists; that is not provenance or ABI checking.
 
 ## Threat model summary
 
@@ -143,8 +157,10 @@ pinned by `tests/seeded_next.py` and `OMEGA_NATIVE_FLOAT_PROFILE=next` (`d89bdc0
 The three native-v2 compiler roles are digest-checked. `DEVICE_OMC2` is the context-format
 compiler (`b8f8f137…`); `DEVICE_SOURCE` is its `seed/omc/omc.om`, checked by rebuilding the fingerprint.
 Exact pins and seed-only rebuilds: [AArch64 qualification](docs/NATIVE-ABI.md#aarch64-qualification).
-On the shared Spark, run every command below inside
-`bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10`.
+The first block is CPU-only. On the shared Spark, run each of its commands with
+`CUDA_VISIBLE_DEVICES=` (empty) inside
+`bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10`. The fresh `/dev`
+hides the GPU device nodes, so the second block cannot run there.
 
 ```sh
 tools/test.sh
@@ -171,15 +187,28 @@ OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/seeded_views
 OMEGA_SEEDED_OMC=$SOMC OMEGA_SEED=build/bootstrap/omc python3 tests/seeded_runtime_views.py
 OMEGA_SEEDED_NEXT_OMC=$NEXT_OMC python3 tests/seeded_next.py
 OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_FLOAT_OMC=$SOMC ZIG=/path/to/zig GO=/path/to/go python3 tests/native/float.py
+OMEGA_NATIVE_OMC=$OMC OMEGA_NATIVE_FLOAT_PROFILE=next OMEGA_NATIVE_FLOAT_NEXT_OMC=$NEXT_OMC \
+  ZIG=/path/to/zig GO=/path/to/go python3 tests/native/float.py
 OMEGA_SEED=build/bootstrap/omc sh tools/build-gpu-adapter.sh
 python3 tests/gpu/test_gpu_adapter.py
 MAXPY=/path/to/venv/bin/python conformance/run.sh      # needs ../../cudapp built: make all
 python3 max-cpu/test_run_evidence.py
 MAXPY=/path/to/venv/bin/python OMEGA_REPO=/path/to/omega-mv max-cpu/run.sh
-OMEGA_OMC=$SOMC /path/to/torch-venv/bin/python -m unittest -v pytorch/tests/test_omega_torch.py
+CUDA_VISIBLE_DEVICES= OMEGA_OMC=$SOMC /path/to/torch-venv/bin/python -m unittest -v pytorch/tests/test_omega_torch.py
 sh attach/torch/build.sh /path/to/CUDApp/build-pic/libomega_gpu.a /path/to/libcudapp_attach.so
-conformance/run.sh --device
-tools/run-device-window.sh --ledger <ID>
+```
+
+Device commands: GB10 only, inside an authorized exclusive `spark-window` lease, not under the
+`bwrap --dev /dev` wrapper. `tools/run-device-window.sh` (as changed by #78) opens and closes its own lease
+and reads `CUDAPP` (default `../cudapp`), `CUBIN_DIR` (default `$CUDAPP/build/window-cubins`,
+exported on the CPU first with the commands in the script header), `CUDAPP_TORCH_LIB`, `PYTHON`
+(an interpreter with torch), `MAXPY`, `PAIRS` and `SPARK_WINDOW`. Check it first with
+`CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger <ID> --dry-run`.
+
+```sh
+MAXPY=/path/to/venv/bin/python conformance/run.sh --device
+CUDAPP_TORCH_LIB=/path/to/libcudapp_attach.so PYTHON=/path/to/torch-venv/bin/python \
+  MAXPY=/path/to/venv/bin/python sh tools/run-device-window.sh --ledger <ID>
 ```
 
 - `tests/native/run.sh` prints `NATIVE-CALL PASS` only after all seven required callers build and
@@ -253,7 +282,7 @@ logs and the results table are in `evidence/audit/2026-11-07-pr-heads/`.
 
 | PR | Head | Files a reviewer must add | Commands (fresh clone) | Result |
 |---|---|---|---|---|
-| #78 (DRA-105) | `07f276fc80c85217cf6c266b35527b2e13906081` | `tools/run-device-window.sh`, `conformance/max_runner.py`, `MISSION-REPORT.md` §3a, `evidence/device-window/` | `CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger <ID> --dry-run` and its eight refusals; `conformance/run.sh`; `tools/test.sh` | dry-run PASS after the cubin export, refusals red for the stated reason, `CONFORMANCE HARNESS PASS`, `ALL SUITES RC=0`; exported cubins and every CUDApp input byte-identical to #78's records |
+| #78 (DRA-105) | `07f276fc80c85217cf6c266b35527b2e13906081` | `tools/run-device-window.sh`, `conformance/max_runner.py`, `MISSION-REPORT.md` §3a, `evidence/device-window/` | `CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger <ID> --dry-run` and its eight refusals; `conformance/run.sh`; `tools/test.sh` | dry-run PASS after the cubin export, refusals red for the stated reason, `CONFORMANCE HARNESS PASS`, `ALL SUITES RC=0`; the 16 exported files (2 cubins, 14 sidecars) and every CUDApp input byte-identical to #78's records |
 | #79 (DRA-104) | `6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f` | `tests/native/x86/check_physical_receipt.py`, `docs/NATIVE-X86-PHYSICAL.md` | `python3 tests/native/x86/check_physical_receipt.py RECEIPT.json` on the committed receipts | every receipt REJECTED (exit 1); the forged-receipt control and the accept path are not reproducible from a clean clone (finding F1); crumbs STALE 3 of 12 (F2) |
 | #81 (DRA-103) | `d9791209a3c0b4b6893a7bcdd6ab9d761e232182` | `docs/OMEGA-TORCH.md` | the two framework rows above | PASS; controls red |
 
@@ -265,12 +294,23 @@ at context creation; they are kept as FAIL.
 
 Agent findings from this refresh (none is a defect in shipped code), each with an owner:
 
-- F1 (#79): commit the receipt log directories and the synthetic accept fixture, and run the five
-  checker controls from `tools/test.sh`.
+- F1 (#79): stage each checker fixture under the required receipt name
+  (`native-x86-physical-<pin8>.json`) with its four logs beside it. Commit the synthetic accept
+  fixture, labelled not-evidence, and run the checker controls from `tools/test.sh`.
 - F2 (#79): add a `crumb compile .` commit.
 - F3 (desk): #78, #81 and this branch each recompiled the root `.crumb`. A later merge conflicts
-  there only; take either side and commit `crumb compile .` (12 current in the trial merge).
+  there only; take either side and commit `crumb compile .` (12 current in the trial merges, with
+  this branch at `f2e2f449` and at `400be39e`).
 - F4 (this branch): the framework attachments were missing from this document; added above.
+- F5 (#78): `tools/run-device-window.sh` refuses an existing evidence directory with a check
+  followed by `mkdir -p`, which is not atomic. Concurrent runs with one new ledger id could mix
+  output. Use a failing `mkdir` and add a concurrent-invocation control.
+- F6 (this branch, raised by the `reviewer` profile on `400be39e`): the device commands had been
+  placed under the GPU-hiding `bwrap` wrapper, the PyTorch command lacked
+  `CUDA_VISIBLE_DEVICES=`, the next-profile float command was missing, and the framework trust
+  boundaries were unstated. All four are fixed above. The refresh's first cubin comparison
+  recorded `rc=0` unconditionally; it is replaced by a strict comparison with negative controls
+  (`evidence/audit/2026-11-07-pr-heads/part3/`).
 
 ## Known limitations and NOT_RUN
 
