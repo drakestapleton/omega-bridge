@@ -31,6 +31,8 @@ jobs:
           git -C "$RUNNER_TEMP/cudapp" checkout -q dbb1b5002fd7d96ff4695b2da4dcb3238db226c2
       - name: Unchanged baseline behavioral and refusal suites
         run: sh tools/test.sh
+      - name: Physical x86 receipt checker, seeded Omega gate
+        run: '"$OMEGA_SEEDED_OMC" < tests/native/x86/check_receipt_test.om > "$RUNNER_TEMP/crt" && chmod +x "$RUNNER_TEMP/crt" && mkdir "$RUNNER_TEMP/crtwd" && "$RUNNER_TEMP/crt" "$OMEGA_SEEDED_OMC" "$RUNNER_TEMP/crtwd"'
       - name: Explicit x86 verification oracle, never a production dependency
         shell: bash
         run: |

@@ -3,8 +3,8 @@
     "generated": {
       "children": [
         {
-          "digest": "631aae2f6592ff7c71ce09e8de91d0df86c64bdb31380e8696dba24d48e57f16",
-          "last_commit": "e0c9a8e",
+          "digest": "d491916ad163c4b3783bbaf3e9a74ae9e84a5fc527fee36a256909cb57b5a9f8",
+          "last_commit": "6d5c0dd",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -57,21 +57,21 @@
           "purpose": "Bounded CPU-only device-word controls; no device opens"
         },
         {
-          "digest": "c05117a5ef1852f3d16215fce4a3585c78a5573baf14c0af8645ffe3043a3ad7",
-          "last_commit": "1bba670",
+          "digest": "cdeda2fb5bc2f15bd3f5ab4100ebea4b9dd45e425f40c3ebe5623e1259e4fc82",
+          "last_commit": "6d5c0dd",
           "name": "tests/native/x86",
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:1b2dd79450d79cdf42d895cd7ec0db578db08215ad3497eab3c4ba8b56deece7",
-      "compiled_at": "2026-11-06T14:10:05Z",
+      "children_root": "sha256:467d39b3d5e3d66195c96bff5f7a7b10d17ee2ac5d64831db3e2ccf8934ec9e1",
+      "compiled_at": "2026-11-07T08:03:12Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:398e04e5ba7be851445b6ee84436122587808cc74e5fbf49bdd04f3a9740d46d",
-      "evidence_files": 612,
-      "evidence_root": "sha256:28005a8bbb770eae5aece0faa39f98bce41dde5c25e1d289a116211c76c9e3d3",
-      "files": 970,
-      "generated_at_commit": "8e1d5244e3cc1dd6892aa90b214ef508bde3be0e",
-      "source_tree": "sha256:8c92a6055f34668ee82f7ea132c73a91aba84eeb075ce16d72994a3ae40c8c1f"
+      "digest": "sha256:9ad0db30e780124c13b3185b33fc859f1c4f660225e6beae6c4aa9d657db2e7d",
+      "evidence_files": 621,
+      "evidence_root": "sha256:88d4d131b43fedf2de5b0fbb94bbcd1cf9a59ebbb8e6ddd9a18fe953ebdbbb21",
+      "files": 1024,
+      "generated_at_commit": "6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f",
+      "source_tree": "sha256:8116653c9e7eb201bb353001afc40879835caad9eb36a52ce05788d3b08d167c"
     }
   },
   "name": "BridgeHostAienX86",

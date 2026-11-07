@@ -1,0 +1,7 @@
+INFO synthetic fixture: hand-written, no run; exercises the checker's accept path only
+INFO virtualization=none
+INFO cpu hypervisor flag=no
+INFO cpu model=SYNTH CPU
+INFO kernel=6.8.0-synth
+PASS synthetic
+NATIVE-X86 NATIVE PASS (synthetic fixture; virtualization=none)

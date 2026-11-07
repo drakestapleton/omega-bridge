@@ -1,0 +1,36 @@
+# tests/native/x86/check_receipt_test.om, built and run on Spark aarch64 (core 18) with seeded omc
+# sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f (omega-mv e5b32567), from the repository root:
+#   omc < tests/native/x86/check_receipt_test.om > crt; crt OMC WORKDIR
+# usage: no arguments. wrong-omc: the checker binary passed as OMC. golden-edited: one byte of
+# expected/edge-repr-strings.out changed. checker-edited: the ACCEPTED verdict text changed in the checker.
+# mutant-site-missing: the EMULATED-scan mutant site edited away. Every edit was reverted before 'restored'.
+== usage: exit 2
+usage: check_receipt_test OMC WORKDIR   (run from the repository root)
+
+== wrong-omc: exit 65
+CHECK-RECEIPT-TEST FAIL omc sha256 is not the seeded omega-mv e5b32567 compiler 2c824805
+
+== golden-edited: exit 1
+FAIL case edge-repr-strings exit 1
+MUTANT m1.om caught by 2 failing cases
+MUTANT m2.om caught by 5 failing cases
+CHECK-RECEIPT-TEST FAIL
+
+== checker-edited: exit 1
+FAIL case accept exit 0
+FAIL case edge-dup-key-last-wins exit 0
+FAIL case edge-escaped-label exit 0
+FAIL case edge-exit-forms exit 0
+FAIL case edge-schema-true exit 0
+MUTANT m1.om caught by 6 failing cases
+MUTANT m2.om caught by 9 failing cases
+CHECK-RECEIPT-TEST FAIL
+
+== mutant-site-missing: exit 2
+MUTANT m1.om caught by 1 failing cases
+CHECK-RECEIPT-TEST FAIL setup: building a mutant
+
+== restored: exit 0
+MUTANT m1.om caught by 1 failing cases
+MUTANT m2.om caught by 4 failing cases
+CHECK-RECEIPT-TEST PASS (18 golden outputs, 7 scratch cases, 2 of 2 checker mutants caught)

@@ -1,0 +1,55 @@
+PASS receipt is a JSON object
+PASS schema is 1
+PASS label is PHYSICAL (got 'PHYSICAL')
+PASS status is NATIVE_PASS (got 'NATIVE_PASS')
+PASS native_x86 is PASS (got 'PASS')
+PASS receipt nowhere says EMULATED
+PASS bridge_commit is a full sha
+PASS x86_omc_sha256 is the tools/native X86_PIN
+PASS baseline_omc_sha256 is the tools/native PIN
+PASS file name carries the x86 pin prefix
+PASS host.virtualization is none (got 'none')
+PASS host.hypervisor_flag is no (got 'no')
+FAIL host.cpu_model is recorded
+PASS host.kernel is recorded
+FAIL host.os is recorded
+PASS host.binfmt_qemu_aarch64 interpreter and version recorded
+PASS host.binfmt_qemu_aarch64 sha256 recorded
+PASS toolchains.gcc version recorded
+PASS toolchains.g++ version recorded
+PASS toolchains.rustc version recorded
+FAIL toolchains.zig version recorded
+PASS toolchains.go version recorded
+PASS toolchains.python version recorded
+PASS four runbook commands recorded (got 4)
+PASS command 1 is the runbook command (OMEGA_NATIVE_X86_EXEC=native sh tests/native/x86/run.sh)
+PASS command 1 exit is 0 (got 0)
+PASS command 1 result names NATIVE-X86 NATIVE PASS
+PASS command 2 is the runbook command (OMEGA_NATIVE_X86_EXEC=native python3 tests/native/x86/test_build_failures.py)
+PASS command 2 exit is 0 (got 0)
+PASS command 2 result names NATIVE-X86 CONTROLS PASS
+PASS command 3 is the runbook command (OMEGA_NATIVE_X86_OMC=)
+PASS command 3 exit is 1 (got 1)
+PASS command 3 result names FAIL x86 compiler pin
+PASS command 4 is the runbook command (tools/native --target x86linux)
+PASS command 4 exit is 1 (got 1)
+PASS command 4 result names refused
+PASS log x86-native.log present in tests/native/x86/receipt-fixtures/accept/native-x86-physical-be8c5130
+PASS log x86-native.log sha256 matches receipt
+PASS log x86-native-controls.log present in tests/native/x86/receipt-fixtures/accept/native-x86-physical-be8c5130
+PASS log x86-native-controls.log sha256 matches receipt
+PASS log x86-native-wrongpin.log present in tests/native/x86/receipt-fixtures/accept/native-x86-physical-be8c5130
+PASS log x86-native-wrongpin.log sha256 matches receipt
+PASS log x86-native-mut.log present in tests/native/x86/receipt-fixtures/accept/native-x86-physical-be8c5130
+PASS log x86-native-mut.log sha256 matches receipt
+PASS suite log ends with the NATIVE PASS line
+PASS suite log never ran EMULATED
+PASS suite log shows virtualization=none
+PASS suite log shows hypervisor flag clear
+PASS suite log has no FAIL line
+FAIL suite log cpu model matches receipt
+PASS suite log kernel matches receipt
+PASS controls log reports NATIVE CONTROLS PASS
+PASS wrong-pin log refuses the x86 compiler pin
+PASS mutated-compiler log is refused by tools/native
+PHYSICAL-RECEIPT REJECTED (4 failed: host.cpu_model is recorded; host.os is recorded; toolchains.zig version recorded; suite log cpu model matches receipt)

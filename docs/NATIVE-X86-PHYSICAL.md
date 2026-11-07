@@ -174,11 +174,13 @@ kernels or other C libraries.
 ## Checking a receipt
 
 ```sh
-python3 tests/native/x86/check_physical_receipt.py \
-  evidence/native-x86-physical-<pin8>.json
+omc < tests/native/x86/check_physical_receipt.om > check_physical_receipt
+chmod +x check_physical_receipt
+./check_physical_receipt evidence/native-x86-physical-<pin8>.json
 ```
 
-The checker reads the receipt, the four logs in
+`omc` is the seeded compiler (omega-mv e5b32567, sha256 `2c824805…`); run the
+checker from the repository root. It reads the receipt, the four logs in
 `evidence/native-x86-physical-<pin8>/` and the pins in `tools/native`; it runs
 nothing. It exits 0 with `PHYSICAL-RECEIPT ACCEPTED` only if the receipt is
 `PHYSICAL`/`NATIVE_PASS` at the current `PIN` and `X86_PIN`, records host,
