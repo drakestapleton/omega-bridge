@@ -1,0 +1,12 @@
+# DRA-107 claims check, revision 2 after the d9583619 review (kanban t_5fd2df46), 2026-11-07T04:41:56Z, spark-b87b aarch64
+# tree: branch hive/dra-107-claims-ledger, parent 69bcbc00ff57c5a7c5d683a9cf374cac02280af3, plus the revision 2 working-tree changes committed with this log
+# seed: build/bootstrap/omc sha256 191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9 (tools/bootstrap.sh)
+# cpu: flock -o pool-10-11.lock taskset -c 10,11 nice -n 10
+# command: sh tools/claimcheck.sh tag   (expected: refused, exit 3, gates G1-G4 open)
+GATE-OPEN G1 evidence/native-x86-physical-be8c5130.json
+GATE-OPEN G2 evidence/device-window/README.md
+GATE-OPEN G3 evidence/release-v1/independent-review.md
+GATE-OPEN G4 evidence/attach-torch-cpu-d8174ed/README.md
+CLAIMCHECK PASS rows=70 checked=120 not_run=6 unsupported=0 external=8 fixed=9 gates=4 gates_open=4
+TAG-READY no
+rc=3

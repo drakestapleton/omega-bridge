@@ -62,7 +62,7 @@ Each line names the claims-table row (`claims.tsv`) and its receipt.
 - DeepInfer FlopsEstimator pair helpers replaced by an OM-2 unit,
   differential-tested (R23).
 - Modular MAX: GPU adapter v1, 49 checks (M4); separate-process MAX vs Omega
-  harness PASS on CPU (M6, M6b). MAX CPU route: DRA-102 (Done).
+  harness PASS on CPU; matmul outputs equal, GQA against the fp64 oracle (M6, M6b, M6c). MAX CPU route: DRA-102 (Done).
 
 ### GPU boundary
 

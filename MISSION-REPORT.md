@@ -38,7 +38,7 @@ CUDApp driver/firmware target: NVIDIA 580.173.02, GB10, sm_121.
 | Cross-runtime envelope + 416-byte C2 TEST receipt | `omega/evidence/MAX-INTEROP/681/` | PASS, 26 checks |
 | MAX 26.7 source/API/licence pin and capability matrix | `bridge/docs/max/` | PASS (analysis) |
 | Separate-process MAX vs Omega harness | `bridge/evidence/MAX-INTEROP/5/` | PASS on CPU |
-| MAX/Omega numeric agreement (fixture) | same | bit-identical matmul SHA-256; GQA max abs error 2.7e-7 (the error value is stated in `RESULT.md`; `harness.log` records the checks and the PASS verdict, not the value) |
+| MAX/Omega numeric agreement (fixture) | same | matmul: MAX and Omega host-wiring outputs have the same SHA-256 `60a7f7d4…` (`artifacts.sha256` lines 7-8); GQA: MAX against the fp64 oracle only, worst absolute error 2.7e-7 (stated in `RESULT.md`; `harness.log` records the checks and verdict, not the value). No Omega GQA output was produced on CPU |
 
 ### Exact artifacts
 
@@ -72,8 +72,8 @@ device, context, queue, allocation and error ownership: accept a cubin ELF as
 bytes (not UTF-8 `String`), document primary-context identity, define the entry
 name and parameter ABI, return deterministic errors for wrong arch/entry, and
 ship a cubin load/launch qualification test. Details and proposed signatures:
-`docs/MAX-INTEGRATION.md`. No PR exists (checked 2026-11-07: GitHub PR search
-in modular/modular by authors drakestapleton and aien-spark returns none).
+`docs/MAX-INTEGRATION.md`. No PR from this project was found (GitHub PR search
+in modular/modular by authors drakestapleton and aien-spark, 2026-11-07, returned none).
 
 Correction (2026-10-27, carried from omega-bridge#28): this report first said
 "No contact with Modular has been made". That is out of date: Drake Stapleton

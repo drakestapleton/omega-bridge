@@ -13,7 +13,9 @@ code does, and the machine-readable copy is
 document and receipt line and requires the row's text in it byte for byte; the
 decision is made by `tools/claimcheck.om` (seeded Omega, built with the
 bootstrap seed `191b776e…`). Its controls are `tests/claimcheck.sh`, run by
-`tools/test.sh`.
+`tools/test.sh`. Every row needs a document citation, SUPPORTED rows a receipt;
+cited files must be regular files inside the repository; tag mode needs the
+gate receipts G1-G4 below.
 
 Status values: `SUPPORTED` (receipt line in this repository, checked), `FIXED`
 (text was wrong against the repository or GitHub state; corrected on this
@@ -34,14 +36,18 @@ requires.
 2. The ggml test-backend-ops counts had no receipt link. The README now links
    the pinned receipt, ggml-omega `a30322c9`
    `evidence/gb10-20261027T0726Z/bo-gb10.tsv` (R37).
-3. MISSION-REPORT "GQA max abs error 2.7e-7" is stated only in the hand-written
-   `evidence/MAX-INTEROP/5/RESULT.md`; the raw `harness.log` has the verdict
-   but not the value. The report now says so (M6b).
+3. MISSION-REPORT "MAX/Omega numeric agreement" mixed two comparisons. Matmul:
+   MAX and Omega host-wiring outputs have the same SHA-256 (`artifacts.sha256`
+   lines 7-8). GQA: MAX against the fp64 oracle only, worst error 2.7e-7, a
+   value stated only in the hand-written `evidence/MAX-INTEROP/5/RESULT.md`;
+   no Omega GQA output was produced on CPU. The report now separates them
+   (M6b, M6c; corrected after the reviewer's finding 5 on `d9583619`).
 4. MISSION-REPORT "No PR exists" (revision 1: UNSUPPORTED) was checked on
    2026-11-07 with GitHub PR search in modular/modular by authors
-   drakestapleton and aien-spark: none. Now EXTERNAL, with the check written in
-   the report (M8). Revision 1 tied this row to "Drake decision 2"; decision 2
-   in DRA-100 is about GB10 rows, so that link was wrong.
+   drakestapleton and aien-spark: none. The report now says no PR from this
+   project was found by that search; EXTERNAL (M8). Revision 1 tied this row to
+   "Drake decision 2"; decision 2 in DRA-100 is about GB10 rows, so that link
+   was wrong.
 5. The revision 1 status note in MISSION-REPORT asserted "Device rows remain
    NOT_RUN"; #78 (DRA-105) changes section 3, so the note now points at
    section 3 (M1).
@@ -51,6 +57,13 @@ requires.
    below, not by that command. The release notes say which is which.
 7. AGENTS.md does not yet list `tools/claimcheck.sh`/`claimcheck.om`; the
    instruction file is write-protected for this agent. Noted for the desk.
+8. The reviewer profile's review of `d9583619` (MERGE_AFTER_FIX, 5 findings)
+   found the checker could pass things it should refuse: an absolute
+   `OMEGA_SEED` broke the test (hosted Portable run 42338394879), an
+   unterminated last row was skipped, empty fields and rows without a
+   document citation passed, gate paths were not contained in the repository,
+   and M6b overstated the GQA comparison. All are fixed; `tests/claimcheck.sh`
+   has a control for each (40 cases).
 
 ## Rows
 
@@ -120,9 +133,10 @@ requires.
 | M4 | `MISSION-REPORT.md:37` | `evidence/MAX-INTEROP/3/tests.log:1` contains `SUMMARY {"checks": 49, "fail": 0}` | SUPPORTED |  |
 | M5 | `MISSION-REPORT.md:39` | `docs/max/MAX-26.7-FEASIBILITY.md:9` contains `Pinned ref: tag `max/v26.7.0`` | SUPPORTED | MAX 26.7 analysis copied into docs/max/ (pin max/v26.7.0). |
 | M6 | `MISSION-REPORT.md:40` | `evidence/MAX-INTEROP/5/harness.log:10` contains `CONFORMANCE HARNESS PASS` | SUPPORTED | harness.log line 10: CONFORMANCE HARNESS PASS (CPU only; DEVICE RUNS NOT_RUN at line 9). |
-| M6b | `MISSION-REPORT.md:41` | `evidence/MAX-INTEROP/5/RESULT.md:16` contains `worst absolute error `2.7e-7`` | SUPPORTED | FIXED wording in this pass. The worst GQA error 2.7e-7 is stated only in the hand-written RESULT.md; harness.log has the checks and the PASS verdict but not the value. The report now says so. Matmul equality: harness.log line 4 MAX output_sha256 60a7f7d4..., checked by conformance/verify.py against the Omega host output (fail 0, line 8). |
+| M6b | `MISSION-REPORT.md:41` | `evidence/MAX-INTEROP/5/artifacts.sha256:8` contains `60a7f7d46597cfff1cd126df12aa8583f191fc6c64a2a608341608f2de8e70a4  conformance/build/omega-matmul-v1.bin` | SUPPORTED | FIXED wording after review. Matmul equality is the matching hashes of the MAX and Omega host-wiring outputs (artifacts.sha256 lines 7-8, 60a7f7d4...); conformance/verify.py checks each output against its own checksum and the oracle, not one against the other. |
+| M6c | `MISSION-REPORT.md:41` | `evidence/MAX-INTEROP/5/RESULT.md:16` contains `MAX causal GQA matches the fp64 oracle; worst absolute error `2.7e-7`` | SUPPORTED | GQA is MAX against the fp64 oracle only (RESULT.md:16, hand-written summary; harness.log has the checks and PASS verdict, not the value). No Omega GQA output was produced on CPU (harness.log line 8 is Omega matmul only). |
 | M7 | `MISSION-REPORT.md:59` | — | NOT_RUN | At d8174edd every GB10 row is NOT_RUN. #78 (DRA-105) adds window evidence (window 3: 10/10 rows rc 0); this row changes when #78 merges. |
-| M8 | `MISSION-REPORT.md:75` | — | EXTERNAL | Was UNSUPPORTED. Checked 2026-11-07: gh search prs --repo modular/modular --author drakestapleton and --author aien-spark return none. Now EXTERNAL with the check stated in the report. |
+| M8 | `MISSION-REPORT.md:75` | — | EXTERNAL | Was UNSUPPORTED. Checked 2026-11-07: gh search prs --repo modular/modular --author drakestapleton and --author aien-spark return none. The report now says no PR from this project was found by that search (narrowed after review). |
 | M9 | `MISSION-REPORT.md:80` | — | EXTERNAL | Correction carried from #28; the thread itself is private. |
 | M10 | `MISSION-REPORT.md:101` | — | NOT_RUN | Residual-risk statements, not runs. |
 

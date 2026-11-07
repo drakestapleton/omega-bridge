@@ -65,9 +65,10 @@ M3	EXTERNAL	MISSION-REPORT.md:31	`omega/evidence/MAX-INTEROP/680/`	-	-
 M4	SUPPORTED	MISSION-REPORT.md:37	Bridge GPU adapter v1 (negotiation + admission	evidence/MAX-INTEROP/3/tests.log:1	SUMMARY {"checks": 49, "fail": 0}
 M5	SUPPORTED	MISSION-REPORT.md:39	MAX 26.7 source/API/licence pin and capability matrix	docs/max/MAX-26.7-FEASIBILITY.md:9	Pinned ref: tag `max/v26.7.0`
 M6	SUPPORTED	MISSION-REPORT.md:40	Separate-process MAX vs Omega harness	evidence/MAX-INTEROP/5/harness.log:10	CONFORMANCE HARNESS PASS
-M6b	SUPPORTED	MISSION-REPORT.md:41	bit-identical matmul SHA-256; GQA max abs error 2.7e-7	evidence/MAX-INTEROP/5/RESULT.md:16	worst absolute error `2.7e-7`
+M6b	SUPPORTED	MISSION-REPORT.md:41	matmul: MAX and Omega host-wiring outputs have the same SHA-256	evidence/MAX-INTEROP/5/artifacts.sha256:8	60a7f7d46597cfff1cd126df12aa8583f191fc6c64a2a608341608f2de8e70a4  conformance/build/omega-matmul-v1.bin
+M6c	SUPPORTED	MISSION-REPORT.md:41	GQA: MAX against the fp64 oracle only, worst absolute error 2.7e-7	evidence/MAX-INTEROP/5/RESULT.md:16	MAX causal GQA matches the fp64 oracle; worst absolute error `2.7e-7`
 M7	NOT_RUN	MISSION-REPORT.md:59	Omega native matmul/GQA on GB10	-	-
-M8	EXTERNAL	MISSION-REPORT.md:75	No PR exists (checked 2026-11-07	-	-
+M8	EXTERNAL	MISSION-REPORT.md:75	No PR from this project was found	-	-
 M9	EXTERNAL	MISSION-REPORT.md:80	has an ongoing email thread with Modular	-	-
 M10	NOT_RUN	MISSION-REPORT.md:101	The cubin container is offline-valid only.	-	-
 G1	GATE	-	-	evidence/native-x86-physical-be8c5130.json	-
