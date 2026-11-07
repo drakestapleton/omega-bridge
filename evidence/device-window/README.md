@@ -39,3 +39,11 @@ only by the `SPARK_WINDOW` id.
 CPU dry-runs and controls beside these: `dry-run-L939.log` (window 1 inputs),
 `dry-run-L939-w2.log` (cubin export + window 2/3 inputs). `dry-run.log` is the
 earlier #78 dry-run from `64f76a56`.
+
+`race-F5.log` is the CPU control for the evidence-directory step (finding F5,
+DRA-106 audit refresh), run from a fresh clone of `52149d3f`: with
+`tests/device-window/race.om`, two device-mode runs started together on one new
+ledger id gave exactly one run past the directory step in 100 of 100 trials;
+the script at `07f276fc` (check, then `mkdir -p`) let both through in 69 of 100,
+and a `mkdir -p` mutant of the fix in 100 of 100. No run reached
+`spark-window`; no GPU was opened. See `tests/device-window/README.md`.

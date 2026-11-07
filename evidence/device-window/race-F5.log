@@ -1,0 +1,67 @@
+# host spark-b87b 2026-11-07T10:27:59Z fresh clone of hive/dra-105-window-script head 52149d3f1f07f54e86008e4698b203f02090e75e
+# OMEGA_SEEDED_OMC sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f (omega-mv e5b32567 seed/out/omc)
+# script sha256 22fa87907b254267b28ecfa70a549911cf8157f602afd7c2fc2e48b57b77f151; cores 10,11 nice 10
+# spark-window status before: window 20261107T102149Z-ba1d0b  name=own1-leg14  owner=L904  gb10=exclusive  quiet=none  state=held  opened_request=2026-11-07T10:21:49Z  holder_pid=874982  lease_min=20   held since 2026-11-07T10:21:49Z (370 s) quiet lock holders:  
+## 1 compile tests/device-window/race.om
+compile rc=0
+## 2 race control, this head, 100 trials
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
+rc=0
+## 3 negative control: script at 07f276fc (check, then mkdir -p), 100 trials
+FAIL trial lines: 69 (first 3 below)
+FAIL trial=1 exits=1,1,2,1 bits=58
+FAIL trial=2 exits=1,1,2,1 bits=58
+FAIL trial=3 exits=1,1,2,1 bits=58
+RACE trials=100 one_winner=31 both_proceeded=69 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE FAIL
+rc=1
+## 4 mutant: this head with 'mkdir "$out"' -> 'mkdir -p "$out"', 100 trials
+mutant lines changed: 1
+FAIL trial lines: 100 (first 3 below)
+FAIL trial=1 exits=1,1,1,1 bits=50
+FAIL trial=2 exits=1,1,1,1 bits=50
+FAIL trial=3 exits=1,1,1,1 bits=50
+RACE trials=100 one_winner=0 both_proceeded=100 both_refused=0 seq_refused=0 dryrun_exists=100 evidence_ok=100
+RACE FAIL
+rc=1
+## 5 driver usage refusals
+usage: race SCRIPT SCRATCH [TRIALS]; SCRATCH must not exist
+no args rc=2
+usage: race SCRIPT SCRATCH [TRIALS]; SCRATCH must not exist
+existing scratch rc=2
+usage: race SCRIPT SCRATCH [TRIALS]; SCRATCH must not exist
+bad trials rc=2
+## 6 the run's PATH holds no spark-window
+command -v rc=127
+## 7 real tree: sequential reuse refused before any window (SPARK_WINDOW=NEGCTL-none)
+REFUSE: ~/work/hive/t_53c45e2c/scratch/fresh-A/evidence/device-window/NEGCTL-EXISTS exists; evidence is never overwritten, use a new --ledger id
+rc=2
+NEGCTL-EXISTS contents after (must be empty): []
+## 8 real tree: dry-run on an existing id reports EXISTS
+EXISTS  ~/work/hive/t_53c45e2c/scratch/fresh-A/evidence/device-window/NEGCTL-EXISTS (device mode refuses to overwrite evidence)
+DRY-RUN INCOMPLETE: build missing inputs before the window
+rc=0
+## 9 real tree: dry-run on a new id creates nothing
+DRY-RUN ledger=NEGCTL-F5-NEW window=maxinterop-device-NEGCTL-F5-NEW pairs=5 out=evidence/device-window/NEGCTL-F5-NEW
+ROWS 10 (3 cubin + 1 conformance + 5 paired + 1 torch); GPU rows NOT_RUN
+DRY-RUN INCOMPLETE: build missing inputs before the window
+dry-run exit (pipe) done
+ls: cannot access 'evidence/device-window/NEGCTL-F5-NEW': No such file or directory
+ls rc=2
+## 10 argument refusals (unchanged)
+REFUSE: no ledger id; usage: run-device-window.sh --ledger ID [--dry-run] [--pairs N]
+no ledger rc=2
+REFUSE: ledger id must match [A-Za-z0-9._-]+
+bad ledger rc=2
+REFUSE: --pairs 4 < 5
+pairs 4 rc=2
+REFUSE: dry-run requires CUDA_VISIBLE_DEVICES set and empty (got 'unset')
+dry-run without CUDA_VISIBLE_DEVICES rc=3
+REFUSE: dry-run inside an open SPARK_WINDOW=NEGCTL-none
+dry-run inside a window rc=3
+dry-run-L939.log dry-run-L939-w2.log dry-run.log L939 L939-w2 L939-w3 NEGCTL-EXISTS README.md 
+## 11 sh -n
+rc=0
+# spark-window status after: window 20261107T102149Z-ba1d0b  name=own1-leg14  owner=L904  gb10=exclusive  quiet=none  state=held  opened_request=2026-11-07T10:21:49Z  holder_pid=874982  lease_min=20   held since 2026-11-07T10:21:49Z (402 s) quiet lock holders:  
+# end 2026-11-07T10:28:31Z

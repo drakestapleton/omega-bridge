@@ -38,7 +38,9 @@ build/race tools/run-device-window.sh build/race-scratch 100   # RACE PASS, exit
 Usage errors exit 2.
 
 Negative control: the script at `07f276fc` checked `[ ! -e "$out" ]` and then
-ran `mkdir -p "$out"`. Both runs of a pair passed the check in 97 of 100 trials
-on spark-b87b (`RACE FAIL`, exit 1); the sequential and dry-run checks passed
-there too, because they test the existing-directory case only. Log:
+ran `mkdir -p "$out"`. Both runs of a pair passed the check in 69 of 100
+trials of the logged fresh-clone run on spark-b87b (97 of 100 in an earlier
+working-tree run): `RACE FAIL`, exit 1. Its sequential and dry-run checks pass,
+because they test the existing-directory case only. A mutant of the fix that
+uses `mkdir -p` fails every trial, and its sequential check too. Log:
 `evidence/device-window/race-F5.log`.
