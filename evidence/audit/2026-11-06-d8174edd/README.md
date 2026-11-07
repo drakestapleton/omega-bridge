@@ -17,6 +17,8 @@ window was authorized (DRA-106 lane rules forbid the GPU).
 - `runner/audit-runs.sh`: first pass (clone, environment capture, all document rows).
   `runner/audit-runs-extra.sh` and `runner/audit-runs-extra2.sh`: later passes on the same clone
   (see below). `runner/qemu-x86-L` execs `qemu-x86_64 -L /usr/x86_64-linux-gnu`.
+  These runner files are historical receipts (the exact commands behind the logs), not part of
+  the product, CI or any gate; a repeat audit follows `AUDIT_SCOPE.md`.
 
 ## How the steps ran
 

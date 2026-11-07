@@ -10,6 +10,11 @@ holds a fresh-clone run of the commands those PRs add or change, each at the PR'
 | #79 | `6d5c0ddbf39c54346d33d1c7eb19ee9458621e6f` | DRA-104 | `tests/native/x86/check_physical_receipt.py`, `docs/NATIVE-X86-PHYSICAL.md` |
 | #81 | `d9791209a3c0b4b6893a7bcdd6ab9d761e232182` | DRA-103 | `docs/OMEGA-TORCH.md` (66x slowdown stated), CPU recheck evidence; no code change |
 
+After this run, #79 moved to `882e3c061723205fbaf34c8a949e1be3451ac9e7`: the Python checker is
+replaced by the seeded-Omega `tests/native/x86/check_physical_receipt.om` and its gate
+`check_receipt_test.om` (run by Portable CI). The #79 rows below audit `6d5c0ddb` only; a reviewer
+of `882e3c06` reruns that gate instead of `check_physical_receipt.py`.
+
 Status: EXERCISED on one Linux AArch64 host (spark-b87b). This is not the independent review.
 Agent reviews, including the `reviewer` profile verdict linked from DRA-106, do not count as the
 outside review, and the outside reviewer is Drake's choice (decision 3). No GPU was opened: every step ran with
@@ -30,6 +35,10 @@ after parts 1 and 2 (part 3 only reads files and clones). The GB10 rows themselv
   the missing cubins masked in part 1), `runner/crumbs.sh` (crumb state and a local trial merge),
   `runner/delta3.sh` (part 3, added after the `reviewer` profile's MERGE_AFTER_FIX on `400be39e`:
   strict cubin comparison with negative controls, and the trial merge repeated at `400be39e`).
+- The `runner/` scripts are historical receipts: the exact shell that produced these logs, kept
+  byte-for-byte so the logs can be traced. They are not part of the product, CI or any gate, and
+  must not be rerun as a check. A repeat audit is run from `AUDIT_SCOPE.md`, whose gates are the
+  repository's seeded-Omega programs.
 - Part 2's `cubin-compare` row is not a check. `delta2.sh` printed `DIFF`/`NOCOMMITTED` lines
   but recorded `rc=0` unconditionally, and it did not compare the two file sets or the count. Its
   log and runner stay as they ran. Part 3's `cubin-compare` replaces it: rc 0 only when both
