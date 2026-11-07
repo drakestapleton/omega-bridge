@@ -3,8 +3,8 @@
     "generated": {
       "children": [
         {
-          "digest": "631aae2f6592ff7c71ce09e8de91d0df86c64bdb31380e8696dba24d48e57f16",
-          "last_commit": "e0c9a8e",
+          "digest": "627e796ecc2c7c23c61e699a38601cb1d6c44e9c423c20f87bdad0b86b3d88e4",
+          "last_commit": "9517385",
           "name": "docs",
           "purpose": "Native ABI contracts and qualification boundaries"
         },
@@ -63,15 +63,15 @@
           "purpose": "Cross-toolchain ABI v2 qualification under qemu-x86_64; never native hardware evidence"
         }
       ],
-      "children_root": "sha256:1b2dd79450d79cdf42d895cd7ec0db578db08215ad3497eab3c4ba8b56deece7",
-      "compiled_at": "2026-11-06T14:10:05Z",
+      "children_root": "sha256:52caf8dd9eeeb5c22f9dd0ccda29b03edc1895a49f879403035eb7fb6932c8d4",
+      "compiled_at": "2026-11-07T02:25:48Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:398e04e5ba7be851445b6ee84436122587808cc74e5fbf49bdd04f3a9740d46d",
-      "evidence_files": 612,
-      "evidence_root": "sha256:28005a8bbb770eae5aece0faa39f98bce41dde5c25e1d289a116211c76c9e3d3",
-      "files": 970,
-      "generated_at_commit": "8e1d5244e3cc1dd6892aa90b214ef508bde3be0e",
-      "source_tree": "sha256:8c92a6055f34668ee82f7ea132c73a91aba84eeb075ce16d72994a3ae40c8c1f"
+      "digest": "sha256:d441ecf20780dbe3740f8025f641360333499ff1d07e96329f013b68acec6f8d",
+      "evidence_files": 621,
+      "evidence_root": "sha256:8652ffceb7054114f69b4fb186e76ee38489c0aa16752106fd0250cafcd079b8",
+      "files": 979,
+      "generated_at_commit": "9517385b88290cddd8baa176209fa13fe1b9e1c2",
+      "source_tree": "sha256:52d8e5c7c7d0e6276dea453b958bfe76581f8766d712a9098f56ab0824cb3c41"
     }
   },
   "name": "BridgeHostAienX86",
