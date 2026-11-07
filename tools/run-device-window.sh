@@ -9,11 +9,26 @@
 #   CUDA_VISIBLE_DEVICES= sh tools/run-device-window.sh --ledger L679 --dry-run
 #
 # Device mode does, in order, inside ONE window:
-#   1. cubin_probe load+launch of the exported matmul and GQA cubins
+#   1. cubin_probe on cubins exported by the CURRENT CUDApp writer (CUBIN_DIR):
+#      matmul 16x16x8 load + launch against the probe's fp32 oracle; GQA
+#      (hq 8, hkv 1, hd 128) load + symbol resolve only (cubin_probe launches the
+#      matmul ABI; an attention launch needs an attention probe, MAX Gate 3);
+#      negative control: the pre-fix image committed in CUDApp
+#      evidence/MAX-INTEROP/68 (no .note.nv.tkinfo, CUDApp#202) must be rejected.
 #   2. conformance/run.sh --device (Omega native + MAX 26.7 max_runner.py --device gpu,
 #      matmul and GQA, each judged by the independent oracle)
 #   3. paired runs: conformance/run.sh --device repeated PAIRS times (default 5, minimum 5)
 #   4. attach/torch/test_cudapp_torch.py (PR #30) against CUDAPP_TORCH_LIB
+# Export the cubins on the CPU before the window (opens no device; the exporter
+# refuses an existing file, so use an empty CUBIN_DIR):
+#   (cd $CUDAPP && make artifact-export cubin-probe && mkdir -p build/window-cubins &&
+#    build/artifact-export matmul --m 16 --k 16 --n 8 \
+#      --contract-id 647116fc1ba1e1394982fc8ba181ce565293f160a6b56afc0f02b2128a675704 \
+#      --out build/window-cubins/matmul-16x16x8 --commit $(git rev-parse HEAD) &&
+#    build/artifact-export attention --q-heads 8 --kv-heads 1 \
+#      --contract-id 003696e422bba7274877ba9e01a61076ea0f862f32760cbaa06c60f85a115359 \
+#      --out build/window-cubins/attention-hd128-gqa8 --commit $(git rev-parse HEAD))
+# The exported cubins and manifests are copied into the evidence directory.
 # Raw stdout/stderr and rc of every step go to evidence/device-window/<ledger>/,
 # with the window id, host and source identity in window.txt and each
 # conformance row's device result files (.json metadata + .bin output) in
@@ -44,8 +59,12 @@ cudapp=${CUDAPP:-$here/../cudapp}
 torchlib=${CUDAPP_TORCH_LIB:-$here/attach/torch/libcudapp_attach.so}
 out="$here/evidence/device-window/$ledger"
 name="maxinterop-device-$ledger"
-mm_cubin="$cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin"
-gqa_cubin="$cudapp/evidence/MAX-INTEROP/68/attention-hd128-gqa8.cubin"
+cubins=${CUBIN_DIR:-$cudapp/build/window-cubins}
+mm_cubin="$cubins/matmul-16x16x8.cubin"
+gqa_cubin="$cubins/attention-hd128-gqa8.cubin"
+# Pre-fix writer output (CUDApp evidence/MAX-INTEROP/G2/README.md: "do not use it
+# as the current writer's output"); only ever the expected-reject control.
+stale_cubin="$cudapp/evidence/MAX-INTEROP/68/matmul-16x16x8.cubin"
 
 # step NAME CMD...: one plan row. Dry-run prints; device mode runs under spark-window.
 n=0 fail=0
@@ -75,7 +94,8 @@ need() { if [ -e "$1" ]; then echo "OK      $1"; else echo "MISSING $1"; missing
 
 plan() {
   step cubin-matmul "$cudapp/build/cubin_probe" "$mm_cubin" omega_matmul_bf16 16 16 8
-  step cubin-gqa "$cudapp/build/cubin_probe" "$gqa_cubin" omega_gqa_attention_causal 2 8 1
+  step cubin-gqa-load "$cudapp/build/cubin_probe" --load-only "$gqa_cubin" omega_gqa_attention_causal 2 8 1
+  step cubin-stale-reject "$cudapp/build/cubin_probe" --expect-reject "$stale_cubin" omega_matmul_bf16 16 16 8
   conf_step conformance-device
   i=1
   while [ "$i" -le "$pairs" ]; do conf_step "pair$i-conformance-device"; i=$((i + 1)); done
@@ -94,7 +114,7 @@ if [ "$dry" = 1 ]; then
   plan
   echo "INPUTS"
   missing=0
-  need "$cudapp/build/cubin_probe"; need "$mm_cubin"; need "$gqa_cubin"
+  need "$cudapp/build/cubin_probe"; need "$mm_cubin"; need "$gqa_cubin"; need "$stale_cubin"
   need "$here/conformance/run.sh"; need "$here/conformance/max_runner.py"
   need "$here/attach/torch/test_cudapp_torch.py"; need "$torchlib"
   need "${MAXPY:-$HOME/workspace/maxinterop/venv/bin/python}"; need "$cudapp/build/libomega_gpu.a"
@@ -105,7 +125,7 @@ if [ "$dry" = 1 ]; then
     echo "MISSING torch for PYTHON=$py (set PYTHON to an interpreter with torch)"; missing=1
   fi
   if [ -e "$out" ]; then echo "EXISTS  $out (device mode refuses to overwrite evidence)"; missing=1; fi
-  echo "ROWS $n (2 cubin + 1 conformance + $pairs paired + 1 torch); GPU rows NOT_RUN"
+  echo "ROWS $n (3 cubin + 1 conformance + $pairs paired + 1 torch); GPU rows NOT_RUN"
   if [ "$missing" = 1 ]; then echo "DRY-RUN INCOMPLETE: build missing inputs before the window"; exit 1; fi
   echo "DRY-RUN PASS: plan complete, no device opened"
   exit 0
@@ -134,11 +154,13 @@ fi
   echo "bridge_dirty $(git -C "$here" status --porcelain --untracked-files=no 2>/dev/null | wc -l)"
   echo "cudapp_head $(git -C "$cudapp" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "script_sha256 $(sha256sum < "$0" | cut -d' ' -f1)"
-  for f in "$cudapp/build/cubin_probe" "$mm_cubin" "$gqa_cubin" "$torchlib" "$cudapp/build/libomega_gpu.a"; do
-    echo "input_sha256 $(sha256sum < "$f" | cut -d' ' -f1) $(basename "$f")"
+  for f in "$cudapp/build/cubin_probe" "$mm_cubin" "$gqa_cubin" "$stale_cubin" "$torchlib" "$cudapp/build/libomega_gpu.a"; do
+    echo "input_sha256 $(sha256sum < "$f" | cut -d' ' -f1) $(basename "$(dirname "$f")")/$(basename "$f")"
   done
   echo "pairs $pairs"
 } >"$out/window.txt"
+mkdir -p "$out/cubins"
+cp "$cubins"/matmul-16x16x8.* "$cubins"/attention-hd128-gqa8.* "$out/cubins/"
 plan
 echo "end_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"$out/window.txt"
 [ "$fail" = 0 ] && echo "DEVICE WINDOW $ledger: all $n rows rc=0" || echo "DEVICE WINDOW $ledger: FAIL (see $out/rc.txt)"

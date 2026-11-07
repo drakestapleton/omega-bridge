@@ -112,9 +112,13 @@ def main():
         a = bf16_from_hex(f["inputs"]["a"]).reshape(m, k)
         b = bf16_from_hex(f["inputs"]["b"]).reshape(k, n)
         model = session.load(matmul_graph(m, k, n, dev))
+        # Buffer.from_numpy places the data on the host; a GPU graph refuses host
+        # inputs ("expected argument 0 to be on device gpu"), so move them first,
+        # outside the timed execute. .to() is a no-op for a CPU device.
+        ins = [Buffer.from_numpy(x).to(dev) for x in (a, b)]
         t_compile = time.perf_counter() - t0
         t1 = time.perf_counter()
-        out = model.execute(Buffer.from_numpy(a), Buffer.from_numpy(b))[0].to_numpy()
+        out = model.execute(*ins)[0].to_numpy()
         t_run = time.perf_counter() - t1
         flat = out.astype(np.float32).ravel()
         shape = [m, n]
@@ -130,9 +134,10 @@ def main():
                 if j <= base + i:
                     mask[i, j] = 0.0
         model = session.load(attention_graph(r, t, hq, hkv, hd, base, dev))
+        ins = [Buffer.from_numpy(x).to(dev) for x in (q, kk, vv, mask)]
         t_compile = time.perf_counter() - t0
         t1 = time.perf_counter()
-        out = model.execute(*[Buffer.from_numpy(x) for x in (q, kk, vv, mask)])[0].to_numpy()
+        out = model.execute(*ins)[0].to_numpy()
         t_run = time.perf_counter() - t1
         flat = out.astype(np.float32).ravel()
         shape = [r, hq, hd]
