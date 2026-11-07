@@ -25,7 +25,8 @@ check() {
         fails=$((fails + 1))
     fi
 }
-seed=$(pwd)/${OMEGA_SEED:-build/bootstrap/omc}
+seed=${OMEGA_SEED:-build/bootstrap/omc}
+case $seed in /*) ;; *) seed=$(pwd)/$seed ;; esac
 good=$F/table.tsv
 sed "s#receipt.log:2${tab}PASS 7 of 7#receipt.log:2${tab}PASS 8 of 7#" $good > $W/expect.tsv
 sed "s#doc.md:1${tab}alpha claim#doc.md:2${tab}alpha claim#" $good > $W/docline.tsv
