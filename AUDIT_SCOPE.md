@@ -62,8 +62,8 @@ pinned by commit sha and the token is read-only.
 
 ## Trust boundaries
 
-- Untrusted input: the `.om` source given to `tools/bridge` (below 65,536 bytes), requests on the
-  GPU adapter's stdin, and arguments passed by foreign callers to generated bindings.
+- Untrusted input: the `.om` source given to `tools/bridge` (size limit in `docs/CAPABILITIES.md`),
+  requests on the GPU adapter's stdin, and arguments passed by foreign callers to generated bindings.
 - Trusted: the pinned seed compiler (sha256 enforced) and the Omega source commit it grows from;
   the C compiler and Python interpreter that consume generated output.
 - The README tells users to inspect generated output before linking or importing it. Conversion
@@ -195,7 +195,7 @@ Results from a clean clone of `2954d46` on 2026-11-05 (Linux AArch64 host, rustc
 ## Known limitations and NOT_RUN
 
 - Capacity limits: 32 functions, four parameters, eight globals (texts included), 32,768 decoded
-  text bytes, eight-character names, 262,144 bytes of output, 32 KiB local arrays per function.
+  text bytes, eight-character names, 4,194,304 bytes of output, 32 KiB local arrays per function.
 - Read-only text constants convert in the baseline `tools/bridge` only (`tests/text.py`); inline
   text literals, floats, heap, concurrency, external calls and other targets are refused.
 - Native differential tests share the seed's checker; they are not independent frontends
