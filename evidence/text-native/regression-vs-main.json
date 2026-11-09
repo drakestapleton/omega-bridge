@@ -1,0 +1,2521 @@
+{
+  "sources": 184,
+  "modes": 14,
+  "comparisons": 2576,
+  "identical": 2297,
+  "explained": 265,
+  "other": 14,
+  "diffs": [
+    {
+      "source": "tests/fixtures/bytecopy.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "873352567e22008b",
+      "new_sha": "25ba5fedc6c9959a"
+    },
+    {
+      "source": "tests/fixtures/bytecopy.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "873352567e22008b",
+      "new_sha": "25ba5fedc6c9959a"
+    },
+    {
+      "source": "tests/fixtures/echo.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7efd886a898482ac",
+      "new_sha": "b9a9f144133bb214"
+    },
+    {
+      "source": "tests/fixtures/echo.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7efd886a898482ac",
+      "new_sha": "b9a9f144133bb214"
+    },
+    {
+      "source": "tests/fixtures/fib.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f90c458e4c46bf65",
+      "new_sha": "24996488473e7461"
+    },
+    {
+      "source": "tests/fixtures/fib.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f90c458e4c46bf65",
+      "new_sha": "24996488473e7461"
+    },
+    {
+      "source": "tests/fixtures/for_expr_once.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a5ecc50e73016bed",
+      "new_sha": "8b6e75c13b2b6947"
+    },
+    {
+      "source": "tests/fixtures/for_expr_once.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a5ecc50e73016bed",
+      "new_sha": "8b6e75c13b2b6947"
+    },
+    {
+      "source": "tests/fixtures/for_varchange.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "eb429e4acb7ef23d",
+      "new_sha": "6ba53b5007523f94"
+    },
+    {
+      "source": "tests/fixtures/for_varchange.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "eb429e4acb7ef23d",
+      "new_sha": "6ba53b5007523f94"
+    },
+    {
+      "source": "tests/fixtures/io_errno.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "881f4cdf7becb08d",
+      "new_sha": "3a7ea50a751514f3"
+    },
+    {
+      "source": "tests/fixtures/io_errno.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "881f4cdf7becb08d",
+      "new_sha": "3a7ea50a751514f3"
+    },
+    {
+      "source": "tests/fixtures/local_array.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b61c5c176c7fcac3",
+      "new_sha": "4c2256fbcc17b234"
+    },
+    {
+      "source": "tests/fixtures/local_array.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b61c5c176c7fcac3",
+      "new_sha": "4c2256fbcc17b234"
+    },
+    {
+      "source": "tests/fixtures/num_bool.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "60b36e6f9f60effd",
+      "new_sha": "e9a226999feb9a34"
+    },
+    {
+      "source": "tests/fixtures/num_bool.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "60b36e6f9f60effd",
+      "new_sha": "e9a226999feb9a34"
+    },
+    {
+      "source": "tests/fixtures/num_byte_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "48bf473c875e3483",
+      "new_sha": "4715f9dc8bcbfbaf"
+    },
+    {
+      "source": "tests/fixtures/num_byte_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "48bf473c875e3483",
+      "new_sha": "4715f9dc8bcbfbaf"
+    },
+    {
+      "source": "tests/fixtures/num_byte_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7b7870f4bf8d6501",
+      "new_sha": "0397b189b9fb7bd1"
+    },
+    {
+      "source": "tests/fixtures/num_byte_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7b7870f4bf8d6501",
+      "new_sha": "0397b189b9fb7bd1"
+    },
+    {
+      "source": "tests/fixtures/num_byte_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c43f8848de4917f1",
+      "new_sha": "712630cdc7148b15"
+    },
+    {
+      "source": "tests/fixtures/num_byte_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c43f8848de4917f1",
+      "new_sha": "712630cdc7148b15"
+    },
+    {
+      "source": "tests/fixtures/num_byte_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f49adbfe0308df84",
+      "new_sha": "d3d7103c8c41ef19"
+    },
+    {
+      "source": "tests/fixtures/num_byte_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f49adbfe0308df84",
+      "new_sha": "d3d7103c8c41ef19"
+    },
+    {
+      "source": "tests/fixtures/num_byte_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "94235a151c973823",
+      "new_sha": "7bfa18df86332533"
+    },
+    {
+      "source": "tests/fixtures/num_byte_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "94235a151c973823",
+      "new_sha": "7bfa18df86332533"
+    },
+    {
+      "source": "tests/fixtures/num_byte_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3a3a97a1bfd41d49",
+      "new_sha": "e21f07c8508579bb"
+    },
+    {
+      "source": "tests/fixtures/num_byte_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3a3a97a1bfd41d49",
+      "new_sha": "e21f07c8508579bb"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "18aa1bf478566110",
+      "new_sha": "d2b5bae3df38e9ce"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "18aa1bf478566110",
+      "new_sha": "d2b5bae3df38e9ce"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a7e605d9edb88088",
+      "new_sha": "3ae2841ad7fbbbb7"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a7e605d9edb88088",
+      "new_sha": "3ae2841ad7fbbbb7"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5eae7bf7cff15d25",
+      "new_sha": "7a2a9f42b7eb1798"
+    },
+    {
+      "source": "tests/fixtures/num_byte_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5eae7bf7cff15d25",
+      "new_sha": "7a2a9f42b7eb1798"
+    },
+    {
+      "source": "tests/fixtures/num_byte_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5a56cb777aede9b0",
+      "new_sha": "df18d831dc4f9ef3"
+    },
+    {
+      "source": "tests/fixtures/num_byte_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5a56cb777aede9b0",
+      "new_sha": "df18d831dc4f9ef3"
+    },
+    {
+      "source": "tests/fixtures/num_div_negative.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2da43ef90e9aeba3",
+      "new_sha": "041bb44c21dede3a"
+    },
+    {
+      "source": "tests/fixtures/num_div_negative.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2da43ef90e9aeba3",
+      "new_sha": "041bb44c21dede3a"
+    },
+    {
+      "source": "tests/fixtures/num_int_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bf19efb4701f3c1a",
+      "new_sha": "cbe5203c2eb46322"
+    },
+    {
+      "source": "tests/fixtures/num_int_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bf19efb4701f3c1a",
+      "new_sha": "cbe5203c2eb46322"
+    },
+    {
+      "source": "tests/fixtures/num_int_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9dabf19ce9723d59",
+      "new_sha": "5dc3e14edfb1af0e"
+    },
+    {
+      "source": "tests/fixtures/num_int_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9dabf19ce9723d59",
+      "new_sha": "5dc3e14edfb1af0e"
+    },
+    {
+      "source": "tests/fixtures/num_int_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9a87db3c52e01dd8",
+      "new_sha": "02dc89d6866bf19b"
+    },
+    {
+      "source": "tests/fixtures/num_int_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9a87db3c52e01dd8",
+      "new_sha": "02dc89d6866bf19b"
+    },
+    {
+      "source": "tests/fixtures/num_int_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6b6387aef5c95fc3",
+      "new_sha": "d176cf665cbf7377"
+    },
+    {
+      "source": "tests/fixtures/num_int_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6b6387aef5c95fc3",
+      "new_sha": "d176cf665cbf7377"
+    },
+    {
+      "source": "tests/fixtures/num_int_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2e68af75a2b73e64",
+      "new_sha": "b1ed0df3acb81b42"
+    },
+    {
+      "source": "tests/fixtures/num_int_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2e68af75a2b73e64",
+      "new_sha": "b1ed0df3acb81b42"
+    },
+    {
+      "source": "tests/fixtures/num_int_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2db83c1f43227fcc",
+      "new_sha": "dfcab092b24e0718"
+    },
+    {
+      "source": "tests/fixtures/num_int_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2db83c1f43227fcc",
+      "new_sha": "dfcab092b24e0718"
+    },
+    {
+      "source": "tests/fixtures/num_int_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b9e69181091e3ee0",
+      "new_sha": "6aea0eb64b93c6eb"
+    },
+    {
+      "source": "tests/fixtures/num_int_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b9e69181091e3ee0",
+      "new_sha": "6aea0eb64b93c6eb"
+    },
+    {
+      "source": "tests/fixtures/num_int_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "80b388e3e5bf43ae",
+      "new_sha": "636a44bd4b982486"
+    },
+    {
+      "source": "tests/fixtures/num_int_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "80b388e3e5bf43ae",
+      "new_sha": "636a44bd4b982486"
+    },
+    {
+      "source": "tests/fixtures/num_int_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "757adc6abe9ffc2e",
+      "new_sha": "44d8ce423eef1dcc"
+    },
+    {
+      "source": "tests/fixtures/num_int_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "757adc6abe9ffc2e",
+      "new_sha": "44d8ce423eef1dcc"
+    },
+    {
+      "source": "tests/fixtures/num_int_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dbe6a3f3d1375fdf",
+      "new_sha": "fb42973e15c58b34"
+    },
+    {
+      "source": "tests/fixtures/num_int_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dbe6a3f3d1375fdf",
+      "new_sha": "fb42973e15c58b34"
+    },
+    {
+      "source": "tests/fixtures/num_intmin_literal.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "41b9e76b40eca763",
+      "new_sha": "70d52b32262247ad"
+    },
+    {
+      "source": "tests/fixtures/num_intmin_literal.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "41b9e76b40eca763",
+      "new_sha": "70d52b32262247ad"
+    },
+    {
+      "source": "tests/fixtures/num_long_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fffdc7044951e79e",
+      "new_sha": "191917191b8a5bb1"
+    },
+    {
+      "source": "tests/fixtures/num_long_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fffdc7044951e79e",
+      "new_sha": "191917191b8a5bb1"
+    },
+    {
+      "source": "tests/fixtures/num_long_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cce3c849ce8764e2",
+      "new_sha": "8e1538a058bfe6bb"
+    },
+    {
+      "source": "tests/fixtures/num_long_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cce3c849ce8764e2",
+      "new_sha": "8e1538a058bfe6bb"
+    },
+    {
+      "source": "tests/fixtures/num_long_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3bd796a75d7075bc",
+      "new_sha": "fe850de46566eb26"
+    },
+    {
+      "source": "tests/fixtures/num_long_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3bd796a75d7075bc",
+      "new_sha": "fe850de46566eb26"
+    },
+    {
+      "source": "tests/fixtures/num_long_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a83f42a8b9750806",
+      "new_sha": "f463bf43086c0b10"
+    },
+    {
+      "source": "tests/fixtures/num_long_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a83f42a8b9750806",
+      "new_sha": "f463bf43086c0b10"
+    },
+    {
+      "source": "tests/fixtures/num_long_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7667f2c89e875c83",
+      "new_sha": "7e519fd0f0adb2ec"
+    },
+    {
+      "source": "tests/fixtures/num_long_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7667f2c89e875c83",
+      "new_sha": "7e519fd0f0adb2ec"
+    },
+    {
+      "source": "tests/fixtures/num_long_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "165c55db7868b962",
+      "new_sha": "802c620afa4b9cd8"
+    },
+    {
+      "source": "tests/fixtures/num_long_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "165c55db7868b962",
+      "new_sha": "802c620afa4b9cd8"
+    },
+    {
+      "source": "tests/fixtures/num_long_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f338080b5302b0c5",
+      "new_sha": "870158a709d5839c"
+    },
+    {
+      "source": "tests/fixtures/num_long_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f338080b5302b0c5",
+      "new_sha": "870158a709d5839c"
+    },
+    {
+      "source": "tests/fixtures/num_long_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "312d23e1a533b8c8",
+      "new_sha": "9c842a1747e68df8"
+    },
+    {
+      "source": "tests/fixtures/num_long_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "312d23e1a533b8c8",
+      "new_sha": "9c842a1747e68df8"
+    },
+    {
+      "source": "tests/fixtures/num_long_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dde50fce978118fc",
+      "new_sha": "b2ba51aa55fc67be"
+    },
+    {
+      "source": "tests/fixtures/num_long_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dde50fce978118fc",
+      "new_sha": "b2ba51aa55fc67be"
+    },
+    {
+      "source": "tests/fixtures/num_long_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b373994d598bc7a4",
+      "new_sha": "1328a95516ce5828"
+    },
+    {
+      "source": "tests/fixtures/num_long_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b373994d598bc7a4",
+      "new_sha": "1328a95516ce5828"
+    },
+    {
+      "source": "tests/fixtures/num_not.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "8fdd497819ffec9a",
+      "new_sha": "241dfe6663090166"
+    },
+    {
+      "source": "tests/fixtures/num_not.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "8fdd497819ffec9a",
+      "new_sha": "241dfe6663090166"
+    },
+    {
+      "source": "tests/fixtures/num_rem_negative.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "37b45904c08824c0",
+      "new_sha": "df3f4bd24b3035b7"
+    },
+    {
+      "source": "tests/fixtures/num_rem_negative.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "37b45904c08824c0",
+      "new_sha": "df3f4bd24b3035b7"
+    },
+    {
+      "source": "tests/fixtures/num_short_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "47bb59852b0eaaf2",
+      "new_sha": "074cf0f27ad5c2d2"
+    },
+    {
+      "source": "tests/fixtures/num_short_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "47bb59852b0eaaf2",
+      "new_sha": "074cf0f27ad5c2d2"
+    },
+    {
+      "source": "tests/fixtures/num_short_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5a2d071f63ef71ae",
+      "new_sha": "dd446cd53d43d05b"
+    },
+    {
+      "source": "tests/fixtures/num_short_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5a2d071f63ef71ae",
+      "new_sha": "dd446cd53d43d05b"
+    },
+    {
+      "source": "tests/fixtures/num_short_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "90bba10e67a62afc",
+      "new_sha": "c407793cb74a51df"
+    },
+    {
+      "source": "tests/fixtures/num_short_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "90bba10e67a62afc",
+      "new_sha": "c407793cb74a51df"
+    },
+    {
+      "source": "tests/fixtures/num_short_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4cd8c2578a8ba861",
+      "new_sha": "ce0276ab835ebeee"
+    },
+    {
+      "source": "tests/fixtures/num_short_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4cd8c2578a8ba861",
+      "new_sha": "ce0276ab835ebeee"
+    },
+    {
+      "source": "tests/fixtures/num_short_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f60e4028466ea87d",
+      "new_sha": "65a464eb0195884c"
+    },
+    {
+      "source": "tests/fixtures/num_short_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f60e4028466ea87d",
+      "new_sha": "65a464eb0195884c"
+    },
+    {
+      "source": "tests/fixtures/num_short_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "aa4503f7b86088df",
+      "new_sha": "ed6a376298da8af6"
+    },
+    {
+      "source": "tests/fixtures/num_short_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "aa4503f7b86088df",
+      "new_sha": "ed6a376298da8af6"
+    },
+    {
+      "source": "tests/fixtures/num_short_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "57a697c54e8c0f7f",
+      "new_sha": "6fff71ee7f540b90"
+    },
+    {
+      "source": "tests/fixtures/num_short_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "57a697c54e8c0f7f",
+      "new_sha": "6fff71ee7f540b90"
+    },
+    {
+      "source": "tests/fixtures/num_short_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ea9a77450ed244c2",
+      "new_sha": "41bb0c850da78e6a"
+    },
+    {
+      "source": "tests/fixtures/num_short_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ea9a77450ed244c2",
+      "new_sha": "41bb0c850da78e6a"
+    },
+    {
+      "source": "tests/fixtures/num_short_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cdf45299d84965a6",
+      "new_sha": "db78da7bb87f678e"
+    },
+    {
+      "source": "tests/fixtures/num_short_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cdf45299d84965a6",
+      "new_sha": "db78da7bb87f678e"
+    },
+    {
+      "source": "tests/fixtures/num_short_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "603b9d59ddefec1a",
+      "new_sha": "de232f25384d0cdf"
+    },
+    {
+      "source": "tests/fixtures/num_short_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "603b9d59ddefec1a",
+      "new_sha": "de232f25384d0cdf"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1d8464c35ec14ddc",
+      "new_sha": "6d650c4a3a3c1ed7"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1d8464c35ec14ddc",
+      "new_sha": "6d650c4a3a3c1ed7"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "0e572ca6406f3dec",
+      "new_sha": "e7db4c4c58c0ad6f"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "0e572ca6406f3dec",
+      "new_sha": "e7db4c4c58c0ad6f"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "58f9ea6c1fc4f1aa",
+      "new_sha": "faa13e8f7ff79aed"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "58f9ea6c1fc4f1aa",
+      "new_sha": "faa13e8f7ff79aed"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "36e8a2f9badf30de",
+      "new_sha": "476bba9c8e7fc15e"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "36e8a2f9badf30de",
+      "new_sha": "476bba9c8e7fc15e"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "488be96dcfbaab45",
+      "new_sha": "26579d596b72f5f6"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "488be96dcfbaab45",
+      "new_sha": "26579d596b72f5f6"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ff3cd46ce9f799f9",
+      "new_sha": "b689109c2a4cd7b5"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ff3cd46ce9f799f9",
+      "new_sha": "b689109c2a4cd7b5"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a6a95e862eb1f202",
+      "new_sha": "5af4c132d6dbe66a"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a6a95e862eb1f202",
+      "new_sha": "5af4c132d6dbe66a"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f9898d865f979af5",
+      "new_sha": "8cf0100621b8c036"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f9898d865f979af5",
+      "new_sha": "8cf0100621b8c036"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7d24a6eaf70266f5",
+      "new_sha": "4bbf5915872ff4cb"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7d24a6eaf70266f5",
+      "new_sha": "4bbf5915872ff4cb"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "66de4d61afcf3c58",
+      "new_sha": "3b1e1255ae7393a3"
+    },
+    {
+      "source": "tests/fixtures/num_uchar_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "66de4d61afcf3c58",
+      "new_sha": "3b1e1255ae7393a3"
+    },
+    {
+      "source": "tests/fixtures/num_uint_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a041c1d97698d365",
+      "new_sha": "c14e69d34f4e4d52"
+    },
+    {
+      "source": "tests/fixtures/num_uint_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a041c1d97698d365",
+      "new_sha": "c14e69d34f4e4d52"
+    },
+    {
+      "source": "tests/fixtures/num_uint_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "def38c914bb21471",
+      "new_sha": "063d2f5e8eaa1bdd"
+    },
+    {
+      "source": "tests/fixtures/num_uint_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "def38c914bb21471",
+      "new_sha": "063d2f5e8eaa1bdd"
+    },
+    {
+      "source": "tests/fixtures/num_uint_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bc719197e5e6115f",
+      "new_sha": "de3c7f8cb5fc46fa"
+    },
+    {
+      "source": "tests/fixtures/num_uint_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bc719197e5e6115f",
+      "new_sha": "de3c7f8cb5fc46fa"
+    },
+    {
+      "source": "tests/fixtures/num_uint_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "aab8cde3bef8642f",
+      "new_sha": "da97a6c4f0b4feef"
+    },
+    {
+      "source": "tests/fixtures/num_uint_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "aab8cde3bef8642f",
+      "new_sha": "da97a6c4f0b4feef"
+    },
+    {
+      "source": "tests/fixtures/num_uint_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a55d2a13fcb73aa3",
+      "new_sha": "24a8310a529fff4c"
+    },
+    {
+      "source": "tests/fixtures/num_uint_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a55d2a13fcb73aa3",
+      "new_sha": "24a8310a529fff4c"
+    },
+    {
+      "source": "tests/fixtures/num_uint_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "be3fde97129b7e4f",
+      "new_sha": "ccdc2cbbf828c37b"
+    },
+    {
+      "source": "tests/fixtures/num_uint_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "be3fde97129b7e4f",
+      "new_sha": "ccdc2cbbf828c37b"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "60440fe95620b056",
+      "new_sha": "11c4df75f54a7aed"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "60440fe95620b056",
+      "new_sha": "11c4df75f54a7aed"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6204c3147a6d4b65",
+      "new_sha": "f8f64a85439dfdaf"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6204c3147a6d4b65",
+      "new_sha": "f8f64a85439dfdaf"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a1fb78ae9f650edd",
+      "new_sha": "94e1c6740b17a2c8"
+    },
+    {
+      "source": "tests/fixtures/num_uint_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a1fb78ae9f650edd",
+      "new_sha": "94e1c6740b17a2c8"
+    },
+    {
+      "source": "tests/fixtures/num_uint_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e3711f0c9ac4fa35",
+      "new_sha": "af2e9466be5cba02"
+    },
+    {
+      "source": "tests/fixtures/num_uint_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e3711f0c9ac4fa35",
+      "new_sha": "af2e9466be5cba02"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7c758c238a73ef6a",
+      "new_sha": "6a86dc1be58e12a5"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7c758c238a73ef6a",
+      "new_sha": "6a86dc1be58e12a5"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "35b0be92633e5150",
+      "new_sha": "3421f55c6e62537e"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "35b0be92633e5150",
+      "new_sha": "3421f55c6e62537e"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6fd81d751ea375b5",
+      "new_sha": "d5a565f2716ddc21"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6fd81d751ea375b5",
+      "new_sha": "d5a565f2716ddc21"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3439347658cd40b2",
+      "new_sha": "f97ffe1bc75196e9"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3439347658cd40b2",
+      "new_sha": "f97ffe1bc75196e9"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e5246eb216d125d8",
+      "new_sha": "17eb0f3eff279e0e"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e5246eb216d125d8",
+      "new_sha": "17eb0f3eff279e0e"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dfffcde64c577036",
+      "new_sha": "52e706944b85e3db"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dfffcde64c577036",
+      "new_sha": "52e706944b85e3db"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "051e67b7af5627e5",
+      "new_sha": "ea5adfda6386574a"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "051e67b7af5627e5",
+      "new_sha": "ea5adfda6386574a"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ebe1cf5c0a7adde6",
+      "new_sha": "9b1190969e6ac22f"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ebe1cf5c0a7adde6",
+      "new_sha": "9b1190969e6ac22f"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fbf85c1d7f28d7d3",
+      "new_sha": "381dc3fe3523a5de"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fbf85c1d7f28d7d3",
+      "new_sha": "381dc3fe3523a5de"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "117693fda2110d40",
+      "new_sha": "f932244bd12776aa"
+    },
+    {
+      "source": "tests/fixtures/num_ulong_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "117693fda2110d40",
+      "new_sha": "f932244bd12776aa"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_add.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "25d5a1b98cfb611e",
+      "new_sha": "d074de5768b19844"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_add.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "25d5a1b98cfb611e",
+      "new_sha": "d074de5768b19844"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_cast.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4692075c8090a4bb",
+      "new_sha": "8818a289d7e0e368"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_cast.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4692075c8090a4bb",
+      "new_sha": "8818a289d7e0e368"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_div.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "43c3929e2c9ed53c",
+      "new_sha": "04683f5691a1472e"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_div.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "43c3929e2c9ed53c",
+      "new_sha": "04683f5691a1472e"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_mul.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c70141f28927bfcc",
+      "new_sha": "8a86c861107317c5"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_mul.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c70141f28927bfcc",
+      "new_sha": "8a86c861107317c5"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_neg.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "00f88905036e1eaf",
+      "new_sha": "c2c8f1c91683dca0"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_neg.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "00f88905036e1eaf",
+      "new_sha": "c2c8f1c91683dca0"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_rem.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9852d19dfc512a40",
+      "new_sha": "f4e909f31b2ee800"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_rem.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "9852d19dfc512a40",
+      "new_sha": "f4e909f31b2ee800"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shiftlimit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1e81db8d80e22f55",
+      "new_sha": "d9c44f7c42b2ec8f"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shiftlimit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1e81db8d80e22f55",
+      "new_sha": "d9c44f7c42b2ec8f"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shl.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cb7ffaf0b89efe18",
+      "new_sha": "535c063939c22c62"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shl.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cb7ffaf0b89efe18",
+      "new_sha": "535c063939c22c62"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shr.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "501eb2355a015a5e",
+      "new_sha": "e75c6e70d7cd3f72"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_shr.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "501eb2355a015a5e",
+      "new_sha": "e75c6e70d7cd3f72"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_sub.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "32b1b109ed04d368",
+      "new_sha": "df3beedd38b23500"
+    },
+    {
+      "source": "tests/fixtures/num_ushort_sub.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "32b1b109ed04d368",
+      "new_sha": "df3beedd38b23500"
+    },
+    {
+      "source": "tests/fixtures/order_calls.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fb72fa412566a60f",
+      "new_sha": "615d1f54ab5835d7"
+    },
+    {
+      "source": "tests/fixtures/order_calls.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fb72fa412566a60f",
+      "new_sha": "615d1f54ab5835d7"
+    },
+    {
+      "source": "tests/fixtures/order_put.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3c72ee9712da673a",
+      "new_sha": "fe901239fa193062"
+    },
+    {
+      "source": "tests/fixtures/order_put.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3c72ee9712da673a",
+      "new_sha": "fe901239fa193062"
+    },
+    {
+      "source": "tests/fixtures/order_trap.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1d4299c0a0886691",
+      "new_sha": "093275c46755183b"
+    },
+    {
+      "source": "tests/fixtures/order_trap.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "1d4299c0a0886691",
+      "new_sha": "093275c46755183b"
+    },
+    {
+      "source": "tests/fixtures/r5b_cycle.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "29deb6d107c9c13b",
+      "new_sha": "0d0acc2405e5d258"
+    },
+    {
+      "source": "tests/fixtures/r5b_cycle.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7f0c1489b63dbc29",
+      "new_sha": "2a45f96e243d50c1"
+    },
+    {
+      "source": "tests/fixtures/r5b_fwd.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "42dce6d9f1560fff",
+      "new_sha": "fa39dc790fbae114"
+    },
+    {
+      "source": "tests/fixtures/r5b_fwd.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "42dce6d9f1560fff",
+      "new_sha": "fa39dc790fbae114"
+    },
+    {
+      "source": "tests/fixtures/r5b_fwd_fm.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3ae95a6c421011c4",
+      "new_sha": "8e2e876fe977edfc"
+    },
+    {
+      "source": "tests/fixtures/r5b_fwd_fm.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "eae78c6c7712df97",
+      "new_sha": "83eb7ecfc120b63f"
+    },
+    {
+      "source": "tests/fixtures/r5b_mut.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3859f02dfa9ce350",
+      "new_sha": "08a4b3a37ff08e84"
+    },
+    {
+      "source": "tests/fixtures/r5b_mut.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3859f02dfa9ce350",
+      "new_sha": "08a4b3a37ff08e84"
+    },
+    {
+      "source": "tests/fixtures/sort.om",
+      "mode": "C",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b615cc9cff9d980e",
+      "new_sha": "edb2aaba5ea1ee48"
+    },
+    {
+      "source": "tests/fixtures/sort.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3ebf0b4a5b49290a",
+      "new_sha": "2e90b82a66adaf2f"
+    },
+    {
+      "source": "tests/fixtures/sort.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3ebf0b4a5b49290a",
+      "new_sha": "2e90b82a66adaf2f"
+    },
+    {
+      "source": "tests/fixtures/t_bounds.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b376818addee24d1",
+      "new_sha": "357a7fc44b82740e"
+    },
+    {
+      "source": "tests/fixtures/t_bounds.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b376818addee24d1",
+      "new_sha": "357a7fc44b82740e"
+    },
+    {
+      "source": "tests/fixtures/t_cmp_unsigned.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e0d5c2cc97f1e91f",
+      "new_sha": "e65e85db04961c3f"
+    },
+    {
+      "source": "tests/fixtures/t_cmp_unsigned.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e0d5c2cc97f1e91f",
+      "new_sha": "e65e85db04961c3f"
+    },
+    {
+      "source": "tests/fixtures/t_conv.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "95c85591ec75f0ca",
+      "new_sha": "b70fe0362c88bd4d"
+    },
+    {
+      "source": "tests/fixtures/t_conv.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "95c85591ec75f0ca",
+      "new_sha": "b70fe0362c88bd4d"
+    },
+    {
+      "source": "tests/fixtures/t_conv_sign.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "43e2ed4217a0c471",
+      "new_sha": "e219c75c2db8cde8"
+    },
+    {
+      "source": "tests/fixtures/t_conv_sign.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "43e2ed4217a0c471",
+      "new_sha": "e219c75c2db8cde8"
+    },
+    {
+      "source": "tests/fixtures/t_div0.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b14860d5aa1febb2",
+      "new_sha": "325d4aacdcdb638c"
+    },
+    {
+      "source": "tests/fixtures/t_div0.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b14860d5aa1febb2",
+      "new_sha": "325d4aacdcdb638c"
+    },
+    {
+      "source": "tests/fixtures/t_exit.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2e2691dbe3405708",
+      "new_sha": "5dc69c96fdfc25e4"
+    },
+    {
+      "source": "tests/fixtures/t_exit.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2e2691dbe3405708",
+      "new_sha": "5dc69c96fdfc25e4"
+    },
+    {
+      "source": "tests/fixtures/t_loop.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "700f06263b86d9ff",
+      "new_sha": "99b4aec98fcb33e7"
+    },
+    {
+      "source": "tests/fixtures/t_loop.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "700f06263b86d9ff",
+      "new_sha": "99b4aec98fcb33e7"
+    },
+    {
+      "source": "tests/fixtures/t_ovf.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b5d8d280345a502c",
+      "new_sha": "3432700e752ea424"
+    },
+    {
+      "source": "tests/fixtures/t_ovf.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b5d8d280345a502c",
+      "new_sha": "3432700e752ea424"
+    },
+    {
+      "source": "tests/fixtures/t_rw.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4a9895c432307f04",
+      "new_sha": "4f6d3908fc11382a"
+    },
+    {
+      "source": "tests/fixtures/t_rw.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "4a9895c432307f04",
+      "new_sha": "4f6d3908fc11382a"
+    },
+    {
+      "source": "tests/fixtures/t_stack.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "74906e353f8f7105",
+      "new_sha": "0556b3386a9de715"
+    },
+    {
+      "source": "tests/fixtures/t_stack.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "74906e353f8f7105",
+      "new_sha": "0556b3386a9de715"
+    },
+    {
+      "source": "tests/fixtures/t_u63.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ca0425efe3f06386",
+      "new_sha": "d71053b768403fbd"
+    },
+    {
+      "source": "tests/fixtures/t_u63.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "ca0425efe3f06386",
+      "new_sha": "d71053b768403fbd"
+    },
+    {
+      "source": "tests/fixtures/t_u64max.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6ee9c9dfc1a736e4",
+      "new_sha": "3c67ac545751a755"
+    },
+    {
+      "source": "tests/fixtures/t_u64max.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6ee9c9dfc1a736e4",
+      "new_sha": "3c67ac545751a755"
+    },
+    {
+      "source": "tests/fixtures/t_void.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3687c77ee536b3a5",
+      "new_sha": "fe6072fa038b9359"
+    },
+    {
+      "source": "tests/fixtures/t_void.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3687c77ee536b3a5",
+      "new_sha": "fe6072fa038b9359"
+    },
+    {
+      "source": "tests/fixtures/t_write_wrap.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bccbd298f49e2131",
+      "new_sha": "24971fe990a15ddd"
+    },
+    {
+      "source": "tests/fixtures/t_write_wrap.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bccbd298f49e2131",
+      "new_sha": "24971fe990a15ddd"
+    },
+    {
+      "source": "tests/fixtures/text_program.om",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 0,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "f0db72247fb759ee"
+    },
+    {
+      "source": "tests/fixtures/text_program.om",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 0,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "482b7bfd6f5650bf"
+    },
+    {
+      "source": "tests/fixtures/two_loops.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b3e7c881b41123d3",
+      "new_sha": "fb1e9b5e4d7455a9"
+    },
+    {
+      "source": "tests/fixtures/two_loops.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "b3e7c881b41123d3",
+      "new_sha": "fb1e9b5e4d7455a9"
+    },
+    {
+      "source": "tests/freest-fixtures/epoch.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "a2684180413e47cd",
+      "new_sha": "878cbd758d0ecebe"
+    },
+    {
+      "source": "tests/freest-fixtures/revision.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "6a35aaac03427007",
+      "new_sha": "0ee8f94939f1de8f"
+    },
+    {
+      "source": "tests/freest-fixtures/scalar.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "8d0e950746f5e89b",
+      "new_sha": "0fc3206c61870d24"
+    },
+    {
+      "source": "tests/cabi/ext.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c8ff128e03407400",
+      "new_sha": "edfa5d3d4b138ca4"
+    },
+    {
+      "source": "tests/cabi/fixture.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "653e701c3353c6f8",
+      "new_sha": "f09efded2d422730"
+    },
+    {
+      "source": "tests/cabi/gate.om",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 16,
+      "new_status": 14,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "tests/cabi/gate.om",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 16,
+      "new_status": 14,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "tests/cabi/proc.om",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 13,
+      "new_status": 14,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "tests/cabi/proc.om",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 13,
+      "new_status": 14,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "tests/unsupported/five_params.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7ce0d8ba75aa0915",
+      "new_sha": "4c927ecf3c757584"
+    },
+    {
+      "source": "tests/native/madd.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bd3f486cde1accbb",
+      "new_sha": "f339b76b3ba63c81"
+    },
+    {
+      "source": "tests/native/madd.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "c3b32ad5fa623563",
+      "new_sha": "72af708be128a2eb"
+    },
+    {
+      "source": "tests/native/smadd.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "210f216810f05343",
+      "new_sha": "5e7961297ed52268"
+    },
+    {
+      "source": "tests/native/smadd.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "f00ea0bbbe436ca3",
+      "new_sha": "e5255e22e02b3b87"
+    },
+    {
+      "source": "tests/native/spin.om",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "30e8f5a63538d681",
+      "new_sha": "cf3bdaf3159f690c"
+    },
+    {
+      "source": "tests/native/spin.om",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7b09b399d6018e8f",
+      "new_sha": "42106b6216233869"
+    },
+    {
+      "source": "refusals:seed_9",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 20,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_9",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 20,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_10",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 20,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_10",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 20,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_14",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 22,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_14",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 22,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_15",
+      "mode": "C",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 22,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_15",
+      "mode": "P",
+      "kind": "status-or-bytes",
+      "old_status": 24,
+      "new_status": 22,
+      "old_sha": "e3b0c44298fc1c14",
+      "new_sha": "e3b0c44298fc1c14"
+    },
+    {
+      "source": "refusals:seed_18",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2f1a170d458ff911",
+      "new_sha": "9778f6f54890f7db"
+    },
+    {
+      "source": "refusals:seed_18",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "006975129bd64972",
+      "new_sha": "8267035b3e4845f3"
+    },
+    {
+      "source": "refusals:seed_19",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "cdc3d82c8d2c765d",
+      "new_sha": "71687457251688ad"
+    },
+    {
+      "source": "refusals:seed_19",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "de1a58f1c2be4139",
+      "new_sha": "f69ae903bf603141"
+    },
+    {
+      "source": "refusals:seed_20",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "d0348fb5af51ddba",
+      "new_sha": "343f8917143c7007"
+    },
+    {
+      "source": "refusals:seed_20",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bebed2c027483cb8",
+      "new_sha": "7abe13d78ed4a339"
+    },
+    {
+      "source": "refusals:seed_21",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "3aa169aa407591e6",
+      "new_sha": "29f27e9bf9d5d81f"
+    },
+    {
+      "source": "refusals:seed_21",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "8a8a25eaad76f6cb",
+      "new_sha": "9355a60014a1811d"
+    },
+    {
+      "source": "refusals:seed_22",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "44b6add6ec40ac44",
+      "new_sha": "ecba38a6f5679877"
+    },
+    {
+      "source": "refusals:seed_22",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "44b6add6ec40ac44",
+      "new_sha": "ecba38a6f5679877"
+    },
+    {
+      "source": "refusals:seed_23",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5fd45da51f0bca45",
+      "new_sha": "f336698cd81f51c5"
+    },
+    {
+      "source": "refusals:seed_23",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5fd45da51f0bca45",
+      "new_sha": "f336698cd81f51c5"
+    },
+    {
+      "source": "refusals:seed_24",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "bb149812c887bef9",
+      "new_sha": "58ca09f164263af9"
+    },
+    {
+      "source": "refusals:seed_28",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fb4cc86aee7058a9",
+      "new_sha": "dc480841a5645346"
+    },
+    {
+      "source": "refusals:seed_28",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "fb4cc86aee7058a9",
+      "new_sha": "dc480841a5645346"
+    },
+    {
+      "source": "refusals:seed_29",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e45f6080342d81b5",
+      "new_sha": "55f78c8c96bd0dc6"
+    },
+    {
+      "source": "refusals:seed_29",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "e45f6080342d81b5",
+      "new_sha": "55f78c8c96bd0dc6"
+    },
+    {
+      "source": "refusals:seed_38",
+      "mode": "P",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "dd74375740a51687",
+      "new_sha": "5ef65f4404de99b4"
+    },
+    {
+      "source": "refusals:seed_38",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "5369df3fd6d7c34b",
+      "new_sha": "3cf1212dcd689c7a"
+    },
+    {
+      "source": "refusals:five_params",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7ce0d8ba75aa0915",
+      "new_sha": "4c927ecf3c757584"
+    },
+    {
+      "source": "refusals:long_name",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "2be12abc99cf510f",
+      "new_sha": "4fcc5a71e032c8e6"
+    },
+    {
+      "source": "refusals:local_storage_limit",
+      "mode": "Q",
+      "kind": "explained",
+      "old_status": 0,
+      "new_status": 0,
+      "old_sha": "7ce19112b72d8ab2",
+      "new_sha": "3f3f04ec9e7ff151"
+    }
+  ]
+}
