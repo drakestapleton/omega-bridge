@@ -150,16 +150,40 @@ for name, old, new in [('decoded-byte', 'put textbuf u b', 'put textbuf u xor b 
 
 # Emitted storage is immutable: C const object, Python bytes; mutating the output is detected.
 PYPROBE = "import runpy,sys\nm=runpy.run_path(sys.argv[1])\np=m['g0']\nif type(p) is not bytes: sys.exit(77)\ntry: p[0]=1\nexcept TypeError: sys.exit(0)\nsys.exit(78)\n"
+# The C length is a const internal object too, so a linked caller cannot widen o_get's bound.
 for target in ('c', 'python'):
     (CTRL / 'ro.om').write_bytes(SRC)
     text = ok(run(['tools/bridge', target, CTRL / 'ro.om'])).stdout
-    if target == 'c': text = b'#define OMEGA_LIBRARY\n' + text + b'\nint main(void){return _Generic(&g0[0],const uint8_t*:0,default:77);}\n'
-    old, new = (b'static const uint8_t g0', b'static uint8_t g0') if target == 'c' else (b'g0=bytes((', b'g0=bytearray((')
-    assert text.count(old) == 1
-    for label, body, want in (('immutable-storage', text, 0), ('immutable-storage-mutant', text.replace(old, new), 77)):
+    if target == 'c':
+        text = b'#define OMEGA_LIBRARY\n' + text + b'\nint main(void){return _Generic(&g0[0],const uint8_t*:0,default:77)+_Generic(&g0_n,const uint64_t*:0,default:1);}\n'
+        mutants = [('immutable-storage-mutant', b'static const uint8_t g0', b'static uint8_t g0', 77),
+                   ('immutable-length-mutant', b'static const uint64_t g0_n', b'uint64_t g0_n', 1)]
+    else:
+        mutants = [('immutable-storage-mutant', b'g0=bytes((', b'g0=bytearray((', 77)]
+    variants = [('immutable-storage', text, 0)]
+    for label, old, new, want in mutants:
+        assert text.count(old) == 1, (label, target)
+        variants.append((label, text.replace(old, new), want))
+    for label, body, want in variants:
         d = CTRL / f'{label}-{target}'; d.mkdir(exist_ok=True)
         got = execute(target, body, d, PYPROBE if target == 'python' else None)
         control(label, target, got.returncode == want and not got.stderr, status=got.returncode)
+
+# The converter's own refusals, without the seed in front (tools/bridge runs the seed first).
+# Each source differs from the accepted 'clean' program only in the text line or the body.
+MAIN = b'fn main to int\nret 0\nend\n'
+direct = []
+for name, src, want in [('clean', b'text t "ab"\n' + MAIN, 0), ('raw-lf', b'text t "a\nb"\n' + MAIN, 22),
+                        ('unterminated', b'text t "ab', 22), ('unknown-escape', b'text t "a\\qb"\n' + MAIN, 22),
+                        ('junk-after-quote', b'text t "ab"x\n' + MAIN, 22), ('trailing-token', b'text t "ab" junk\n' + MAIN, 16),
+                        ('no-quote', b'text t ab\n' + MAIN, 16),
+                        ('put-text', b'text t "ab"\nfn main to int\nput t 0 1\nret 0\nend\n', 20),
+                        ('read-text', b'text t "ab"\nfn main to int\nn = read 0 t 0 1\nret 0\nend\n', 20),
+                        ('edit-text', b'text t "ab"\nfn f a edit uchar 2 to void\nput a 0 1\nend\nfn main to int\nf t\nret 0\nend\n', 20)]:
+    for mode in (b'C', b'P'):
+        r = run(['build/bridge'], mode + src)
+        direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
+        if not direct[-1]['ok']: print('FAIL direct', direct[-1])
 
 # Readonly library views: C const callers compile cleanly; Python takes immutable bytes for
 # readonly uchar views only. Edit views stay mutable-only; lengths and element types stay checked.
@@ -205,10 +229,12 @@ for name, old, new, target in [
     got = library(e, name)
     control(name, target, got[target][0] != 0, mutant_source_sha256=ssha, mutant_emitter_sha256=esha, result=got[target])
 
-failed = sum(not r['ok'] for r in rows) + sum(not c['caught'] for c in controls)
+failed = sum(not r['ok'] for r in rows) + sum(not c['caught'] for c in controls) + sum(not x['ok'] for x in direct)
 report = dict(seed_sha256=sha(pathlib.Path(SEED).read_bytes()), toc_sha256=sha(pathlib.Path('src/toc.om').read_bytes()),
               source_cases=len(cases), target_checks=len(rows), target_passed=sum(r['ok'] for r in rows),
-              controls=len(controls), controls_caught=sum(c['caught'] for c in controls), failed=failed, rows=rows, control_rows=controls)
+              direct_refusals=len(direct), direct_passed=sum(x['ok'] for x in direct),
+              controls=len(controls), controls_caught=sum(c['caught'] for c in controls), failed=failed,
+              rows=rows, direct_rows=direct, control_rows=controls)
 pathlib.Path('build/text-receipts.json').write_text(json.dumps(report, indent=2) + '\n')
-print(f"text cases={len(cases)} target_checks={len(rows)} passed={report['target_passed']} controls={len(controls)} caught={report['controls_caught']} RC={int(bool(failed))}")
+print(f"text cases={len(cases)} target_checks={len(rows)} passed={report['target_passed']} direct={len(direct)} direct_passed={report['direct_passed']} controls={len(controls)} caught={report['controls_caught']} RC={int(bool(failed))}")
 sys.exit(bool(failed))
