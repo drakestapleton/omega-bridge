@@ -1,0 +1,24 @@
+bootstrap rc=0 secs=0
+build rc=0 secs=0
+probe rc=0 secs=67
+mutants-build rc=0
+mutant-after-quote-check rc=0 secs=26
+mutant-c-storage-writable rc=0 secs=26
+mutant-note-tokenized rc=0 secs=27
+mutant-pool-bound-off-by-one rc=0 secs=26
+mutant-py-view-length-unchecked rc=0 secs=24
+mutant-raw-lf-accepted rc=0 secs=30
+mutant-tab-escape rc=0 secs=28
+mutant-table-bound-9 rc=0 secs=28
+mutant-text-writable rc=0 secs=26
+mutant-trailing-token-ignored rc=0 secs=27
+suite-seeded rc=1 secs=0
+suite-seeded_float rc=1 secs=0
+suite-seeded_views rc=1 secs=1
+suite-seeded_runtime_views rc=1 secs=0
+suite-freest_views rc=1 secs=0
+suite-freest rc=1 secs=0
+suite-seeded_next rc=1 secs=1
+cabi-gate rc=90 secs=0
+replay-bootstrap rc=0 secs=1
+replay-test rc=0 secs=62

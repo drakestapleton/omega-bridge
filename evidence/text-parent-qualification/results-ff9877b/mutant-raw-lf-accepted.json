@@ -1,0 +1,16 @@
+{
+ "mutant": "raw-lf-accepted",
+ "emitter_sha256": "9a479f3886c1cbb8e8f3deee4336dfc82788b8cae8a8f2b23cb9d58eb651f47c",
+ "cases": 391,
+ "failed": 1,
+ "first_failures": [
+  [
+   "refuse-raw-lf",
+   [
+    "direct C rc 24 stdout=0 want 22",
+    "direct P rc 24 stdout=0 want 22"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

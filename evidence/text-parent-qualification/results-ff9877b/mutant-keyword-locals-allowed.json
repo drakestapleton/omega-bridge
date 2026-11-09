@@ -1,0 +1,16 @@
+{
+ "mutant": "keyword-locals-allowed",
+ "emitter_sha256": "d82ae36b7e3cffc314c0f96ebc038a4507cc0f1bfd9914750d49e99da1479bde",
+ "cases": 391,
+ "failed": 1,
+ "first_failures": [
+  [
+   "refuse-kw-local",
+   [
+    "direct C rc 0 stdout=3851 want 16",
+    "direct P rc 0 stdout=2600 want 16"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

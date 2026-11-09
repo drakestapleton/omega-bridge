@@ -1,0 +1,23 @@
+{
+ "mutant": "table-bound-9",
+ "emitter_sha256": "9523707221161654af0ccf26b3519d07904501b7c31689847f5a09a9fd98896d",
+ "cases": 391,
+ "failed": 2,
+ "first_failures": [
+  [
+   "table-8-texts-plus-global",
+   [
+    "C refusal 103 stdout=0 want 14",
+    "P refusal 103 stdout=0 want 14"
+   ]
+  ],
+  [
+   "nine-texts",
+   [
+    "C refusal 103 stdout=0 want 14",
+    "P refusal 103 stdout=0 want 14"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

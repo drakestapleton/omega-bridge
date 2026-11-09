@@ -91,8 +91,8 @@ below).
 
 ## Limitations
 
-- The converters accept a bounded scalar subset. Text constants, floats, heap operations and other
-  target languages are refused ([CAPABILITIES.md](CAPABILITIES.md)). Converting Python or C *into*
+- The converters accept a bounded scalar subset plus read-only text constants. Floats, heap operations
+  and other target languages are refused ([CAPABILITIES.md](CAPABILITIES.md)). Converting Python or C *into*
   Omega is not implemented.
 - `tools/bootstrap.sh` proves a fixpoint, not diverse double compilation. Both routes come from related
   seed code ([DESIGN.md](DESIGN.md)).
@@ -147,14 +147,19 @@ Python caller: values, mutation, traps, invalid lengths and recovery OK
 attachment cases=2 failures=0 RC=0
 ```
 
-**Refusal case.** `tests/unsupported/text.om` is valid Omega; the native compiler accepts it. It uses
-a text constant, which the converter does not support:
+**Refusal case.** `tests/unsupported/five_params.om` is valid Omega; the native compiler accepts it. Its
+function takes five scalar parameters, above the converter's four-parameter limit:
 
 ```sh
-tools/bridge c tests/unsupported/text.om > build/text.c; echo rc=$?; wc -c < build/text.c
+tools/bridge c tests/unsupported/five_params.om > build/five.c; echo rc=$?; wc -c < build/five.c
 ```
 
-Expected: `toc: line 2: error 24`, `unsupported bridge capability`, `rc=24`, and `0` bytes of output.
+Expected: `toc: line 1: error 24`, `unsupported bridge capability`, `rc=24`, and `0` bytes of output.
+
+**Text case.** `tests/fixtures/text_program.om` (the inherited seed text program) now converts: its
+text becomes `static const uint8_t g0[9]={97,9,98,92,99,34,100,10,101,};` in C and immutable `bytes`
+in Python, and `tests/differential.py` checks both against the native program. `python3 tests/text.py`
+runs the full text suite (exact bytes, refusals, bounds, library views, compiled mutants).
 
 **Negative control on the pin.** A seed with one extra byte is refused before conversion:
 
@@ -183,7 +188,7 @@ above.
 | Conversion CLI and pin checks | [tools/bridge](../tools/bridge) |
 | Converter (front end, typed nodes, C and Python writers) | [src/toc.om](../src/toc.om) |
 | Seed bootstrap from pinned source | [tools/bootstrap.sh](../tools/bootstrap.sh) |
-| Native, C and Python differential tests | [tests/differential.py](../tests/differential.py) |
+| Native, C and Python differential tests | [tests/differential.py](../tests/differential.py), text: [tests/text.py](../tests/text.py) |
 | Refusals | [tests/refusals.py](../tests/refusals.py), [tests/unsupported/](../tests/unsupported/) |
 | Host callers | [tests/attachments.py](../tests/attachments.py), [examples/caller.c](../examples/caller.c), [examples/caller.py](../examples/caller.py) |
 | Damaged-output controls | [tests/controls.py](../tests/controls.py) |

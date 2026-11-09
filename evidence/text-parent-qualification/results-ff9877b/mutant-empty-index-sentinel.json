@@ -1,0 +1,16 @@
+{
+ "mutant": "empty-index-sentinel",
+ "emitter_sha256": "323cd3374ad552b015ce74ea146c94222527a327e8702cb768700d456ee9607b",
+ "cases": 391,
+ "failed": 1,
+ "first_failures": [
+  [
+   "refuse-empty-literal-index",
+   [
+    "direct C rc 0 stdout=3929 want 21",
+    "direct P rc 0 stdout=2645 want 21"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

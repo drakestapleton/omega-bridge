@@ -1,0 +1,23 @@
+{
+ "mutant": "after-quote-check",
+ "emitter_sha256": "9404fe3444599573c3cafb446df89f7bdea5fdff4dc11fa650e6bb4a0c3d7b5e",
+ "cases": 391,
+ "failed": 2,
+ "first_failures": [
+  [
+   "refuse-junk-after",
+   [
+    "direct C rc 16 stdout=0 want 22",
+    "direct P rc 16 stdout=0 want 22"
+   ]
+  ],
+  [
+   "refuse-high-after",
+   [
+    "direct C rc 16 stdout=0 want 22",
+    "direct P rc 16 stdout=0 want 22"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

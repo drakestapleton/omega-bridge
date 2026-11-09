@@ -1,0 +1,23 @@
+{
+ "mutant": "pool-bound-off-by-one",
+ "emitter_sha256": "3a2d782a14358fdb1e2dea6c38c3f1acdb8e400fbfbd79eeff596fdbe17f515d",
+ "cases": 366,
+ "failed": 2,
+ "first_failures": [
+  [
+   "pool-32769-over-8",
+   [
+    "C refusal 103 stdout=0 want 14",
+    "P refusal 103 stdout=0 want 14"
+   ]
+  ],
+  [
+   "pool-32768-then-one",
+   [
+    "C refusal 103 stdout=0 want 14",
+    "P refusal 103 stdout=0 want 14"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

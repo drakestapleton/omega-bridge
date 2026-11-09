@@ -9,4 +9,5 @@ python3 tests/refusals.py
 python3 tests/attachments.py
 python3 tests/controls.py
 python3 tests/robustness.py
+python3 tests/text.py
 printf 'ALL SUITES RC=0\n'

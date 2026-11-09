@@ -1,0 +1,30 @@
+{
+ "mutant": "text-writable",
+ "emitter_sha256": "b0c319f11afad05a0def02831abfeca9507e35f0f5fc330923111b7ed592d245",
+ "cases": 391,
+ "failed": 3,
+ "first_failures": [
+  [
+   "refuse-put-text",
+   [
+    "direct C rc 0 stdout=3962 want 20",
+    "direct P rc 0 stdout=2646 want 20"
+   ]
+  ],
+  [
+   "refuse-read-text",
+   [
+    "direct C rc 0 stdout=4008 want 20",
+    "direct P rc 0 stdout=2651 want 20"
+   ]
+  ],
+  [
+   "refuse-edit-call",
+   [
+    "direct C rc 0 stdout=4041 want 20",
+    "direct P rc 0 stdout=2688 want 20"
+   ]
+  ]
+ ],
+ "library_fails": []
+}
