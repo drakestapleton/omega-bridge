@@ -1,6 +1,6 @@
 """Test infrastructure only: text fixtures, native/C/Python oracles, library callers and
 valid compiled mutants. Text conversion itself lives in src/toc.om."""
-import concurrent.futures, hashlib, json, os, pathlib, subprocess, sys
+import concurrent.futures, errno, hashlib, json, os, pathlib, subprocess, sys, time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 SEED = os.environ.get('OMEGA_SEED', 'build/bootstrap/omc')
@@ -9,7 +9,15 @@ B.mkdir(parents=True, exist_ok=True)
 CFLAGS = ['-std=gnu11', '-O1', '-Werror=discarded-qualifiers', '-fsanitize=undefined', '-fno-sanitize-recover=all']
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(cmd, data=b''):
-    r = subprocess.run([str(c) for c in cmd], input=data, capture_output=True, timeout=60)
+    # A freshly written executable can be briefly busy (ETXTBSY) while another worker thread's
+    # fork still holds its write descriptor until that child execs; retry for up to one second.
+    for attempt in range(50):
+        try:
+            r = subprocess.run([str(c) for c in cmd], input=data, capture_output=True, timeout=60)
+            break
+        except OSError as e:
+            if e.errno != errno.ETXTBSY or attempt == 49: raise
+            time.sleep(0.02)
     assert r.returncode >= 0, ('signal', cmd, r.returncode)
     return r
 def obs(r): return dict(status=r.returncode, stdout_hex=r.stdout.hex(), stderr_hex=r.stderr.hex())
