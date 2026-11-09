@@ -13,14 +13,17 @@ Input is the pinned seed's Omega program/function language, further bounded belo
 | eager left-to-right operands/call arguments | sequenced GNU statement expressions | Python argument order |
 | if/else, bounded while, for | supported | supported |
 | forward/mutual calls and recursion in programs | supported within resource budget | same |
-| new arrays, global pools, view/edit parameters, get/put/len | checked; actual element widths | bytearray for uchar, list for other widths |
+| new arrays, global pools, view/edit parameters, get/put/len | checked; actual element widths; readonly views are `const void *` | bytearray for uchar (immutable `bytes` also accepted for a readonly uchar view), list for other widths |
 | read/write/exit in programs | POSIX, negative errno returned in long bits | os read/write, same errno mapping |
 | callable function units without main | generated checked C ABI wrappers | generated checked module functions |
-| text literals, text constants | refused, error 24 | refused, error 24 |
+| text constants (`text NAME "..."`), baseline `tools/bridge` only | exact decoded bytes as `static const uint8_t` plus a separate length; get/len/write and readonly view arguments | immutable `bytes`; same |
+| inline text literals in expressions | refused by the seed, error 16 | same |
 | floating point, heap, free, own, reflection, concurrency, GPU, external calls | refused by seed or bridge | same |
 | arbitrary C/Python input | no frontend | no frontend |
 
-Capacity limits: input including the target selector is below 65,536 bytes, output at most 262,144 bytes, 32 functions, four parameters per function (arrays expand to address/length), eight globals, 32 live locals, 32 block levels including the function, 1,024 expression nodes per statement, eight-character names. Global arrays have at most 524,288 elements. Local arrays total at most 32,768 bytes per function. Capacity exhaustion is a compile refusal (14, 23 or 24), never a partial generated file. The seed has further checked register and grammar limits.
+Capacity limits: input including the target selector is below 65,536 bytes, output at most 262,144 bytes, 32 functions, four parameters per function (arrays expand to address/length), eight globals (texts and global arrays share this table), 32,768 decoded text bytes per unit, 32 live locals, 32 block levels including the function, 1,024 expression nodes per statement, eight-character names. Global arrays have at most 524,288 elements. Local arrays total at most 32,768 bytes per function. Capacity exhaustion is a compile refusal (14, 23 or 24), never a partial generated file. The seed has further checked register and grammar limits.
+
+Text (docs/TEXT-CONVERSION.md): the bridge decodes exactly the seed's four escapes (`\n`, `\t`, `\\`, `\"`) and keeps every other byte inside the quotes, including raw NUL, CR, tab and bytes 128-255; empty text has length zero and no terminator. Output contains only decimal byte initializers, never source bytes. Writes, reads and edit arguments into a text are refused by the seed (error 20) and again by the bridge. Note bodies are skipped untokenized outside cabi library modes, so note bytes the seed ignores no longer cause a bridge error 16. The seeded frontends (`tools/bridge-seeded`) still refuse text.
 
 Resource boundary: generated execution has a 128-active-call limit, reported as trap 6. Native Omega instead checks its eight-MiB machine stack. Their exhaustion thresholds differ. Only executions within the bridge budget are claimed equivalent; t_stack verifies the eventual trap code only. C hosts must provide an eight-MiB stack. Resource consumption, allocation failure and OS signal/restart behavior are not cross-runtime equivalence claims. Python uses its host heap for fixed-size arrays and interpreter state; the Omega source language has no heap operations. This is not a no-allocation Python runtime.
 
@@ -57,7 +60,7 @@ Default variable-loop and while guards match omc's 1,000,000-pass trap 4. Source
 emission storage are bounded at 1 MiB and 4 MiB; seeded local array storage is
 bounded at 16 MiB, while the baseline local-storage refusal remains 32 KiB.
 Checked arithmetic, bounds, alias refusals, call budget and no-heap restrictions
-remain enforced. Text constants and external calls remain unsupported.
+remain enforced. Text constants (refused, error 24) and external calls remain unsupported in this mode.
 These are implementation bounds, not performance measurements.
 
 Seeded C permits binary32 (`f32`) and binary64 (`f64`) scalars, including typed public parameters/results:

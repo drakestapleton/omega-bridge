@@ -6,4 +6,4 @@ Inherited fixtures: omega seed/rung4/tests/*.om and *.want at that same commit. 
 
 The shell CLI uses the pinned Omega-written seed compiler as the shared whole-unit checker, before the Omega-written target compiler parses typed expression nodes. Native differential tests share that checker; they independently exercise machine-code, C and Python execution, not independent frontend implementations. This is not a checker2 receipt or diverse double compilation claim.
 
-The inherited seed/omc/tests/text.om program is preserved in tests/unsupported/text.om at the same source pin. Its native acceptance and explicit bridge capability refusal are tested.
+The inherited seed/omc/tests/text.om program is preserved byte-for-byte in tests/fixtures/text_program.om (formerly tests/unsupported/text.om) at the same source pin. Since L551 it converts; tests/differential.py checks its native, C and Python behavior. Text decoding follows the seed's tok_text and s_text rules at that pin (docs/TEXT-CONVERSION.md). The frozen nine-case native text baseline is evidence/text-parent-baseline/baseline.json.

@@ -194,9 +194,10 @@ Results from a clean clone of `2954d46` on 2026-11-05 (Linux AArch64 host, rustc
 
 ## Known limitations and NOT_RUN
 
-- Capacity limits: 32 functions, four parameters, eight globals, eight-character names, 262,144
-  bytes of output, 32 KiB local arrays per function.
-- Text constants, floats, heap, concurrency, external calls and other targets are refused.
+- Capacity limits: 32 functions, four parameters, eight globals (texts included), 32,768 decoded
+  text bytes, eight-character names, 262,144 bytes of output, 32 KiB local arrays per function.
+- Read-only text constants convert in the baseline `tools/bridge` only (`tests/text.py`); inline
+  text literals, floats, heap, concurrency, external calls and other targets are refused.
 - Native differential tests share the seed's checker; they are not independent frontends
   (`docs/PROVENANCE.md`).
 - Intermediate red logs in `evidence/` are development traces; the final qualification is the
