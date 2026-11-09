@@ -177,6 +177,8 @@ REF = [  # (name, source, seed/wrapper code, direct converter code)
     ('param-dup', b'fn f a ulong a ulong to ulong\nret a\nend\n', 10, 10),
     ('param-global', b'global g uchar 4\nfn f g ulong to ulong\nret g\nend\n', 10, 10),
     ('param-self', b'fn f f ulong to ulong\nret f\nend\n', 10, 10),
+    ('param-later-fn', b'fn f h ulong to ulong\nret h\nend\nfn h to int\nret 0\nend\n', 10, 10),
+    ('kw-local', b'fn main to int\nown = ulong 1\nret 0\nend\n', 9, 16),
 ]
 for name, body, code, dcode in REF:
     src = body if b'fn main' in body or name.startswith('eof') else body + b'fn main to int\nret 0\nend\n'

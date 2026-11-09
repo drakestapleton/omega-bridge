@@ -200,7 +200,8 @@ for name, src, want in [('clean', b'text t "ab"\n' + MAIN, 0), ('raw-lf', b'text
                         ('global-then-param', b'global g uchar 4\nfn f g ulong to ulong\nret g\nend\n' + MAIN, 10),
                         ('text-then-param', b'text t "a"\nfn f t ulong to ulong\nret t\nend\n' + MAIN, 10),
                         ('param-then-later-fn', b'fn f h ulong to ulong\nret h\nend\nfn h to int\nret 0\nend\n' + MAIN, 10),
-                        ('param-then-later-global', b'fn f g ulong to ulong\nret g\nend\nglobal g uchar 4\n' + MAIN, 0)]:
+                        ('param-then-later-global', b'fn f g ulong to ulong\nret g\nend\nglobal g uchar 4\n' + MAIN, 0),
+                        ('keyword-local', b'fn main to int\nown = ulong 1\nret 0\nend\n', 16)]:
     for mode in (b'C', b'P'):
         r = run(['build/bridge'], mode + src)
         direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
@@ -210,6 +211,21 @@ for mode in (b'D', b'Q'):
     r = run(['build/bridge'], mode + b'text t "a\0b"\n' + MAIN)
     direct.append(dict(name='seeded-text-nul', mode=mode.decode(), want=24, status=r.returncode, ok=r.returncode == 24 and not r.stdout))
     if not direct[-1]['ok']: print('FAIL direct', direct[-1])
+# Seeded modes also refuse the seeded frontend's further keywords (16); the baseline seed accepts them.
+for mode, want in ((b'C', 0), (b'D', 16), (b'Q', 16)):
+    r = run(['build/bridge'], mode + b'fn f const ulong to ulong\nret const\nend\n' + MAIN)
+    direct.append(dict(name='seeded-keyword-param', mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
+    if not direct[-1]['ok']: print('FAIL direct', direct[-1])
+# Cabi library modes (no body pass) still refuse a parameter named like a function declared below (10).
+FIX = (ROOT / 'tests/cabi/fixture.om').read_bytes()
+BADFIX = FIX.replace(b'fn fx_put64 b edit uchar 512 o ulong', b'fn fx_put64 b edit uchar 512 fx_gpu ulong')
+assert BADFIX != FIX
+TOC = (ROOT / 'src/toc.om').read_bytes()
+for label, src, want in (('cabi-fixture', FIX, 0), ('cabi-param-then-later-fn', BADFIX, 10)):
+    for mode in (b'L', b'M', b'V'):
+        r = run(['sh', '-c', 'exec build/bridge 3< src/toc.om'], mode + src + f'\n{sha(TOC)} {sha(src)}\n'.encode())
+        direct.append(dict(name=label, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
+        if not direct[-1]['ok']: print('FAIL direct', direct[-1])
 
 # Readonly library views: C const callers compile cleanly; Python takes immutable bytes for
 # readonly uchar views only. Edit views stay mutable-only; lengths and element types stay checked.
