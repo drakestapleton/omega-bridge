@@ -10,7 +10,7 @@ Ownership rule ([ARCH-0042](https://github.com/aien-dev/aien-architecture-mv/pul
 
 The source-only bootstrap of the pinned Omega compiler currently requires Linux AArch64. Generated C uses GNU C11 and POSIX; generated Python uses Python 3. This branch has local differential tests and caller demos; independent review remains required before release. No universal conversion or performance improvement is claimed.
 
-## How it works / How we built it
+## How it works / How I built it
 
 `tools/bridge c|python file.om` checks two hashes: the converter against its source and the seed compiler against pin `191b776e…`. It then takes one snapshot of the input. The pinned Omega seed compiler checks the whole unit, and `build/bridge` (compiled from `src/toc.om`) parses that snapshot into typed expression nodes. Separate writers emit C or Python from those nodes. The generated program prints the same output, exits with the same status and traps with the same code as native Omega. A feature outside the subset is refused with its error code and nothing on stdout. Conversion never installs anything, so rollback means you stop importing the file.
 

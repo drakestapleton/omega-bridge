@@ -1031,7 +1031,7 @@ Ordinary write-back TSO and a compiler barrier do not suffice for a potentially
 write-combining doorbell mapping. Intel SDM volume2B, order253667-093US,
 **MFENCE**, page4-15, says every prior load/store becomes globally visible before
 any later load/store and explicitly addresses weakly ordered memory types.
-**SFENCE** orders stores, not loads. We keep the stronger MFENCE common path on
+**SFENCE** orders stores, not loads. The ABI keeps the stronger MFENCE common path on
 both sides of ordered reads and writes instead of weakening either operation.
 Source: [Intel SDM volume2B](https://cdrdv2.intel.com/v1/dl/getContent/671241).
 This is CPU ordering, not a device-completion, cache-coherency or GPU guarantee.

@@ -135,7 +135,7 @@ find "$WINDOW" -type f -maxdepth 3 | sort
 
 Pass criteria:
 - `CompilationStopped` appears (documented: `max/python/max/_core/engine.pyi:488-496`).
-- The IR dir contains MLIR/Mojo for the graph, letting us see `mo.custom`, `mo.graph`, and lowering form without a GPU.
+- The IR dir contains MLIR/Mojo for the graph, letting me see `mo.custom`, `mo.graph`, and lowering form without a GPU.
 - Repeat with `MODULAR_DEBUG=ir-output-dir=$WINDOW` (no pre-jit) only if CPU JIT is acceptable; otherwise stop at pre-jit.
 
 Also probe the `sensible` alias and `device-sync-mode` parsing (CPU-only, no execution):

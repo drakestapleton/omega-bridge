@@ -114,7 +114,7 @@ Status vocabulary: **SUPPORTED**, **UNSUPPORTED**, **UNKNOWN**, **REQUIRES_MODUL
 
 **Pinned Mojo side.** `@extensibility.register(name, type=..., api=..., arch=..., model=...)` registers a struct as an implementation of an `mo`/`mo.custom` op. The graph compiler picks the most specific match; `arch` examples include `sm_100a`, `sm_90a`, `gfx942` (`PIN max/kernels/src/graph_compiler/extensibility/decorators.mojo:46-75,115-124`). This is a **compile-time, source-level ABI**, not a binary plugin ABI: the registration is consumed by the Mojo compilation of the kernel library. A worked example is `PIN max/examples/custom_ops/kernels/vector_addition.mojo:83-107`.
 
-**What this does not establish.** A custom op's registration name does not let us hand MAX a SASS blob. The kernel library must be Mojo source or a Mojo-compiled package, and the registered implementation is Mojo code. The Mojo implementation may itself load external assembly at runtime via `DeviceContext.load_function` (see §5.6), but that is a wrapper technique, not a registration of native code as a graph op.
+**What this does not establish.** A custom op's registration name does not let me hand MAX a SASS blob. The kernel library must be Mojo source or a Mojo-compiled package, and the registered implementation is Mojo code. The Mojo implementation may itself load external assembly at runtime via `DeviceContext.load_function` (see §5.6), but that is a wrapper technique, not a registration of native code as a graph op.
 
 ### 5.2 Graph compilation and artifact format
 
@@ -125,7 +125,7 @@ Pinned surface:
 - Pinned comments state that host ELF and cubins "both embed self-contained in the exported MEF" (`PIN max/python/max/_interpreter_ops/unary_elementwise_gc.py:195-199`).
 - The lowered/fused execution form is visible as `mgp.generic.execute` kernels in `Model.kernel_summaries` (`PIN max/python/max/_core/engine.pyi:247-255`).
 
-**Gap at the pin:** the compiler that performs MLIR → MGP → device code and the MEF encoder are not in the pinned source tree (`evidence/commands/05-path-divergence.txt`). The pin therefore gives us the *shape* of the artifact (MEF containing cubins) but not a writable format.
+**Gap at the pin:** the compiler that performs MLIR → MGP → device code and the MEF encoder are not in the pinned source tree (`evidence/commands/05-path-divergence.txt`). The pin therefore gives me the *shape* of the artifact (MEF containing cubins) but not a writable format.
 
 **Main adds the format definition.** `MLRT/docs/GraphRT/ModularExecutorFormat.md` documents MEF: magic `0xBEF0`, section list, VBR encoding, unknown sections skipped, produced by `MLIRToMEF`, and explicitly "MEF files can be created by an arbitrary producer" (`MAIN MLRT/docs/GraphRT/ModularExecutorFormat.md:93-100,136-159`). This is documentation only; there is no public, stable MEF-writer API in the pinned Python surface.
 
@@ -367,7 +367,7 @@ The MAX Community License's AI clause expressly permits reading/analyzing MAX an
 | `AI_TOOL_POLICY.md` | Contribution policy (not a license): label AI-assisted work, human review | `PIN AI_TOOL_POLICY.md:10-22,42-47,61-72` |
 
 Obligations relevant to this work:
-- MAX License attribution/notice requirements apply to distributed derivative works (`PIN Licenses/LICENSE:35-41`); we distribute none.
+- MAX License attribution/notice requirements apply to distributed derivative works (`PIN Licenses/LICENSE:35-41`); I distribute none.
 - The AI clause permits analysis and interop, forbids using MAX as AI training input to produce a substitute (`PIN Licenses/LICENSE:81-86`; `MAIN Licenses/MAX_LICENSE:66-71`). This report is analysis only.
 - Separately licensed components control over the Community License for those files (`PIN Licenses/LICENSE:88-90`).
 - No MAX source was copied into Omega/CUDApp/Bridge or any production path; the only copies are the verbatim main-reference extracts under `evidence/`, retained for audit.
