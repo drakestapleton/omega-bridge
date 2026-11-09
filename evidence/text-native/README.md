@@ -39,5 +39,10 @@ after a text value (error 16; the emitter 4e2c528b... of d2c71dd accepted `text 
 the seed refuses it with 5 first, so `tools/bridge` behavior was already a refusal). Verdicts:
 `~/handoffs/hive-breathe/L551.md`.
 
-NOT_RUN: `tests/seeded_next.py` (the next-float compiler d89bdc08... was not found on this host), GPU and device
-paths. No runtime retirement is claimed (the retirement count stays 0).
+- `replay-seeded_next.log`: `tests/seeded_next.py` "SEEDED-NEXT PASS" with `OMEGA_SEEDED_NEXT_OMC` built here from
+  omega-mv 7e93ca8e `seed/omc/omc.om` (source sha256 0a0f4bbc..., as pinned): both the seeded omc 2c824805... and
+  the bootstrap seed compile it to d89bdc08ca21ea9726f1117adc791f683287d3698ea112a9db5519df2e79aeec, the pinned
+  candidate. Run in the work clone at toc 43feb9e9... / bridge ca6c697b....
+
+Not run: `tests/native/*` (the `tools/native` profile reads neither `src/toc.om` nor `build/bridge`), GPU and
+device paths. No runtime retirement is claimed (the retirement count stays 0).
