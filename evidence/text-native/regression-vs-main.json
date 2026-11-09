@@ -2074,7 +2074,7 @@
       "old_status": 24,
       "new_status": 0,
       "old_sha": "e3b0c44298fc1c14",
-      "new_sha": "f0db72247fb759ee"
+      "new_sha": "52800baf04c8e621"
     },
     {
       "source": "tests/fixtures/text_program.om",

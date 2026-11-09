@@ -183,4 +183,5 @@ PASS detected python order_calls native_exit 1 mutant_exit 105
 PASS deterministic nonempty output
 control cases=7 failures=0 RC=0
 robustness cases=225 target_accepts=6 target_refusals=444 failures=0 RC=0
+text cases=380 target_checks=760 passed=760 direct=20 direct_passed=20 controls=16 caught=16 RC=0
 ALL SUITES RC=0
