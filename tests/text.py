@@ -212,20 +212,28 @@ for mode in (b'D', b'Q'):
     direct.append(dict(name='seeded-text-nul', mode=mode.decode(), want=24, status=r.returncode, ok=r.returncode == 24 and not r.stdout))
     if not direct[-1]['ok']: print('FAIL direct', direct[-1])
 # Seeded modes also refuse the seeded frontend's further keywords (16); the baseline seed accepts them.
-for mode, want in ((b'C', 0), (b'D', 16), (b'Q', 16)):
-    r = run(['build/bridge'], mode + b'fn f const ulong to ulong\nret const\nend\n' + MAIN)
-    direct.append(dict(name='seeded-keyword-param', mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
+# The draft-1049 profile (E) adds its own words; the e5 profile (D) accepts those.
+for name, src, mode, want in (('seeded-keyword-param', b'fn f const ulong to ulong\nret const\nend\n', b'C', 0),
+                              ('seeded-keyword-param', b'fn f const ulong to ulong\nret const\nend\n', b'D', 16),
+                              ('seeded-keyword-param', b'fn f const ulong to ulong\nret const\nend\n', b'Q', 16),
+                              ('draft-keyword-param', b'fn f qty ulong to ulong\nret qty\nend\n', b'D', 0),
+                              ('draft-keyword-param', b'fn f qty ulong to ulong\nret qty\nend\n', b'E', 16)):
+    r = run(['build/bridge'], mode + src + MAIN)
+    direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
     if not direct[-1]['ok']: print('FAIL direct', direct[-1])
-# Cabi library modes (no body pass) still refuse a parameter named like a function declared below (10).
+# Cabi library modes (no body pass) still refuse a parameter named like a function declared below (10),
+# reported at the parameter's function line as the seed does.
 FIX = (ROOT / 'tests/cabi/fixture.om').read_bytes()
 BADFIX = FIX.replace(b'fn fx_put64 b edit uchar 512 o ulong', b'fn fx_put64 b edit uchar 512 fx_gpu ulong')
 assert BADFIX != FIX
+BADLINE = b'line %d: error 10\n' % (FIX[:FIX.index(b'fn fx_put64 ')].count(b'\n') + 1)
 TOC = (ROOT / 'src/toc.om').read_bytes()
 for label, src, want in (('cabi-fixture', FIX, 0), ('cabi-param-then-later-fn', BADFIX, 10)):
     for mode in (b'L', b'M', b'V'):
         r = run(['sh', '-c', 'exec build/bridge 3< src/toc.om'], mode + src + f'\n{sha(TOC)} {sha(src)}\n'.encode())
-        direct.append(dict(name=label, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
-        if not direct[-1]['ok']: print('FAIL direct', direct[-1])
+        good = r.returncode == want and bool(r.stdout) == (want == 0) and (want == 0 or r.stderr.endswith(BADLINE))
+        direct.append(dict(name=label, mode=mode.decode(), want=want, status=r.returncode, ok=good))
+        if not direct[-1]['ok']: print('FAIL direct', direct[-1], r.stderr)
 
 # Readonly library views: C const callers compile cleanly; Python takes immutable bytes for
 # readonly uchar views only. Edit views stay mutable-only; lengths and element types stay checked.

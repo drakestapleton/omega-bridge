@@ -33,12 +33,14 @@ refuse a text line with error 24 before reading its bytes. Only `src/toc.om` imp
    `topname` and `s_fn` refuse, even when `build/bridge` runs without the seed in front: a text or
    global name longer than eight bytes (13); a text, global, function, parameter or local name that
    is a keyword (16; table `kwlist`: the seed's 66 words from omc.om 29b12760 `fn kw` in every mode,
-   plus the seeded frontend's 93 further words from omega-mv e5b32567 `fn kw` in seeded modes;
-   OM-2-only words are left to the seeded frontend, which runs first in `tools/bridge-seeded`); a
+   the seeded frontend's 93 further words from omega-mv e5b32567 `fn kw` in seeded modes, and the 6
+   words draft-1049 adds in its modes E and J; OM-2-only and target-conditional words are left to the
+   seeded frontend, which runs first in `tools/bridge-seeded`); a
    text, global or function name that repeats another one in either order (10); and words after a
    global's count (16; the seed says 5). A parameter name is at most eight bytes (13) and may not
    repeat another parameter, a global or text declared above it, or any function (10, checked after
-   the name scan, so cabi header and map modes refuse it too); a global or text declared below may
+   the name scan and reported at that function's line, so cabi header and map modes refuse it too);
+   a global or text declared below may
    share it, as in the seed. A literal index at or past a sized array's length is 21: `get` on any
    text (an empty one included) or global array, and `put` on a global array (`put` into a text
    stays 20). Length 0 marks an unsized runtime view only for locals. Known conservative
@@ -46,10 +48,11 @@ refuse a text line with error 24 before reading its bytes. Only `src/toc.om` imp
    (the seed accepts it); baseline function names of 9 to 63 bytes are refused 13.
 
 Verification: `python3 tests/text.py` (native/C/Python byte and status agreement for 380 sources,
-two targets each; 83 direct converter runs that bypass the seed: three accepted programs and 33
+two targets each; 85 direct converter runs that bypass the seed: three accepted programs and 33
 refusals in both baseline targets, a seeded-mode text refusal (24) and a seeded keyword parameter
-(16, accepted in the baseline target) in seeded targets, and the cabi fixture accepted and a
-parameter named like a later function refused (10) in library modes L, M and V; 16 controls:
+(16, accepted in the baseline target) in seeded targets, a draft-1049 keyword parameter (16 in E,
+accepted in D), and the cabi fixture accepted and a parameter named like a later function refused
+(10 at the function's line) in library modes L, M and V; 16 controls:
 valid compiled emitter mutants, emitted-storage and length mutants and library callers),
 `tools/test.sh` (runs it), the seeded suites, `evidence/text-native/` and the parent qualification
 in `evidence/text-parent-qualification/`.
