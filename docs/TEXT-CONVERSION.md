@@ -2,7 +2,7 @@
 
 Scope: `text NAME "..."` declarations in the baseline converter (`tools/bridge c|python`,
 modes `C`/`P` of `src/toc.om`). The seeded frontends (`tools/bridge-seeded`, all other modes)
-keep their previous behavior and refuse text. Only `src/toc.om` implements conversion.
+refuse a text line with error 24 before reading its bytes. Only `src/toc.om` implements conversion.
 
 1. Lexing. A quote starts a text token only while `parse_tx` reads a declaration value
    (`qtext`), so note lines, cabi directives and every other line keep their earlier tokens.
@@ -29,8 +29,17 @@ keep their previous behavior and refuse text. Only `src/toc.om` implements conve
 6. Notes. Outside cabi library modes, `tok` skips a note body untokenized (`skipline`), as the seed
    does, so note bytes such as raw NUL no longer cause a converter-only error 16. Cabi library
    modes still read their `note cabi` directives token by token.
+7. Names and indices (L555 whole-core review). The converter itself refuses what the seed's
+   `topname` refuses, even when `build/bridge` runs without the seed in front: a text or global
+   name longer than eight bytes (13), a text, global or function name that repeats another one in
+   either order (10), and words after a global's count (16; the seed says 5). A literal index at or
+   past a sized array's length is 21: `get` on any text (an empty one included) or global array,
+   and `put` on a global array (`put` into a text stays 20). Length 0 marks an unsized runtime view
+   only for locals.
 
 Verification: `python3 tests/text.py` (native/C/Python byte and status agreement for 380 sources,
-two targets each; 20 direct converter runs that bypass the seed, one accepted and nine refusals in
-both targets; 16 controls: valid compiled emitter mutants, emitted-storage and length mutants and
-library callers), `tools/test.sh` (runs it), the seeded suites and `evidence/text-native/`.
+two targets each; 46 direct converter runs that bypass the seed: one accepted program and 21
+refusals in both baseline targets, plus a seeded-mode text refusal in both seeded targets; 16
+controls: valid compiled emitter mutants, emitted-storage and length mutants and library callers),
+`tools/test.sh` (runs it), the seeded suites, `evidence/text-native/` and the parent qualification
+in `evidence/text-parent-qualification/`.

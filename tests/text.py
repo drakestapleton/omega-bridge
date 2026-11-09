@@ -179,11 +179,25 @@ for name, src, want in [('clean', b'text t "ab"\n' + MAIN, 0), ('raw-lf', b'text
                         ('no-quote', b'text t ab\n' + MAIN, 16),
                         ('put-text', b'text t "ab"\nfn main to int\nput t 0 1\nret 0\nend\n', 20),
                         ('read-text', b'text t "ab"\nfn main to int\nn = read 0 t 0 1\nret 0\nend\n', 20),
-                        ('edit-text', b'text t "ab"\nfn f a edit uchar 2 to void\nput a 0 1\nend\nfn main to int\nf t\nret 0\nend\n', 20)]:
+                        ('edit-text', b'text t "ab"\nfn f a edit uchar 2 to void\nput a 0 1\nend\nfn main to int\nf t\nret 0\nend\n', 20),
+                        # L555 whole-core review: names, trailing tokens and literal indices the seed refuses.
+                        ('global-then-text', b'global a uchar 4\ntext a "x"\n' + MAIN, 10), ('text-then-global', b'text a "x"\nglobal a uchar 4\n' + MAIN, 10),
+                        ('text-then-text', b'text a "x"\ntext a "y"\n' + MAIN, 10), ('global-then-global', b'global a uchar 4\nglobal a uchar 4\n' + MAIN, 10),
+                        ('text-then-fn', b'text f "x"\nfn f to int\nret 0\nend\n' + MAIN, 10), ('fn-then-global', b'fn f to int\nret 0\nend\nglobal f uchar 4\n' + MAIN, 10),
+                        ('long-text-name', b'text abcdefghi "x"\n' + MAIN, 13), ('long-global-name', b'global abcdefghi uchar 1\n' + MAIN, 13),
+                        ('global-trailing-token', b'global g uchar 4 junk\n' + MAIN, 16),
+                        ('empty-text-literal-index', b'text e ""\nfn main to int\nret int get e 0\nend\n', 21),
+                        ('text-literal-index', b'text t "ab"\nfn main to int\nret int get t 2\nend\n', 21),
+                        ('global-literal-put', b'global g uchar 4\nfn main to int\nput g 4 1\nret 0\nend\n', 21)]:
     for mode in (b'C', b'P'):
         r = run(['build/bridge'], mode + src)
         direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
         if not direct[-1]['ok']: print('FAIL direct', direct[-1])
+# Seeded modes refuse a text line (24) before reading its bytes, raw NUL included.
+for mode in (b'D', b'Q'):
+    r = run(['build/bridge'], mode + b'text t "a\0b"\n' + MAIN)
+    direct.append(dict(name='seeded-text-nul', mode=mode.decode(), want=24, status=r.returncode, ok=r.returncode == 24 and not r.stdout))
+    if not direct[-1]['ok']: print('FAIL direct', direct[-1])
 
 # Readonly library views: C const callers compile cleanly; Python takes immutable bytes for
 # readonly uchar views only. Edit views stay mutable-only; lengths and element types stay checked.
