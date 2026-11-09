@@ -1,0 +1,23 @@
+{
+ "mutant": "trailing-token-ignored",
+ "emitter_sha256": "ee3129a7cb9e76d2dcc0e6beb213306cc4c17aa5398a046e47532f76aad605a2",
+ "cases": 379,
+ "failed": 2,
+ "first_failures": [
+  [
+   "refuse-space-junk",
+   [
+    "direct C rc 0 stdout=3900 want 16",
+    "direct P rc 0 stdout=2617 want 16"
+   ]
+  ],
+  [
+   "refuse-two-literals",
+   [
+    "direct C rc 0 stdout=3897 want 16",
+    "direct P rc 0 stdout=2614 want 16"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

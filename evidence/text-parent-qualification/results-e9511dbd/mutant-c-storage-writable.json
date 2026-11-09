@@ -1,0 +1,10 @@
+{
+ "mutant": "c-storage-writable",
+ "emitter_sha256": "c48fc9845a52b00b9e239b98250dfbc83a80d4bde457aa544d84fcee9783aeb0",
+ "cases": 366,
+ "failed": 0,
+ "first_failures": [],
+ "library_fails": [
+  "C text symbols not local read-only: {'g0': 'd', 'g0_n': 'r'}"
+ ]
+}

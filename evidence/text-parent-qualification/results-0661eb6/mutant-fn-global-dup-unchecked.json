@@ -1,0 +1,23 @@
+{
+ "mutant": "fn-global-dup-unchecked",
+ "emitter_sha256": "1bf740b01d5ccb01dfc25f2419be30ba1d8590f637686226bd93f499b44b42b4",
+ "cases": 379,
+ "failed": 2,
+ "first_failures": [
+  [
+   "refuse-dup-text-fn",
+   [
+    "direct C rc 0 stdout=3985 want 10",
+    "direct P rc 0 stdout=2661 want 10"
+   ]
+  ],
+  [
+   "refuse-dup-global-fn",
+   [
+    "direct C rc 0 stdout=3956 want 10",
+    "direct P rc 0 stdout=2660 want 10"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

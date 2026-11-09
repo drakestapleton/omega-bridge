@@ -1,0 +1,65 @@
+{
+ "mutant": "note-tokenized",
+ "emitter_sha256": "b8eae884d1f960e05dedc549351c5174039ccb0abfee6493b3d533ec370da1ab",
+ "cases": 379,
+ "failed": 22,
+ "first_failures": [
+  [
+   "random-0",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-5",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-6",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-8",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-19",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-21",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-28",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ],
+  [
+   "random-29",
+   [
+    "C convert rc 16",
+    "P convert rc 16"
+   ]
+  ]
+ ],
+ "library_fails": []
+}
