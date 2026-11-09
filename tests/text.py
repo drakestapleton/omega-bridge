@@ -190,7 +190,17 @@ for name, src, want in [('clean', b'text t "ab"\n' + MAIN, 0), ('raw-lf', b'text
                         ('text-literal-index', b'text t "ab"\nfn main to int\nret int get t 2\nend\n', 21),
                         ('global-literal-put', b'global g uchar 4\nfn main to int\nput g 4 1\nret 0\nend\n', 21),
                         ('global-then-fn', b'global f uchar 4\nfn f to int\nret 0\nend\n' + MAIN, 10),
-                        ('local-literal-put', b'fn main to int\na = new uchar 4 0\nput a 4 1\nret 0\nend\n', 21)]:
+                        ('local-literal-put', b'fn main to int\na = new uchar 4 0\nput a 4 1\nret 0\nend\n', 21),
+                        ('keyword-global', b'global own uchar 4\n' + MAIN, 16), ('keyword-text', b'text u8 "a"\n' + MAIN, 16),
+                        ('keyword-fn', b'fn get to int\nret 0\nend\n' + MAIN, 16),
+                        ('near-keyword-names', b'global ifx uchar 4\ntext owns "b"\nfn gets to int\nret 0\nend\n' + MAIN, 0),
+                        ('keyword-param', b'fn f own ulong to ulong\nret own\nend\n' + MAIN, 16),
+                        ('long-param', b'fn f abcdefghi ulong to ulong\nret abcdefghi\nend\n' + MAIN, 13),
+                        ('param-then-param', b'fn f a ulong a ulong to ulong\nret a\nend\n' + MAIN, 10),
+                        ('global-then-param', b'global g uchar 4\nfn f g ulong to ulong\nret g\nend\n' + MAIN, 10),
+                        ('text-then-param', b'text t "a"\nfn f t ulong to ulong\nret t\nend\n' + MAIN, 10),
+                        ('param-then-later-fn', b'fn f h ulong to ulong\nret h\nend\nfn h to int\nret 0\nend\n' + MAIN, 10),
+                        ('param-then-later-global', b'fn f g ulong to ulong\nret g\nend\nglobal g uchar 4\n' + MAIN, 0)]:
     for mode in (b'C', b'P'):
         r = run(['build/bridge'], mode + src)
         direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))

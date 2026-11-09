@@ -30,15 +30,20 @@ refuse a text line with error 24 before reading its bytes. Only `src/toc.om` imp
    does, so note bytes such as raw NUL no longer cause a converter-only error 16. Cabi library
    modes still read their `note cabi` directives token by token.
 7. Names and indices (L555 whole-core review). The converter itself refuses what the seed's
-   `topname` refuses, even when `build/bridge` runs without the seed in front: a text or global
-   name longer than eight bytes (13), a text, global or function name that repeats another one in
-   either order (10), and words after a global's count (16; the seed says 5). A literal index at or
-   past a sized array's length is 21: `get` on any text (an empty one included) or global array,
-   and `put` on a global array (`put` into a text stays 20). Length 0 marks an unsized runtime view
-   only for locals.
+   `topname` and `s_fn` refuse, even when `build/bridge` runs without the seed in front: a text or
+   global name longer than eight bytes (13), a text, global, function or parameter name that is one
+   of the seed's 66 keywords (16; table `kwlist`, from omc.om 29b12760 `fn kw`, which every seeded
+   profile keeps), a text, global or function name that repeats another one in either order (10),
+   and words after a global's count (16; the seed says 5). A parameter name is at most eight bytes
+   (13) and may not repeat another parameter, a global or text declared above it, or any function
+   (10); a global or text declared below may share it, as in the seed. A literal index at or past a
+   sized array's length is 21: `get` on any text (an empty one included) or global array, and `put`
+   on a global array (`put` into a text stays 20). Length 0 marks an unsized runtime view only for
+   locals. Known conservative difference, unchanged: a local named like a global declared below its
+   function is refused 7 (the seed accepts it); baseline function names of 9 to 63 bytes are refused 13.
 
 Verification: `python3 tests/text.py` (native/C/Python byte and status agreement for 380 sources,
-two targets each; 50 direct converter runs that bypass the seed: one accepted program and 23
+two targets each; 72 direct converter runs that bypass the seed: three accepted programs and 32
 refusals in both baseline targets, plus a seeded-mode text refusal in both seeded targets; 16
 controls: valid compiled emitter mutants, emitted-storage and length mutants and library callers),
 `tools/test.sh` (runs it), the seeded suites, `evidence/text-native/` and the parent qualification
