@@ -170,10 +170,20 @@ REF = [  # (name, source, seed/wrapper code, direct converter code)
     ('global-literal-put', b'global g uchar 4\nfn main to int\nput g 4 1\nret 0\nend\n', 21, 21),
     ('dup-global-fn', b'global f uchar 4\nfn f to int\nret 0\nend\n', 10, 10),
     ('local-literal-put', b'fn main to int\na = new uchar 4 0\nput a 4 1\nret 0\nend\n', 21, 21),
+    # Seed keyword table and parameter-name rules (found while closing F1-F4).
+    ('kw-global', b'global if uchar 4\n', 16, 16), ('kw-text', b'text ret "a"\n', 16, 16),
+    ('kw-fn', b'fn while to int\nret 0\nend\n', 16, 16), ('kw-param', b'fn f own ulong to ulong\nret own\nend\n', 16, 16),
+    ('param-long', b'fn f abcdefghi ulong to ulong\nret abcdefghi\nend\n', 13, 13),
+    ('param-dup', b'fn f a ulong a ulong to ulong\nret a\nend\n', 10, 10),
+    ('param-global', b'global g uchar 4\nfn f g ulong to ulong\nret g\nend\n', 10, 10),
+    ('param-self', b'fn f f ulong to ulong\nret f\nend\n', 10, 10),
 ]
 for name, body, code, dcode in REF:
     src = body if b'fn main' in body or name.startswith('eof') else body + b'fn main to int\nret 0\nend\n'
     case('refuse-' + name, src, refuse=code if code else 'seed', direct=dcode if dcode else 'nonzero')
+# Near misses the seed accepts: keyword prefixes/suffixes, a parameter named like a global declared below.
+case('accept-near-keyword', b'global ifx uchar 4\ntext owns "b"\nfn gets a ulong to ulong\nret add a ulong len owns\nend\nfn main to int\nput ifx 0 2\nret int gets ulong get ifx 0\nend\n')
+case('accept-param-later-global', b'fn f g ulong to ulong\nret g\nend\nglobal g uchar 4\nfn main to int\nput g 0 1\nret int f 7\nend\n')
 
 FZ = b'text xa "A\\t\\"\\\\\x00\xff"\ntext xb ""\nnote x"\nfn main to int\nw = write 1 xa 1 4\nret int len xa\nend\n'
 for i in range(len(FZ)):

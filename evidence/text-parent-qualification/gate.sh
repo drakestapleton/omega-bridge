@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # L555 parent qualification runner (bay 2, t_93b414c3 run 343). Run under a queen CPU pool flock.
-# Work clone: probe + 13 emitter mutants + seeded suites + cabi gate + seeded_next.
+# Work clone: probe + 15 emitter mutants + seeded suites + cabi gate + seeded_next + emitter delta.
 # Clean clone of the same commit (no untracked files): bootstrap, build, tools/test.sh.
 # Usage: gate.sh HEAD_SHA EVIDENCE_DIR (HEAD_SHA must be the work clone's HEAD with no tracked changes).
 set -uo pipefail
@@ -58,7 +58,9 @@ M = [('pool-bound-off-by-one', 'u = get textuse 0\nif ge u 32768\nfail 14', 'u =
      ('trailing-token-ignored', 'if and ne get tk 0 3 ne get tk 0 0\nfail 16\nend\nend\n\nfn namescan', 'if and ne get tk 0 3 eq get tk 0 99\nfail 16\nend\nend\n\nfn namescan'),
      ('fn-global-dup-unchecked', 'if ne glob_of 99\nfail 10\nend\nend\nif eq rec 1', 'if eq glob_of 4242\nfail 10\nend\nend\nif eq rec 1'),
      ('empty-index-sentinel', 'always sized.\nif and eq get nk i 1 or ge a 32 ne alen a 0', 'always sized.\nif and eq get nk i 1 ne alen a 0'),
-     ('put-index-unchecked', 'put as for get.\nif and eq get nk i 1 or ge a 32 ne alen a 0', 'put as for get.\nif and eq get nk i 1 eq a 999')]
+     ('put-index-unchecked', 'put as for get.\nif and eq get nk i 1 or ge a 32 ne alen a 0', 'put as for get.\nif and eq get nk i 1 eq a 999'),
+     ('seed-keywords-ignored', 'if eq m 1\nret 1\nend\nend\nend\ni = add i 1', 'if eq m 9\nret 1\nend\nend\nend\ni = add i 1'),
+     ('param-dup-unchecked', 'if or eq param_dup ix 1 ne glob_of 99', 'if or eq param_dup ix 9 ne glob_of 99')]
 for name, old, new in M:
     assert t.count(old) == 1, name
     s = t.replace(old, new); assert s != t
