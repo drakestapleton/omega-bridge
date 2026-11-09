@@ -1,14 +1,14 @@
 {
- "head": "0661eb6c3db3c35bfbc8be9a83f23b920c418d42",
- "toc_sha256": "76fb3828cc0b4e5070f1cf9acc5e6a28ce5b8d29f66dff398718912d1a209c8a",
- "bridge_sha256": "3b2756f58f9cf74d8a1590f3f78a7ddd76349b47271de1b9bffc39c052676a2f",
+ "head": "ff9877bcf54dd625dbd2b853f5b7b4be30ac94e1",
+ "toc_sha256": "1ae9b9bcb6ed26650997b191b1eff0bff2accb1feaa7edb5b1cd3de6dc3156af",
+ "bridge_sha256": "287e94f71ddd411f65118b17b6ebcada14eb6ee0f9b42894bc22226f217a0f7f",
  "seed_sha256": "191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9",
  "oracle_sha256": {
   "baseline.json": "7a1520980e09f81c0793d59a0f435af7143501b0889d469efd3353c10297142d",
   "extended-native-oracle.json": "38221557cb0c1b818335113648ae4bde909273488596cadc1c6d1c1eb933c420"
  },
- "cases": 1165,
- "passed": 1165,
+ "cases": 1177,
+ "passed": 1177,
  "library": {
   "fails": [],
   "python": {
@@ -77,7 +77,7 @@
   "random": 60,
   "pool": 4,
   "table": 3,
-  "refuse": 30,
+  "refuse": 40,
   "fuzz": 693,
   "prefix": 93
  },
@@ -10816,6 +10816,188 @@
    "P_convert": 21,
    "direct_C": 21,
    "direct_P": 21,
+   "ok": true
+  },
+  {
+   "name": "refuse-kw-global",
+   "source_sha256": "e17fe76280033c69b5bd4358149bc965db1ec800626cc763481f66b658363d1c",
+   "fails": [],
+   "native_compile": 16,
+   "native": null,
+   "C_convert": 16,
+   "P_convert": 16,
+   "direct_C": 16,
+   "direct_P": 16,
+   "ok": true
+  },
+  {
+   "name": "refuse-kw-text",
+   "source_sha256": "368da6c0be9fa82a7d202f24473021216d3705a12afa4d1e5bdef611291e3408",
+   "fails": [],
+   "native_compile": 16,
+   "native": null,
+   "C_convert": 16,
+   "P_convert": 16,
+   "direct_C": 16,
+   "direct_P": 16,
+   "ok": true
+  },
+  {
+   "name": "refuse-kw-fn",
+   "source_sha256": "6c7bbfd8db1717c3d060f1951e699a5a7e741632ec36e76d97e5d6dc4952c65a",
+   "fails": [],
+   "native_compile": 16,
+   "native": null,
+   "C_convert": 16,
+   "P_convert": 16,
+   "direct_C": 16,
+   "direct_P": 16,
+   "ok": true
+  },
+  {
+   "name": "refuse-kw-param",
+   "source_sha256": "a1d274d40a06d7c129c4087a0dafcf106b9ec47edb1addd31ae4d6da89cf1517",
+   "fails": [],
+   "native_compile": 16,
+   "native": null,
+   "C_convert": 16,
+   "P_convert": 16,
+   "direct_C": 16,
+   "direct_P": 16,
+   "ok": true
+  },
+  {
+   "name": "refuse-param-long",
+   "source_sha256": "412e3817a1ee68eccce710eb078ebbb7aecaf96aa643e77409064b39ff98c4c1",
+   "fails": [],
+   "native_compile": 13,
+   "native": null,
+   "C_convert": 13,
+   "P_convert": 13,
+   "direct_C": 13,
+   "direct_P": 13,
+   "ok": true
+  },
+  {
+   "name": "refuse-param-dup",
+   "source_sha256": "b596ce71d5f852960a4edbfbb75ce3f0449e20f9b462fe3d137d432f8a4e7e1e",
+   "fails": [],
+   "native_compile": 10,
+   "native": null,
+   "C_convert": 10,
+   "P_convert": 10,
+   "direct_C": 10,
+   "direct_P": 10,
+   "ok": true
+  },
+  {
+   "name": "refuse-param-global",
+   "source_sha256": "f0910c5461a191a97b0e1e25b90fc5346fa25e59193831932fe66d86fa56af75",
+   "fails": [],
+   "native_compile": 10,
+   "native": null,
+   "C_convert": 10,
+   "P_convert": 10,
+   "direct_C": 10,
+   "direct_P": 10,
+   "ok": true
+  },
+  {
+   "name": "refuse-param-self",
+   "source_sha256": "eb8567768417400826b7980747fb0ab9362c0177f1f846b2505fcdd7fdb02021",
+   "fails": [],
+   "native_compile": 10,
+   "native": null,
+   "C_convert": 10,
+   "P_convert": 10,
+   "direct_C": 10,
+   "direct_P": 10,
+   "ok": true
+  },
+  {
+   "name": "refuse-param-later-fn",
+   "source_sha256": "cfd4469e689f8ccdc89a3616fc3066e7e343ef5cb05535efe3238a4c1b730a88",
+   "fails": [],
+   "native_compile": 10,
+   "native": null,
+   "C_convert": 10,
+   "P_convert": 10,
+   "direct_C": 10,
+   "direct_P": 10,
+   "ok": true
+  },
+  {
+   "name": "refuse-kw-local",
+   "source_sha256": "1dc0984d5fd8b1f1d8b6e07178974d6ed274e5edaafd83036fa0a7e1951d5813",
+   "fails": [],
+   "native_compile": 9,
+   "native": null,
+   "C_convert": 9,
+   "P_convert": 9,
+   "direct_C": 16,
+   "direct_P": 16,
+   "ok": true
+  },
+  {
+   "name": "accept-near-keyword",
+   "source_sha256": "51bed0589df07ff9ddadf40795132e702eb44b145a6996a0bea231ff85438b88",
+   "fails": [],
+   "native_compile": 0,
+   "native": [
+    3,
+    "",
+    ""
+   ],
+   "C_convert": 0,
+   "C_sha256": "0555bf20d486cbb0dd29c0a6d398f2f4918dff61a0c9605e42a1645eb983b3f0",
+   "C_san": [
+    3,
+    "",
+    ""
+   ],
+   "C_o2": [
+    3,
+    "",
+    ""
+   ],
+   "P_convert": 0,
+   "P_sha256": "a2e5b9769bca55706b869acfdcaa974fbee42afebb1b8ff67d9127d5582f998b",
+   "P_san": [
+    3,
+    "",
+    ""
+   ],
+   "ok": true
+  },
+  {
+   "name": "accept-param-later-global",
+   "source_sha256": "e7859bd05b94da763279e43b3d1802b0879a08672a9aedfc0d40208bb904c5e4",
+   "fails": [],
+   "native_compile": 0,
+   "native": [
+    7,
+    "",
+    ""
+   ],
+   "C_convert": 0,
+   "C_sha256": "623d84e619c76a1a920c1223759af2766715856cfc12ddf6a36432ac98b8e892",
+   "C_san": [
+    7,
+    "",
+    ""
+   ],
+   "C_o2": [
+    7,
+    "",
+    ""
+   ],
+   "P_convert": 0,
+   "P_sha256": "3f7fd731e13f6174387cb6393fbbd69b870a9d6fcf92a1d71bdfcdf1ee765daf",
+   "P_san": [
+    7,
+    "",
+    ""
+   ],
    "ok": true
   },
   {

@@ -4,7 +4,7 @@ test_guest_selection (__main__.ModeLabelTests.test_guest_selection) ... ok
 test_native_labels (__main__.ModeLabelTests.test_native_labels) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.004s
+Ran 4 tests in 0.003s
 
 OK
 PASS bytecopy
@@ -183,5 +183,5 @@ PASS detected python order_calls native_exit 1 mutant_exit 105
 PASS deterministic nonempty output
 control cases=7 failures=0 RC=0
 robustness cases=225 target_accepts=6 target_refusals=444 failures=0 RC=0
-text cases=380 target_checks=760 passed=760 direct=50 direct_passed=50 controls=16 caught=16 RC=0
+text cases=380 target_checks=760 passed=760 direct=85 direct_passed=85 controls=16 caught=16 RC=0
 ALL SUITES RC=0

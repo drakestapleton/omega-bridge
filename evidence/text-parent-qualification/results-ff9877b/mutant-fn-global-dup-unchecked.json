@@ -1,7 +1,7 @@
 {
  "mutant": "fn-global-dup-unchecked",
- "emitter_sha256": "1bf740b01d5ccb01dfc25f2419be30ba1d8590f637686226bd93f499b44b42b4",
- "cases": 379,
+ "emitter_sha256": "16973a528da81108d779d986d414a85e32491453c29ed6b48e9892dc161d07eb",
+ "cases": 391,
  "failed": 2,
  "first_failures": [
   [

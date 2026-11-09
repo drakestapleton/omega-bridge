@@ -1,7 +1,7 @@
 {
  "mutant": "c-storage-writable",
- "emitter_sha256": "b0800448a78d51631234fd0153da06b6a5f91978292a59f058ac1f41ec6671b5",
- "cases": 379,
+ "emitter_sha256": "353693c070d6356f73ef07777191a9653f1f0e6daefe1f60d1fc0b8b0cbd65ed",
+ "cases": 391,
  "failed": 0,
  "first_failures": [],
  "library_fails": [

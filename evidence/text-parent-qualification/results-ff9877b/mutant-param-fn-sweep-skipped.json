@@ -1,0 +1,23 @@
+{
+ "mutant": "param-fn-sweep-skipped",
+ "emitter_sha256": "30583c9d63327e4fef332098a4dcfb2c616a308897d02b432a32c45d11a31514",
+ "cases": 391,
+ "failed": 2,
+ "first_failures": [
+  [
+   "refuse-param-self",
+   [
+    "direct C rc 4 stdout=0 want 10",
+    "direct P rc 4 stdout=0 want 10"
+   ]
+  ],
+  [
+   "refuse-param-later-fn",
+   [
+    "direct C rc 7 stdout=0 want 10",
+    "direct P rc 7 stdout=0 want 10"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

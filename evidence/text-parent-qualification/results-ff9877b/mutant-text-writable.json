@@ -1,7 +1,7 @@
 {
  "mutant": "text-writable",
- "emitter_sha256": "a6e9dcfdc713426a20efff97b2653ba394c247c9be2f0ffdaa27c18c235c7c5e",
- "cases": 379,
+ "emitter_sha256": "b0c319f11afad05a0def02831abfeca9507e35f0f5fc330923111b7ed592d245",
+ "cases": 391,
  "failed": 3,
  "first_failures": [
   [

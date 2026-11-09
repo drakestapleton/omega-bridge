@@ -1,0 +1,44 @@
+{
+ "mutant": "seed-keywords-ignored",
+ "emitter_sha256": "e5bdb0d8b4ab8f777feea6e54079657dab9c08193d28497d01b58d964eec1546",
+ "cases": 391,
+ "failed": 5,
+ "first_failures": [
+  [
+   "refuse-kw-global",
+   [
+    "direct C rc 0 stdout=3869 want 16",
+    "direct P rc 0 stdout=2614 want 16"
+   ]
+  ],
+  [
+   "refuse-kw-text",
+   [
+    "direct C rc 0 stdout=3897 want 16",
+    "direct P rc 0 stdout=2614 want 16"
+   ]
+  ],
+  [
+   "refuse-kw-fn",
+   [
+    "direct C rc 0 stdout=3920 want 16",
+    "direct P rc 0 stdout=2637 want 16"
+   ]
+  ],
+  [
+   "refuse-kw-param",
+   [
+    "direct C rc 0 stdout=3932 want 16",
+    "direct P rc 0 stdout=2640 want 16"
+   ]
+  ],
+  [
+   "refuse-kw-local",
+   [
+    "direct C rc 0 stdout=3851 want 16",
+    "direct P rc 0 stdout=2600 want 16"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

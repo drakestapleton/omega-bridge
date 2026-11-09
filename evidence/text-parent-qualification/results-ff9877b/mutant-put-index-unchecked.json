@@ -1,7 +1,7 @@
 {
  "mutant": "put-index-unchecked",
- "emitter_sha256": "4f25411949a2b045d2a70549486b6fe90eb4da05f79c78f245f21d6bcba5272e",
- "cases": 379,
+ "emitter_sha256": "8276142cb3dec5224da30efb550e9a3c2bdbbfd4e5041e7b8ed137938b0b6750",
+ "cases": 391,
  "failed": 2,
  "first_failures": [
   [

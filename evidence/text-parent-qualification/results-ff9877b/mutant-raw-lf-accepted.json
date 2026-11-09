@@ -1,7 +1,7 @@
 {
  "mutant": "raw-lf-accepted",
- "emitter_sha256": "9d64107148a572013fdd48c5e24ca840be9d1e9c10c8b270f1e08dcec253f6d4",
- "cases": 379,
+ "emitter_sha256": "9a479f3886c1cbb8e8f3deee4336dfc82788b8cae8a8f2b23cb9d58eb651f47c",
+ "cases": 391,
  "failed": 1,
  "first_failures": [
   [

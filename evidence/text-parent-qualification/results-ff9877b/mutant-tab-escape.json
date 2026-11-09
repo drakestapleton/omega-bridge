@@ -1,7 +1,7 @@
 {
  "mutant": "tab-escape",
- "emitter_sha256": "47d01a70f63aaf6f633fe1c436790e6e488669bab470601ece8805df1859f7bc",
- "cases": 379,
+ "emitter_sha256": "95a0e6be3c71b02ed19072b7bc9d76a9673bd721ef658a93e8f908f64120a8ed",
+ "cases": 391,
  "failed": 5,
  "first_failures": [
   [

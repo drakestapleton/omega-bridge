@@ -1,18 +1,18 @@
 {
- "mutant": "pool-bound-off-by-one",
- "emitter_sha256": "63269b80a6d2ab1880dfb8dc430a3e506263c4dd60bd20b9d5d32bbd18a9efaf",
- "cases": 379,
+ "mutant": "table-bound-9",
+ "emitter_sha256": "9523707221161654af0ccf26b3519d07904501b7c31689847f5a09a9fd98896d",
+ "cases": 391,
  "failed": 2,
  "first_failures": [
   [
-   "pool-32769-over-8",
+   "table-8-texts-plus-global",
    [
     "C refusal 103 stdout=0 want 14",
     "P refusal 103 stdout=0 want 14"
    ]
   ],
   [
-   "pool-32768-then-one",
+   "nine-texts",
    [
     "C refusal 103 stdout=0 want 14",
     "P refusal 103 stdout=0 want 14"

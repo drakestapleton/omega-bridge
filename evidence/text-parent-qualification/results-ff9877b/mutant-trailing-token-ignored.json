@@ -1,7 +1,7 @@
 {
  "mutant": "trailing-token-ignored",
- "emitter_sha256": "ee3129a7cb9e76d2dcc0e6beb213306cc4c17aa5398a046e47532f76aad605a2",
- "cases": 379,
+ "emitter_sha256": "3a4c7c59ff3593838600c5d324cb0f3fe5e0a7be2cdb30f242a6447e8c5d661d",
+ "cases": 391,
  "failed": 2,
  "first_failures": [
   [

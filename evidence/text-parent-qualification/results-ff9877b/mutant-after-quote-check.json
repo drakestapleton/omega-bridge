@@ -1,7 +1,7 @@
 {
  "mutant": "after-quote-check",
- "emitter_sha256": "d72af4478cafdf652e7f61bf431b4d23820887164616a58029f4b4f2bd7c8601",
- "cases": 379,
+ "emitter_sha256": "9404fe3444599573c3cafb446df89f7bdea5fdff4dc11fa650e6bb4a0c3d7b5e",
+ "cases": 391,
  "failed": 2,
  "first_failures": [
   [

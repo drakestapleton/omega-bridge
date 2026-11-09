@@ -1,0 +1,16 @@
+{
+ "mutant": "param-dup-unchecked",
+ "emitter_sha256": "434d940f26087ea641b0d9ec8569e895e4def9e5be9edcb4a2e46dd2c7c33a51",
+ "cases": 391,
+ "failed": 1,
+ "first_failures": [
+  [
+   "refuse-param-dup",
+   [
+    "direct C rc 0 stdout=3958 want 10",
+    "direct P rc 0 stdout=2644 want 10"
+   ]
+  ]
+ ],
+ "library_fails": []
+}

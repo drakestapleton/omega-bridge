@@ -1,7 +1,7 @@
 {
  "mutant": "note-tokenized",
- "emitter_sha256": "b8eae884d1f960e05dedc549351c5174039ccb0abfee6493b3d533ec370da1ab",
- "cases": 379,
+ "emitter_sha256": "8d73bd98725b0c9d7d4a8d451b30101cc16b63656d038985ea4728e09ebdf05c",
+ "cases": 391,
  "failed": 22,
  "first_failures": [
   [
