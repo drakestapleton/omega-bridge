@@ -38,7 +38,7 @@ refuse a text line with error 24 before reading its bytes. Only `src/toc.om` imp
    only for locals.
 
 Verification: `python3 tests/text.py` (native/C/Python byte and status agreement for 380 sources,
-two targets each; 46 direct converter runs that bypass the seed: one accepted program and 21
+two targets each; 50 direct converter runs that bypass the seed: one accepted program and 23
 refusals in both baseline targets, plus a seeded-mode text refusal in both seeded targets; 16
 controls: valid compiled emitter mutants, emitted-storage and length mutants and library callers),
 `tools/test.sh` (runs it), the seeded suites, `evidence/text-native/` and the parent qualification

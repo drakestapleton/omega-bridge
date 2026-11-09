@@ -188,7 +188,9 @@ for name, src, want in [('clean', b'text t "ab"\n' + MAIN, 0), ('raw-lf', b'text
                         ('global-trailing-token', b'global g uchar 4 junk\n' + MAIN, 16),
                         ('empty-text-literal-index', b'text e ""\nfn main to int\nret int get e 0\nend\n', 21),
                         ('text-literal-index', b'text t "ab"\nfn main to int\nret int get t 2\nend\n', 21),
-                        ('global-literal-put', b'global g uchar 4\nfn main to int\nput g 4 1\nret 0\nend\n', 21)]:
+                        ('global-literal-put', b'global g uchar 4\nfn main to int\nput g 4 1\nret 0\nend\n', 21),
+                        ('global-then-fn', b'global f uchar 4\nfn f to int\nret 0\nend\n' + MAIN, 10),
+                        ('local-literal-put', b'fn main to int\na = new uchar 4 0\nput a 4 1\nret 0\nend\n', 21)]:
     for mode in (b'C', b'P'):
         r = run(['build/bridge'], mode + src)
         direct.append(dict(name=name, mode=mode.decode(), want=want, status=r.returncode, ok=r.returncode == want and bool(r.stdout) == (want == 0)))
