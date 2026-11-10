@@ -1,0 +1,1 @@
+tools/native: refused tests/native/v2/om3/fnmap.om: outside the native call subset, or a name the binding cannot carry (docs/NATIVE-ABI.md); nothing installed

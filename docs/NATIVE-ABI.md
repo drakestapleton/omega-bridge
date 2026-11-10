@@ -870,10 +870,9 @@ memory passed as edit. Function-mode stack exhaustion faults as in v1. Loops in 
 run at most 1,000,000 passes (trap 4 beyond); a unit over a longer view must loop in parts (`part`).
 
 **Host words** (`tools/native --host`; omega-mv#1008/#1040 and the stacked
-context-format compiler `feat/om2-devctl-aien-abi1` @
-`dbedb2cac6afe33d4e8958ce6f44292b8d0468c4` (omega-mv #1047,
-retained by tag `bridge74-device-omc-dbedb2ca`; `fn hostval` in `seed/omc/omc.om`).
-The context compiler sha256 is `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195`.
+context-format compiler at omega-mv `a0d12c250` (includes #1047;
+`fn hostval` in `seed/omc/omc.om`).
+The context compiler sha256 is `6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8`.
 It admits the nine file/identity words `fclose fopen fstat stat getuid geteuid getgid
 getegid lstat`, the clocks `monons sleepns realns`, and the device words `devctl
 mapnew mapdrop mapread mapwrite devcall uvmctl mapaddr mapget mapset maphold mapbind`.
@@ -1012,7 +1011,7 @@ Its x86 hosted compiler fingerprint is
 `c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e`,
 from omega-mv `c6c30fe3`, a new seeded superset of #1047's exact ABI1
 allowlist and #1046's hosted-x86 lowerers. The frozen #1046/#68 pair is not
-modified. AArch64 remains on `b8f8f137...`; pure x86 remains on `be8c5130...`.
+modified. AArch64 now pins `6d1b1cf5...`; pure x86 remains on `be8c5130...`.
 The draft compiler and bridge contracts require Drake's approval before merge.
 
 The words lower through the existing x86 compiler's program-mode emitters:
@@ -1104,7 +1103,7 @@ building or replacing its output directory:
 |---|---|---|
 | ABI and loop hoisting (`OMEGA_NATIVE_OMC2`) | `hoist/865-main` @ `7286d61d23c2b92ef6606c6b66072335e6a09813`, retained by `bridge74-hoist-omc-7286d61d` (#865 port onto main `9920aab1`) | `078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7` |
 | Function-mode host subset (`OMEGA_NATIVE_HOST_OMC2`) | `feat/om2-fn-host-words` @ `2992a68b7a3bc1fa8b322924c3b3e786bebc9ee4`, retained by `bridge74-host-omc-2992a68b` (#1008; feature introduced by `dbc72448`) | `c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911` |
-| Device and single-edit phases (`OMEGA_NATIVE_DEVICE_OMC2`) | `feat/om2-devctl-aien-abi1` @ `dbedb2cac6afe33d4e8958ce6f44292b8d0468c4` (#1047), retained by `bridge74-device-omc-dbedb2ca`; source supplied with `OMEGA_NATIVE_OMC2_SOURCE` for mutant rebuilding | `b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195` |
+| Device and single-edit phases (`OMEGA_NATIVE_DEVICE_OMC2`) | `a0d12c250` (includes #1047); source supplied with `OMEGA_NATIVE_OMC2_SOURCE` for mutant rebuilding | `6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8` |
 
 Rebuild each compiler from its own checkout, on AArch64 Linux. The script grows seed0, hex1, asm2,
 and om4, then requires om4-built, self-built, and second-self-built compilers to match:

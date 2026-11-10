@@ -1,0 +1,6 @@
+b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195  /home/drakestapleton/work/L1041/b/dbedb2ca/seed/out/omc
+6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8  /home/drakestapleton/work/hive/ham/NgLeftovers/ab/wt-A/seed/out/omc
+NEW fnmap --host rc=0
+OLD fnmap --host rc=110 (want 110)
+0
+run.sh with old device compiler rc=1: FAIL device OM-2 compiler sha256 b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195, pinned 6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8

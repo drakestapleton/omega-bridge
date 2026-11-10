@@ -116,7 +116,7 @@ Each command below lists every environment variable it reads; the values CI uses
 compiler (the `X86_PIN` line, `be8c5130…`), and `SOMC` is the
 seeded compiler for `tests/seeded*.py` and `tests/freest.py` (omega-mv `e5b32567`, `2c824805…`).
 The three native-v2 compiler roles are digest-checked. `DEVICE_OMC2` is the context-format
-compiler (`b8f8f137…`); `DEVICE_SOURCE` is its `seed/omc/omc.om`, checked by rebuilding the fingerprint.
+compiler (`6d1b1cf5…`); `DEVICE_SOURCE` is its `seed/omc/omc.om`, checked by rebuilding the fingerprint.
 Exact pins and seed-only rebuilds: [AArch64 qualification](docs/NATIVE-ABI.md#aarch64-qualification).
 On the shared Spark, run every command below inside
 `bwrap --dev-bind / / --dev /dev --proc /proc -- taskset -c 10-14 nice -n 10`.
