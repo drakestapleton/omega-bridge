@@ -1,0 +1,2 @@
+cleanup-negctl: tests/native/v2/dev/cleanup.c:22: main: Assertion `omega2_ctx_attach(c, &out, h, -1) == 3 && out == 99' failed.
+Aborted (core dumped)

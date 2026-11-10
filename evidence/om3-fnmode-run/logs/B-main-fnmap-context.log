@@ -1,0 +1,3 @@
+PASS context capacity4098, exhaustion, reuse, cross-context and live-destroy controls
+PASS owned fixed bind, foreign/data-map refusal, failed-bind retirement and cleanup controls
+NATIVE-CONTEXT PASS capacity4098, owned fixed bind, retirement, context ownership and concurrent contexts

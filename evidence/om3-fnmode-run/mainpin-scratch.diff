@@ -1,0 +1,26 @@
+diff --git a/src/native.om b/src/native.om
+index 9606306..a2624af 100644
+--- a/src/native.om
++++ b/src/native.om
+@@ -39,7 +39,7 @@ global fok ulong 1
+ global hm uchar 84
+ global mdev ulong 1
+ global munit ulong 1
+-text mappin "b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195"
++text mappin "6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8"
+ text xmappin "c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e"
+ text ctxparts "ctx_~(omega_native_context *context, uint64_t *result~    if (ombr2_overlap(sp, ns))\n        return OMEGA_BAD_ARG;\n    return ombr2_run(context, ombr2_entry_~#ifndef OMEGA_NATIVE_CONTEXT_DECL\n#define OMEGA_NATIVE_CONTEXT_DECL\n#define OMEGA_CONTEXT_BUSY 36u\ntypedef struct omega_native_context omega_native_context;\nuint32_t omega_native_context_create(uint64_t capacity, omega_native_context **out);\nuint32_t omega_native_context_destroy(omega_native_context *context);\n#endif\n"
+ text hname "host"
+diff --git a/tests/native/v2/run.sh b/tests/native/v2/run.sh
+index 201e524..4e3f461 100755
+--- a/tests/native/v2/run.sh
++++ b/tests/native/v2/run.sh
+@@ -16,7 +16,7 @@ HOST_OMC2=${OMEGA_NATIVE_HOST_OMC2:?set OMEGA_NATIVE_HOST_OMC2 to omega-mv #1008
+ OMC2_PIN=078200466af2dc0452da7793b186d91bc9539f0cf5fafa15bcdb2a48e3bedef7
+ HOST_OMC2_PIN=c000ec029fb85847084a82e345cb7b384cc678a735ed37e9fcbc0f557534b911
+ DEVICE_OMC2=${OMEGA_NATIVE_DEVICE_OMC2:?set OMEGA_NATIVE_DEVICE_OMC2 to the context-format device compiler}
+-DEVICE_OMC2_PIN=b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195
++DEVICE_OMC2_PIN=6d1b1cf5a44803389a831b67f750ea4cd1c9f53edfde9d6d9241d7352887f1f8
+ export OMEGA_NATIVE_OMC OMEGA_NATIVE_OMC2="$OMC2"
+ got=$(sha256sum < "$OMC" | cut -d' ' -f1)
+ [ "$got" = "$PIN" ] || { echo "FAIL omc sha256 $got, pinned $PIN"; exit 1; }

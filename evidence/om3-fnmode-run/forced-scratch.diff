@@ -1,0 +1,13 @@
+diff --git a/src/native.om b/src/native.om
+index 9606306..d0dd4a1 100644
+--- a/src/native.om
++++ b/src/native.om
+@@ -39,7 +39,7 @@ global fok ulong 1
+ global hm uchar 84
+ global mdev ulong 1
+ global munit ulong 1
+-text mappin "b8f8f1371bc0303f8da02db8b754e085d5dd852620c8d8d676c5769c233d9195"
++text mappin "0125b53c594d8855a9b3798c68158cee1cb23ce044b3fa51891ece09166464ac"
+ text xmappin "c5ac9979232afd0d750e1d5088af69692032997136f761e585a25aa9a1cfc87e"
+ text ctxparts "ctx_~(omega_native_context *context, uint64_t *result~    if (ombr2_overlap(sp, ns))\n        return OMEGA_BAD_ARG;\n    return ombr2_run(context, ombr2_entry_~#ifndef OMEGA_NATIVE_CONTEXT_DECL\n#define OMEGA_NATIVE_CONTEXT_DECL\n#define OMEGA_CONTEXT_BUSY 36u\ntypedef struct omega_native_context omega_native_context;\nuint32_t omega_native_context_create(uint64_t capacity, omega_native_context **out);\nuint32_t omega_native_context_destroy(omega_native_context *context);\n#endif\n"
+ text hname "host"

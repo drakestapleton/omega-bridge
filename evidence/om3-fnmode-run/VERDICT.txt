@@ -1,0 +1,11 @@
+OM-3 context ABI, spec/omegese-om3.md section 1 vs. the layout on omega-mv main 6d1b1cf5, executed through the omega-bridge native runner (Om3BridgeRun 2026-11-10)
+YES entry31 is a pointer to a 32-byte header plus 1..4098 32-byte slots: create 0/4099 refused, 4098 live slots, 4099th -24; entry31 and context-capacity mutants killed
+YES handles carry 13 low slot bits: reused slot keeps low13, old handle refused; handle-slot-bits mutant killed
+YES explicit contexts with disjoint generation ranges, calls serialized: cross-context handles refused status 3, two contexts x 256 concurrent cycles pass; context-generation mutant killed
+YES fixed bind replaces only the whole owned PROT_NONE reservation: foreign VA and data-map binds refused status 3, foreign byte unchanged; bind-ownership mutant killed
+YES failed bind with successful cleanup unmaps and retires: -EBADF returned with status 0, handle then stale, mincore ENOMEM; failed-bind-retirement mutant killed
+YES failed cleanup traps 3 with a quarantined owner: bind/read/write refused, mapaddr ok, destroy 36 until drop, drop then destroy ok; quarantine mutants killed; unforced negctl rc 134
+YES the bridge rejects an incompatible mapping-compiler fingerprint: both directions rc 110
+NOT_RUN absent table pointer may fault; program-mode raw128 unchanged (compiler-side, L835 gate)
+DIVERGENCE (bridge pin, not layout): omega-bridge main pins context compiler b8f8f137 (omega-mv dbedb2ca) and refuses main omc 6d1b1cf5 with rc 110. Main lowering for mapbind/mcopy/mmapio is identical to dbedb2ca; mcheck differs only by note lines and mnew only by the vfiomap (229/230) additions. With a two-line repin the full existing gate passes unchanged on main omc. The bridge needs that repin before it can consume main-compiled mapping units.
+Option 2 condition: MET.

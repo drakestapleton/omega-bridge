@@ -1,0 +1,38 @@
+NATIVE-DEVICE PASS pipe/ioctl C differential, memfd doorbell, stale/exhaustion, clocks
+NATIVE-AIEN-IOCTL PASS (five invalid-fd C differentials, exact short/long traps; driver NOT_RUN)
+PASS context capacity4098, exhaustion, reuse, cross-context and live-destroy controls
+PASS owned fixed bind, foreign/data-map refusal, failed-bind retirement and cleanup controls
+NATIVE-CONTEXT PASS capacity4098, owned fixed bind, retirement, context ownership and concurrent contexts
+NATIVE-CONTEXT-RO PASS default and explicit dispatch tables reject writes
+NATIVE-MULTI-UNIT PASS three Omega inputs, one library, shared default/explicit contexts and foreign-handle refusals
+PASS three-unit library no-host refusal110; no library installed
+PASS no-host negative control monons
+PASS no-host negative control realns
+PASS no-host negative control sleepns
+PASS no-host negative control devctl
+PASS no-host negative control mapnew
+PASS no-host negative control mapdrop
+PASS no-host negative control mapread
+PASS no-host negative control mapwrite
+PASS no-host negative control devcall
+PASS no-host negative control uvmctl
+PASS no-host negative control mapaddr
+PASS no-host negative control mapget
+PASS no-host negative control mapset
+PASS no-host negative control maphold
+PASS no-host negative control mapbind
+PASS incompatible mapping-compiler format refused
+PASS context-export namespace collision refused
+PASS entry31 killed rc=-6
+PASS context-generation killed rc=-6
+PASS live-destroy killed rc=-6
+PASS readonly-dispatch killed rc=-6
+PASS bind-ownership killed rc=-6
+PASS context-capacity killed rc=-6
+PASS handle-slot-bits killed rc=-6
+PASS failed-bind-retirement killed rc=-6
+NATIVE-CLEANUP PASS quarantine refuses bind/read/write, busy destroy, retry drop then destroy
+PASS quarantine-bind killed rc=-6
+PASS quarantine-read killed rc=-11
+PASS aien-length mutant killed at short-count assertion rc=42
+NATIVE-DEVICE-QUAL PASS (15 word controls, 2 ABI controls, 5 ioctl controls, 3-unit shared-context fixture, cleanup-failure control, 11 mutants; chip NOT_RUN)
