@@ -1,5 +1,9 @@
 # Omega Bridge
 
+<!-- languages -->
+[English](README.md) · **简体中文**
+<!-- /languages -->
+
 Omega 的兼容性网关。`src/toc.om` 是一个 Omega 程序，它把经过检查、有界的 Omega 子集转换为可执行的 C 和 Python；`src/native.om` 生成绑定，让现有的 C、C++、Python、Rust、Zig 和 Go 代码能够调用编译后的 Omega；`src/gpu_adapter.om` 协商并准入 GPU 产物，不运行任何核函数。采用 Apache-2.0 WITH LLVM-exception 许可。
 
 所有权规则（[ARCH-0042](https://github.com/aien-dev/aien-architecture-mv/pull/342)，已接受（Drake，2026-10-30））：Omega 负责计算，CUDA++ 负责 GPU 执行，Omega Bridge 负责兼容性。
