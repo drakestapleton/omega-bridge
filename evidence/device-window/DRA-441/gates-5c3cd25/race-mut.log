@@ -1,0 +1,22 @@
+FAIL trial=1 exits=1,1,1,1 bits=50
+FAIL trial=2 exits=1,1,1,1 bits=50
+FAIL trial=3 exits=1,1,1,1 bits=50
+FAIL trial=4 exits=1,1,1,1 bits=50
+FAIL trial=5 exits=1,1,1,1 bits=50
+FAIL trial=6 exits=1,1,1,1 bits=50
+FAIL trial=7 exits=1,1,1,1 bits=50
+FAIL trial=8 exits=1,1,1,1 bits=50
+FAIL trial=9 exits=1,1,1,1 bits=50
+FAIL trial=10 exits=1,1,1,1 bits=50
+FAIL trial=11 exits=1,1,1,1 bits=50
+FAIL trial=12 exits=1,1,1,1 bits=50
+FAIL trial=13 exits=1,1,1,1 bits=50
+FAIL trial=14 exits=1,1,1,1 bits=50
+FAIL trial=15 exits=1,1,1,1 bits=50
+FAIL trial=16 exits=1,1,1,1 bits=50
+FAIL trial=17 exits=1,1,1,1 bits=50
+FAIL trial=18 exits=1,1,1,1 bits=50
+FAIL trial=19 exits=1,1,1,1 bits=50
+FAIL trial=20 exits=1,1,1,1 bits=50
+RACE trials=20 one_winner=0 both_proceeded=20 both_refused=0 seq_refused=0 dryrun_exists=20 evidence_ok=20
+RACE FAIL

@@ -1,0 +1,40 @@
+GATE clone rc=0
+head 5c3cd25217eb1794bcc0078eccb9a934da650458
+/home/drakestapleton/workspace/I3-omc/omc: OK
+GATE omc-pin rc=0
+GATE compile-om rc=0
+324d248ce0e3ed0fb01a8abdfc10041f673b8d9ca8f2fb21827e9ad00bba8e71  build/run-device-window
+GATE compile-race rc=0
+GATE mutant-differs rc=0
+GATE compile-mutant rc=0
+GATE hold-line-once rc=0
+GATE compile-mutant-hold rc=0
+GATE sh-syntax rc=0
+GATE compare rc=0
+COMPARE PASS cases=45
+GATE compare-mutant-expect-1 rc=1
+COMPARE FAIL cases=45 differ=1
+GATE compare-mutant-hold-expect-1 rc=1
+DIFF device-parent-termsh=('signalled', True, True) om=('signalled', True, False)
+DIFF device-parent-killsh=('killed', False, False) om=('killed', True, False)
+COMPARE FAIL cases=45 differ=2
+GATE race-om rc=0
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
+GATE race-sh rc=0
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
+GATE race-mutant-expect-1 rc=1
+RACE trials=20 one_winner=0 both_proceeded=20 both_refused=0 seq_refused=0 dryrun_exists=20 evidence_ok=20
+RACE FAIL
+GATE bootstrap rc=0
+GATE repo-test rc=0
+ALL SUITES RC=0
+e6c7b5198e091b5faa0878697ef5c3ce396a9406c94580abeb34918e07a03df9  /tmp/i3g-5c3cd25/bootstrap.log
+2876f712846ad76e4a3b672366046e662b6ae5a814b21a7eaa2540441a4fe196  /tmp/i3g-5c3cd25/compare-mutant-hold.log
+b9967abffa955ffb4c02c782d63bd58db85b5480173996696931af1b778dcf9e  /tmp/i3g-5c3cd25/compare-mutant.log
+0d21fcf241826b54fc54ec408d9212cb700f9db420f51fe8fc7850941977936c  /tmp/i3g-5c3cd25/compare.log
+23f81de3eabfeaf8b06dd6447d3df8990c2912afbfd648d88ffadb7e13f7efc1  /tmp/i3g-5c3cd25/race-mut.log
+b34525355383b60c0cd0cd4c42b459afee231427d2bf3fdfbfcdebb73dab5e98  /tmp/i3g-5c3cd25/race-om.log
+b34525355383b60c0cd0cd4c42b459afee231427d2bf3fdfbfcdebb73dab5e98  /tmp/i3g-5c3cd25/race-sh.log
+daabeadf6cd3de8d1c8e7ab3ffb430599a80203244231a015eb9d108821fbb70  /tmp/i3g-5c3cd25/test.log

@@ -1,0 +1,127 @@
+SAME refuse-no-ledger
+SAME refuse-ledger-needs-id
+SAME refuse-ledger-chars
+SAME refuse-unknown-arg
+SAME refuse-pairs-not-integer
+SAME refuse-pairs-lt-5
+SAME refuse-dry-cvd-unset
+SAME refuse-dry-in-window
+SAME refuse-dry-cvd-nonempty
+SAME refuse-pairs-empty
+SAME refuse-env-pairs-lt-5
+SAME refuse-ledger-empty
+SAME refuse-ledger-space
+SAME pairs-no-value
+SAME dry-home-unset
+SAME dry-pass
+SAME dry-pass-pairs-07
+SAME dry-pass-env-pairs
+SAME dry-pass-last-ledger-wins
+SAME dry-pass-maxpy
+SAME dry-incomplete-maxpy
+SAME dry-incomplete-no-torch
+SAME dry-incomplete-python-missing
+SAME dry-incomplete-cubin-dir
+SAME dry-incomplete-torchlib
+SAME dry-incomplete-cudapp
+SAME dry-incomplete-torchlib-removed
+SAME device-pass
+SAME dry-exists
+DIFF device-exists
+  rc sh=2
+  rc om=0
+  stdout sh=''
+  stdout om='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D1: all 10 rows rc=0\nclosed FAKEWID-D1\n'
+  stderr sh='REFUSE: <T>/evidence/device-window/D1 exists; evidence is never overwritten, use a new --ledger id\n'
+  stderr om=''
+  file ./04-conformance-device.log
+   sh='0o664\nconformance row 1\n'
+   om='0o664\nconformance row 7\n'
+  file ./04-conformance-device.out.sha256
+   sh='0o664\nc64b586f21ef93df3bba26f1fb0cedae7107625b4342294664b78fc0ff33ae3d  max-gpu-row1.bin\nb9802a2b4507cd34cf860ae2afd103c49ffef0acaacbf89e570d092e70d995c0  omega-gpu-row1.json\n'
+   om='0o664\nc64b586f21ef93df3bba26f1fb0cedae7107625b4342294664b78fc0ff33ae3d  max-gpu-row1.bin\n183483d614f8b6b14fb1c51cf69e91930d377bbe72007c1d0903418b97c947ae  max-gpu-row7.bin\nb9802a2b4507cd34cf860ae2afd103c49ffef0acaacbf89e570d092e70d995c0  omega-gpu-row1.json\n0843ac8fca98066a049d772711b790e4d8465783ed934feb05ca0b3f8407a70c  omega-gpu-row7.json\n'
+  file ./05-pair1-conformance-device.log
+   sh='0o664\nconformance row 2\n'
+   om='0o664\nconformance row 8\n'
+  file ./05-pair1-conformance-device.out.sha256
+   sh='0o664\nccc02da62248fe45a22e5f94ba24f253e99f3178e298a5b50707711e00f3babc  max-gpu-row2.bin\nbca09f4a757d5571c7d9f3341d4301f3c391c090826acc1a3013c6bcb7c01722  omega-gpu-row2.json\n'
+   om='0o664\nccc02da62248fe45a22e5f94ba24f253e99f3178e298a5b50707711e00f3babc  max-gpu-row2.bin\n1b4c23e56773182cf67c28343b5e06ab6125c7c0d32524614cef00ccba83deef  max-gpu-row8.bin\nbca09f4a757d5571c7d9f3341d4301f3c391c090826acc1a3013c6bcb7c01722  omega-gpu-row2.json\nb0262ce4bb44e99815127271999826956819f5f2783344d6f54d65110f211045  omega-gpu-row8.json\n'
+  file ./06-pair2-conformance-device.log
+   sh='0o664\nconformance row 3\n'
+   om='0o664\nconformance row 9\n'
+  file ./06-pair2-conformance-device.out.sha256
+   sh='0o664\n815f55c6659a375c7d48a19d5a84ebb09023f4ec7fea0eb77021d054c437e03f  max-gpu-row3.bin\ndfe196a8be052054bf9f299c24f5d48c3981aa928abb4b32a4a8e3f79d769f29  omega-gpu-row3.json\n'
+   om='0o664\n815f55c6659a375c7d48a19d5a84ebb09023f4ec7fea0eb77021d054c437e03f  max-gpu-row3.bin\n3e8a816eee0be78096f5822a85d6933192e048bc438ffea41a58f5a342bcd92d  max-gpu-row9.bin\ndfe196a8be052054bf9f299c24f5d48c3981aa928abb4b32a4a8e3f79d769f29  omega-gpu-row3.json\n46e1ef3d35a1ec2be0354985076b9580419fb7fe6213bfb36a9e964ebea877ff  omega-gpu-row9.json\n'
+  file ./07-pair3-conformance-device.log
+   sh='0o664\nconformance row 4\n'
+   om='0o664\nconformance row 10\n'
+  file ./07-pair3-conformance-device.out.sha256
+   sh='0o664\n927f5022424e6fdebdb9f61286775a4269c24182da082cad39b05ffb9262898a  max-gpu-row4.bin\n8644dfba95291948068d035f66096bbeef5008355c326dd1758a7f604a1ea86c  omega-gpu-row4.json\n'
+   om='0o664\n22cb31d9b34a2fdee410d506178a5d70864d2422652e147a400f9886ae565891  max-gpu-row10.bin\n927f5022424e6fdebdb9f61286775a4269c24182da082cad39b05ffb9262898a  max-gpu-row4.bin\nf34f65aecddb27e991d9c4d97eac975ed37633bd184ae8dfd3cf717b02e336c3  omega-gpu-row10.json\n8644dfba95291948068d035f66096bbeef5008355c326dd1758a7f604a1ea86c  omega-gpu-row4.json\n'
+  file ./08-pair4-conformance-device.log
+   sh='0o664\nconformance row 5\n'
+   om='0o664\nconformance row 11\n'
+  file ./08-pair4-conformance-device.out.sha256
+   sh='0o664\n5156e8bcb0bb24862330b36a81b1de58b4b7a5219d5cf47acae98472340bcf88  max-gpu-row5.bin\n388f58e61ce4a6970899b5c8e66c3f90d638e51975a3bec0fb75f993488080c9  omega-gpu-row5.json\n'
+   om='0o664\n0a3f143f4565f0688153c397164a9aa4c90d230290f60cc1d5eee76e0fbe1e44  max-gpu-row11.bin\n5156e8bcb0bb24862330b36a81b1de58b4b7a5219d5cf47acae98472340bcf88  max-gpu-row5.bin\n4dc511e62ef3a21000e3e4a6cd847b941e3d6615e9a47605e6cc0260611ca42d  omega-gpu-row11.json\n388f58e61ce4a6970899b5c8e66c3f90d638e51975a3bec0fb75f993488080c9  omega-gpu-row5.json\n'
+  file ./09-pair5-conformance-device.log
+   sh='0o664\nconformance row 6\n'
+   om='0o664\nconformance row 12\n'
+  file ./09-pair5-conformance-device.out.sha256
+   sh='0o664\n5c37de1ac2f80765cb916431a76b736458753d88b4a7c9da6073354b31edc025  max-gpu-row6.bin\nd02b42a7c7053da3fae30869d068e8c1488deaa81ef048faac6ac291c0e8e3f1  omega-gpu-row6.json\n'
+   om='0o664\nab3ba4e27a78dc30e449acca983c0315f5c0c330158b26d82019fafee188e0d7  max-gpu-row12.bin\n5c37de1ac2f80765cb916431a76b736458753d88b4a7c9da6073354b31edc025  max-gpu-row6.bin\nfe76eb6e015833ef1b13d5dd3e001aa3137580910586963d06d15e8986ced94e  omega-gpu-row12.json\nd02b42a7c7053da3fae30869d068e8c1488deaa81ef048faac6ac291c0e8e3f1  omega-gpu-row6.json\n'
+  file 04-conformance-device.out/max-gpu-row7.bin
+   sh=None
+   om='0o664\nbin7'
+  file 04-conformance-device.out/omega-gpu-row7.json
+   sh=None
+   om='0o664\nrow 7 --device\n'
+  file 05-pair1-conformance-device.out/max-gpu-row8.bin
+   sh=None
+   om='0o664\nbin8'
+  file 05-pair1-conformance-device.out/omega-gpu-row8.json
+   sh=None
+   om='0o664\nrow 8 --device\n'
+  file 06-pair2-conformance-device.out/max-gpu-row9.bin
+   sh=None
+   om='0o664\nbin9'
+  file 06-pair2-conformance-device.out/omega-gpu-row9.json
+   sh=None
+   om='0o664\nrow 9 --device\n'
+  file 07-pair3-conformance-device.out/max-gpu-row10.bin
+   sh=None
+   om='0o664\nbin10'
+  file 07-pair3-conformance-device.out/omega-gpu-row10.json
+   sh=None
+   om='0o664\nrow 10 --device\n'
+  file 08-pair4-conformance-device.out/max-gpu-row11.bin
+   sh=None
+   om='0o664\nbin11'
+  file 08-pair4-conformance-device.out/omega-gpu-row11.json
+   sh=None
+   om='0o664\nrow 11 --device\n'
+  file 09-pair5-conformance-device.out/max-gpu-row12.bin
+   sh=None
+   om='0o664\nbin12'
+  file 09-pair5-conformance-device.out/omega-gpu-row12.json
+   sh=None
+   om='0o664\nrow 12 --device\n'
+  file fake-log
+   sh='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D1\n'
+   om='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D1\nopen maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D1\n'
+SAME device-pass-pairs-6
+SAME device-row-fails
+SAME device-in-window
+SAME device-open-fails
+SAME device-no-cubins
+SAME device-python-missing
+SAME device-no-cudapp-git
+SAME device-signal-closes
+SAME device-parent-term
+SAME device-parent-kill
+SAME refuse-unknown-arg-huge
+SAME om-refuse-wid-chars
+SAME om-refuse-wid-empty
+SAME om-refuse-wid-long
+SAME om-refuse-wid-huge
+COMPARE FAIL cases=45 differ=1
