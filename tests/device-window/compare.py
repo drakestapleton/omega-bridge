@@ -34,6 +34,14 @@ om-refuse-wid-* run the successor only: `spark-window open` prints an id that is
 1..4095 bytes of [A-Za-z0-9._-] (or prints over 64 KiB); the successor must exit 3, say so,
 run no row and close nothing. The shell script took any output as the id.
 
+device-kill-in-open kills only the driver (kill -9) while `spark-window open` is still running
+(FAKE_OPEN_SLEEP): the shell script never closes that window; the successor's closer gets the
+id from the open itself and closes the window once the open has exited, and no row runs.
+
+om-refuse-env-* run the successor only: an environment entry over 65535 bytes, or an
+environment too large for the execprog packet, is refused with exit 3 before anything is
+printed, opened or created. The shell script has no such limit.
+
 Prints one line per case and "COMPARE PASS cases=N" (exit 0) or "COMPARE FAIL ..." (exit 1).
 """
 import hashlib
@@ -52,6 +60,7 @@ case $cmd in
   open)
     echo "open $*" >> "$FAKE_LOG"
     [ "${FAKE_OPEN_FAIL:-0}" = 1 ] && { echo "fake open refused" >&2; exit 4; }
+    [ -n "${FAKE_OPEN_SLEEP:-}" ] && sleep "$FAKE_OPEN_SLEEP"
     [ -n "${FAKE_WID_BIG:-}" ] && { head -c 70000 /dev/zero | tr '\0' w; echo; exit 0; }
     printf '%s\n\n' "${FAKE_WID-FAKEWID-$3}"
     ;;
@@ -79,6 +88,8 @@ echo "row $n $*" > "$d/omega-gpu-row$n.json"
 printf 'bin%s' "$n" > "$d/max-gpu-row$n.bin"
 echo hidden > "$d/.omega-hidden"
 [ "$n" = 2 ] && head -c 70000 /dev/zero | tr '\0' x > "$d/omega-gpu-row$n.json"
+# lengths 55..61 (mod 64): the SHA-256 padding cases where the length field spills into a new block
+head -c $((54 + n)) /dev/zero | tr '\0' p > "$d/omega-pad-row$n.json"
 echo "conformance row $n"
 """
 FAKE_TORCH = "#!/bin/sh\necho \"torch test $*\"\nexit 0\n"
@@ -265,6 +276,38 @@ def run_case(name, args, extra, roots, progs, mode, pre=None):
             after = closed and "row-exit" in text and text.index("row-exit") < text.index(key)
             results.append((rc, closed, after))
             continue
+        if mode == "kill-in-open":
+            p = subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            log = os.path.join(root, "fake-spark-window.log")
+
+            def opentext():
+                return open(log).read() if os.path.exists(log) else ""
+
+            deadline = time.time() + 30
+            while time.time() < deadline and "open " not in opentext():
+                time.sleep(0.05)
+            os.kill(p.pid, signal.SIGKILL)
+            p.communicate(timeout=60)
+            key = "close FAKEWID-" + args[1]
+            deadline = time.time() + 30
+            while time.time() < deadline and key not in opentext():
+                time.sleep(0.05)
+            time.sleep(1.5)
+            text = opentext()
+            rc = "killed" if p.returncode == -9 else "rc=%d" % p.returncode
+            results.append((rc, key in text, "row-start" in text))
+            continue
+        if mode == "om-refuse-env":
+            if is_sh:
+                results.append(None)
+                continue
+            cp = subprocess.run(argv, env=env, capture_output=True, timeout=120)
+            log = os.path.join(root, "fake-spark-window.log")
+            ev = os.path.join(root, "evidence/device-window", args[1])
+            err = cp.stderr.decode()
+            said = "execprog packet" in err or "longer than 65535 bytes" in err
+            results.append((cp.returncode, cp.stdout == b"", said, os.path.exists(log), os.path.exists(ev)))
+            continue
         if mode == "om-badwid":
             if is_sh:
                 results.append(None)
@@ -287,6 +330,14 @@ def run_case(name, args, extra, roots, progs, mode, pre=None):
         # the shell script took any output of `spark-window open` as the id; the successor
         # refuses (exit 3), runs no row and closes nothing
         return b == (3, True, False, []), "om=%s" % (b,)
+    if mode == "om-refuse-env":
+        # refused before anything was printed, opened or created
+        return b == (3, True, True, False, False), "om=%s" % (b,)
+    if mode == "kill-in-open":
+        # the shell's trap never runs on kill -9: the window is left to its lease; the
+        # successor's closer closes it after the open exited; no row runs in either
+        ok = a == ("killed", False, False) and b == ("killed", True, False)
+        return ok, "sh=%s om=%s" % (a, b)
     if mode == "signal":
         ok = a == b and a[1]
         return ok, "sh=%s om=%s" % (a, b)
@@ -345,6 +396,8 @@ def main():
         ("refuse-pairs-lt-5", ["--ledger", "X", "--pairs", "4"], {}, "plain", None),
         ("refuse-dry-cvd-unset", ["--ledger", "X", "--dry-run"], {"PYTHON": "@T/bin/python-torch"}, "plain", None),
         ("refuse-dry-in-window", ["--ledger", "X", "--dry-run"], dict(dry, SPARK_WINDOW="W1"), "plain", None),
+        ("refuse-dry-cvd-huge", ["--ledger", "X", "--dry-run"], dict(dry, CUDA_VISIBLE_DEVICES="0" * 5000), "plain", None),
+        ("refuse-dry-in-window-huge", ["--ledger", "X", "--dry-run"], dict(dry, SPARK_WINDOW="W" * 5000), "plain", None),
         # more refusals
         ("refuse-dry-cvd-nonempty", ["--ledger", "X", "--dry-run"], dict(dry, CUDA_VISIBLE_DEVICES="0"), "plain", None),
         ("refuse-pairs-empty", ["--ledger", "X", "--pairs", ""], {}, "plain", None),
@@ -362,6 +415,7 @@ def main():
         ("dry-incomplete-maxpy", ["--ledger", "L1", "--dry-run"], dict(dry, MAXPY="@T/nope"), "plain", None),
         ("dry-incomplete-no-torch", ["--ledger", "L1", "--dry-run"], dict(dry, PYTHON="@T/bin/python-notorch"), "plain", None),
         ("dry-incomplete-python-missing", ["--ledger", "L1", "--dry-run"], dict(dry, PYTHON="no-such-python-x"), "plain", None),
+        ("dry-python-unset", ["--ledger", "L1", "--dry-run"], dict(dry, PYTHON=None), "plain", None),
         ("dry-incomplete-cubin-dir", ["--ledger", "L1", "--dry-run"], dict(dry, CUBIN_DIR="@T/nowhere"), "plain", None),
         ("dry-incomplete-torchlib", ["--ledger", "L1", "--dry-run"], dict(dry, CUDAPP_TORCH_LIB="@T/none.so"), "plain", None),
         ("dry-incomplete-cudapp", ["--ledger", "L1", "--dry-run"], dict(dry, CUDAPP="@T/nocudapp"), "plain", None),
@@ -385,6 +439,10 @@ def main():
         ("om-refuse-wid-empty", ["--ledger", "D13"], dict(dev, FAKE_WID=""), "om-badwid", rm_conf_build),
         ("om-refuse-wid-long", ["--ledger", "D14"], dict(dev, FAKE_WID="w" * 5000), "om-badwid", rm_conf_build),
         ("om-refuse-wid-huge", ["--ledger", "D15"], dict(dev, FAKE_WID_BIG="1"), "om-badwid", rm_conf_build),
+        ("device-kill-in-open", ["--ledger", "D16"], dict(dev, FAKE_OPEN_SLEEP="2"), "kill-in-open", rm_conf_build),
+        ("om-refuse-env-entry", ["--ledger", "D17"], dict(dev, BIGVAR="v" * 70000), "om-refuse-env", rm_conf_build),
+        ("om-refuse-env-packet", ["--ledger", "D18"], dict(dev, **{"BIG%02d" % i: "v" * 4000 for i in range(20)}), "om-refuse-env", rm_conf_build),
+        ("om-refuse-env-packet-dry", ["--ledger", "D19", "--dry-run"], dict(dry, **{"BIG%02d" % i: "v" * 4000 for i in range(20)}), "om-refuse-env", rm_conf_build),
     ]
     fails = 0
     for name, args, extra, mode, pre in cases:

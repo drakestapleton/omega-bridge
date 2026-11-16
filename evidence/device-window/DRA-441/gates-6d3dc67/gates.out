@@ -1,0 +1,58 @@
+GATE clone rc=0 expect=0 ok
+head 6d3dc670b4b6c611b65a40c659efa37eb625d603
+/home/drakestapleton/workspace/I3-omc/omc: OK
+GATE omc-pin rc=0 expect=0 ok
+GATE compile-om rc=0 expect=0 ok
+2000f87ae81927d0a199f2c16c8ef36fd9c1805f5e7275b3f5f1fb262faeb669  build/run-device-window
+GATE compile-race rc=0 expect=0 ok
+GATE mutant-differs rc=1 expect=1 ok
+GATE compile-mutant rc=0 expect=0 ok
+GATE hold-line-once rc=0 expect=0 ok
+GATE compile-mutant-hold rc=0 expect=0 ok
+GATE lost-line-once rc=0 expect=0 ok
+GATE mutant-lost-differs rc=1 expect=1 ok
+GATE compile-mutant-lost rc=0 expect=0 ok
+GATE sh-syntax rc=0 expect=0 ok
+GATE compare rc=0 expect=0 ok
+COMPARE PASS cases=52
+GATE compare-mutant rc=1 expect=1 ok
+COMPARE FAIL cases=52 differ=1
+GATE compare-mutant-hold rc=1 expect=1 ok
+DIFF device-parent-termsh=('signalled', True, True) om=('signalled', True, False)
+DIFF device-parent-killsh=('killed', False, False) om=('killed', True, False)
+COMPARE FAIL cases=52 differ=2
+GATE compare-mutant-lost rc=1 expect=1 ok
+DIFF device-pass
+DIFF device-exists
+DIFF device-pass-pairs-6
+DIFF device-row-fails
+DIFF device-no-cubins
+DIFF device-python-missing
+DIFF device-no-cudapp-git
+DIFF device-signal-closessh=('signalled', True, '') om=('signalled', False, '')
+DIFF device-parent-termsh=('signalled', True, True) om=('signalled', False, False)
+DIFF device-parent-killsh=('killed', False, False) om=('killed', False, False)
+DIFF device-kill-in-opensh=('killed', False, False) om=('killed', False, False)
+COMPARE FAIL cases=52 differ=11
+GATE race-om rc=0 expect=0 ok
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
+GATE race-sh rc=0 expect=0 ok
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
+GATE race-mutant rc=1 expect=1 ok
+RACE trials=20 one_winner=0 both_proceeded=20 both_refused=0 seq_refused=0 dryrun_exists=20 evidence_ok=20
+RACE FAIL
+GATE bootstrap rc=0 expect=0 ok
+GATE repo-test rc=0 expect=0 ok
+ALL SUITES RC=0
+e6c7b5198e091b5faa0878697ef5c3ce396a9406c94580abeb34918e07a03df9  /tmp/i3g1/bootstrap.log
+4683eacc7e206a017280f165bd212bb48cf847e87a160a4170eebaa073150c11  /tmp/i3g1/compare-mutant-hold.log
+6ae971cadafb7e9b523dbc578d890b4ed83626b918b6154db282428c3f8900b3  /tmp/i3g1/compare-mutant-lost.log
+f628e889f5488d249d227c4c617bc1067880c607b44c7ae221c4ebc98150a9d3  /tmp/i3g1/compare-mutant.log
+72f618eb7a0ac3b0b5a67cbb0ed6cc2f93aaa7db1bcf3bd68270bab0349eac67  /tmp/i3g1/compare.log
+23f81de3eabfeaf8b06dd6447d3df8990c2912afbfd648d88ffadb7e13f7efc1  /tmp/i3g1/race-mut.log
+b34525355383b60c0cd0cd4c42b459afee231427d2bf3fdfbfcdebb73dab5e98  /tmp/i3g1/race-om.log
+b34525355383b60c0cd0cd4c42b459afee231427d2bf3fdfbfcdebb73dab5e98  /tmp/i3g1/race-sh.log
+e49b99d0034b05565f8efa9bbd02f0df1f325a5ceb8d4bd67d447d9c5915daed  /tmp/i3g1/test.log
+GATES PASS

@@ -47,18 +47,31 @@ compares exit status, stdout, stderr and the whole evidence directory. The
 fake tree root is a git repository with a modified tracked file, and one
 conformance result file is over 64 KiB.
 
-Three cases kill a run in the middle of a row on the fake chip:
+Four cases kill a run while a window is held on the fake chip:
 `device-signal-closes` sends SIGTERM to the whole process group (both programs
 close the window by its id); `device-parent-term` and `device-parent-kill`
 kill only the driver (SIGTERM, then kill -9) while the row keeps running. The
 window must not be closed before the row exits: on SIGTERM both programs close
 after the row; on kill -9 the shell script never closes (the lease runs out)
-and the successor closes after the row.
+and the successor closes after the row. `device-kill-in-open` kills only the
+driver (kill -9) while `spark-window open` is still running: the shell script
+never closes that window; the successor's closer reads the id from the open
+itself and closes the window after the open exits, and no row runs.
 
-Negative controls: a mutant of the successor that ignores the result of the
-evidence-directory `mkdir` gives `COMPARE FAIL`, exit 1; a mutant whose rows do
-not hold the closer's hold pipe fails `device-parent-kill` (the window is
-closed while the row still runs).
+`refuse-dry-cvd-huge` and `refuse-dry-in-window-huge` give the dry-run
+refusals a 5000-byte value, which both programs quote whole. `om-refuse-env-*`
+run the successor only: an environment entry over 65535 bytes, or an
+environment too large for the execprog packet, is refused with exit 3 before
+anything is printed, opened or created.
+
+Negative controls (`evidence/device-window/DRA-441/gates.sh` runs them and
+expects exit 1): a mutant of the successor that ignores the result of the
+evidence-directory `mkdir` gives `COMPARE FAIL`; a mutant whose rows do not
+hold the closer's hold pipe fails `device-parent-kill` (the window is closed
+while the row still runs); a mutant whose closer takes a lost driver as
+"nothing to close" fails `device-parent-term` and `device-parent-kill`
+(`device-kill-in-open` still passes under it: there the closer takes the id
+from the open's own output, not from the driver).
 
 Deliberate differences, listed in the header of `tools/run-device-window.om`:
 `script_sha256` is the hash of the binary; children run as

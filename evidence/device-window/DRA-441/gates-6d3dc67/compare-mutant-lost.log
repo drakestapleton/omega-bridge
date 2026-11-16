@@ -1,0 +1,86 @@
+SAME refuse-no-ledger
+SAME refuse-ledger-needs-id
+SAME refuse-ledger-chars
+SAME refuse-unknown-arg
+SAME refuse-pairs-not-integer
+SAME refuse-pairs-lt-5
+SAME refuse-dry-cvd-unset
+SAME refuse-dry-in-window
+SAME refuse-dry-cvd-huge
+SAME refuse-dry-in-window-huge
+SAME refuse-dry-cvd-nonempty
+SAME refuse-pairs-empty
+SAME refuse-env-pairs-lt-5
+SAME refuse-ledger-empty
+SAME refuse-ledger-space
+SAME pairs-no-value
+SAME dry-home-unset
+SAME dry-pass
+SAME dry-pass-pairs-07
+SAME dry-pass-env-pairs
+SAME dry-pass-last-ledger-wins
+SAME dry-pass-maxpy
+SAME dry-incomplete-maxpy
+SAME dry-incomplete-no-torch
+SAME dry-incomplete-python-missing
+SAME dry-python-unset
+SAME dry-incomplete-cubin-dir
+SAME dry-incomplete-torchlib
+SAME dry-incomplete-cudapp
+SAME dry-incomplete-torchlib-removed
+DIFF device-pass
+  stdout sh='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D1: all 10 rows rc=0\nclosed FAKEWID-D1\n'
+  stdout om='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D1: all 10 rows rc=0\n'
+  file fake-log
+   sh='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D1\n'
+   om='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\n'
+SAME dry-exists
+DIFF device-exists
+  file fake-log
+   sh='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D1\n'
+   om='open maxinterop-device-D1 --ledger D1 --gb10 exclusive --quiet none --lease 20 --wait\n'
+DIFF device-pass-pairs-6
+  stdout sh='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-pair6-conformance-device rc=0\n11-torch-cudapp rc=0\nDEVICE WINDOW D2: all 11 rows rc=0\nclosed FAKEWID-D2\n'
+  stdout om='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-pair6-conformance-device rc=0\n11-torch-cudapp rc=0\nDEVICE WINDOW D2: all 11 rows rc=0\n'
+  file fake-log
+   sh='open maxinterop-device-D2 --ledger D2 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D2\n'
+   om='open maxinterop-device-D2 --ledger D2 --gb10 exclusive --quiet none --lease 20 --wait\n'
+DIFF device-row-fails
+  stdout sh='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=3\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D3: FAIL (see <T>/evidence/device-window/D3/rc.txt)\nclosed FAKEWID-D3\n'
+  stdout om='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=3\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D3: FAIL (see <T>/evidence/device-window/D3/rc.txt)\n'
+  file fake-log
+   sh='open maxinterop-device-D3 --ledger D3 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D3\n'
+   om='open maxinterop-device-D3 --ledger D3 --gb10 exclusive --quiet none --lease 20 --wait\n'
+SAME device-in-window
+SAME device-open-fails
+DIFF device-no-cubins
+  stdout sh='closed FAKEWID-D6\n'
+  stdout om=''
+  file fake-log
+   sh='open maxinterop-device-D6 --ledger D6 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D6\n'
+   om='open maxinterop-device-D6 --ledger D6 --gb10 exclusive --quiet none --lease 20 --wait\n'
+DIFF device-python-missing
+  stdout sh='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=127\nDEVICE WINDOW D7: FAIL (see <T>/evidence/device-window/D7/rc.txt)\nclosed FAKEWID-D7\n'
+  stdout om='01-cubin-matmul rc=0\n02-cubin-gqa-load rc=0\n03-cubin-stale-reject rc=0\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=127\nDEVICE WINDOW D7: FAIL (see <T>/evidence/device-window/D7/rc.txt)\n'
+  file fake-log
+   sh='open maxinterop-device-D7 --ledger D7 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D7\n'
+   om='open maxinterop-device-D7 --ledger D7 --gb10 exclusive --quiet none --lease 20 --wait\n'
+DIFF device-no-cudapp-git
+  stdout sh='01-cubin-matmul rc=127\n02-cubin-gqa-load rc=127\n03-cubin-stale-reject rc=127\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D8: FAIL (see <T>/evidence/device-window/D8/rc.txt)\nclosed FAKEWID-D8\n'
+  stdout om='01-cubin-matmul rc=127\n02-cubin-gqa-load rc=127\n03-cubin-stale-reject rc=127\n04-conformance-device rc=0\n05-pair1-conformance-device rc=0\n06-pair2-conformance-device rc=0\n07-pair3-conformance-device rc=0\n08-pair4-conformance-device rc=0\n09-pair5-conformance-device rc=0\n10-torch-cudapp rc=0\nDEVICE WINDOW D8: FAIL (see <T>/evidence/device-window/D8/rc.txt)\n'
+  file fake-log
+   sh='open maxinterop-device-D8 --ledger D8 --gb10 exclusive --quiet none --lease 20 --wait\nclose FAKEWID-D8\n'
+   om='open maxinterop-device-D8 --ledger D8 --gb10 exclusive --quiet none --lease 20 --wait\n'
+DIFF device-signal-closessh=('signalled', True, '') om=('signalled', False, '')
+DIFF device-parent-termsh=('signalled', True, True) om=('signalled', False, False)
+DIFF device-parent-killsh=('killed', False, False) om=('killed', False, False)
+SAME refuse-unknown-arg-huge
+SAME om-refuse-wid-chars
+SAME om-refuse-wid-empty
+SAME om-refuse-wid-long
+SAME om-refuse-wid-huge
+DIFF device-kill-in-opensh=('killed', False, False) om=('killed', False, False)
+SAME om-refuse-env-entry
+SAME om-refuse-env-packet
+SAME om-refuse-env-packet-dry
+COMPARE FAIL cases=52 differ=11

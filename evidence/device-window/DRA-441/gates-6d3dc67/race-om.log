@@ -1,0 +1,2 @@
+RACE trials=100 one_winner=100 both_proceeded=0 both_refused=0 seq_refused=100 dryrun_exists=100 evidence_ok=100
+RACE PASS
