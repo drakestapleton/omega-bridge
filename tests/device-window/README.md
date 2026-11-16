@@ -29,30 +29,48 @@ directory, so keep it in `build/`.
 
 ```sh
 python3 tests/device-window/compare.py tools/run-device-window.sh build/run-device-window build/cmp
-# COMPARE PASS cases=38, exit 0
+# COMPARE PASS cases=N, exit 0
 ```
 
-`build/cmp` must not exist; remove it afterwards. The 38 cases cover the 8
-refusal controls (`--ledger` without an ID, an unknown option, no ledger id, a
-bad ledger id, a non-integer `--pairs`, `--pairs 4`, `CUDA_VISIBLE_DEVICES`
-unset and set to `0` in a dry-run), the other refusals, complete and incomplete
-dry-run plans, and device mode against a fake `spark-window` that runs every
-row on the CPU: a passing window, failing rows, an existing evidence
-directory, a failed open, a missing cubin directory, missing inputs and
-SIGTERM during a row (the window must still be closed by its id). Each case
-compares exit status, stdout, stderr and the whole evidence directory.
+`build/cmp` must not exist; remove it afterwards. The cases are listed in
+`main()` of `compare.py`; the first eight are the refusal controls:
+`refuse-no-ledger` (no `--ledger`), `refuse-ledger-needs-id` (`--ledger`
+without an id), `refuse-ledger-chars` (`a/b`), `refuse-unknown-arg`
+(`--bogus`), `refuse-pairs-not-integer` (`5x`), `refuse-pairs-lt-5` (`4`),
+`refuse-dry-cvd-unset` (a dry-run with `CUDA_VISIBLE_DEVICES` unset) and
+`refuse-dry-in-window` (a dry-run inside `SPARK_WINDOW`). Then come the other
+refusals (`CUDA_VISIBLE_DEVICES=0` among them), complete and incomplete dry-run
+plans, and device mode against a fake `spark-window` that runs every row on
+the CPU: a passing window, failing rows, an existing evidence directory, a
+failed open, a missing cubin directory and missing inputs. Each of these
+compares exit status, stdout, stderr and the whole evidence directory. The
+fake tree root is a git repository with a modified tracked file, and one
+conformance result file is over 64 KiB.
 
-Negative control: a mutant of the successor that ignores the result of the
-evidence-directory `mkdir` gives `COMPARE FAIL`, exit 1.
+Three cases kill a run in the middle of a row on the fake chip:
+`device-signal-closes` sends SIGTERM to the whole process group (both programs
+close the window by its id); `device-parent-term` and `device-parent-kill`
+kill only the driver (SIGTERM, then kill -9) while the row keeps running. The
+window must not be closed before the row exits: on SIGTERM both programs close
+after the row; on kill -9 the shell script never closes (the lease runs out)
+and the successor closes after the row.
+
+Negative controls: a mutant of the successor that ignores the result of the
+evidence-directory `mkdir` gives `COMPARE FAIL`, exit 1; a mutant whose rows do
+not hold the closer's hold pipe fails `device-parent-kill` (the window is
+closed while the row still runs).
 
 Deliberate differences, listed in the header of `tools/run-device-window.om`:
 `script_sha256` is the hash of the binary; children run as
 `/usr/bin/env -i -- <environment> CMD` because `execenv` takes at most 64
 entries and 4096 bytes (the environment on spark-b87b had 78 entries and 4796
 bytes on 2026-11-16); a closer process replaces the shell's `trap`, so a
-signal ends the program by that signal where the shell exited 130;
-`NN-*.out.sha256` is in bytewise order; `--pairs` without a value, a value
-above 2^63-1 and an unset `HOME` are refused with their own lines.
+signal ends the program by that signal where the shell exited 130, a kill -9
+of the driver still closes the window once its rows have exited, and a row's
+standard input is the closer's hold pipe; `NN-*.out.sha256` is in bytewise
+order; `--pairs` without a value, a value above 2^63-1, an unset `HOME`, a
+window id that is not 1..4095 bytes of `[A-Za-z0-9._-]` and a value output over
+64 KiB are refused with their own lines.
 
 ## race.om: the evidence directory is created once
 

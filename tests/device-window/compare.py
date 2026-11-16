@@ -19,6 +19,21 @@ the program that ran, then masked), the NN-*.out/ copies, NN-*.out.sha256 and cu
 the fake spark-window's close log. A case listed in RC_ONLY compares exit status and
 evidence only, because the shell's message there is a shell error text (named per case).
 
+The fake tree root is a git repository whose tracked README is modified (bridge_dirty 1;
+the untracked program and evidence are not counted), and the second conformance row writes
+a device result file over 64 KiB.
+
+Signal cases: device-signal-closes kills the whole process group mid-row (both close the
+window). device-parent-term and device-parent-kill kill only the driver while a row sleeps
+on the fake chip; the fake probe logs row-start and row-exit. On SIGTERM both programs close
+the window only after the row exited. On kill -9 the shell script never closes (its lease
+runs out) and the successor closes after the row exited; that case checks those two
+expected outcomes rather than equality, and never accepts a close before row-exit.
+
+om-refuse-wid-* run the successor only: `spark-window open` prints an id that is not
+1..4095 bytes of [A-Za-z0-9._-] (or prints over 64 KiB); the successor must exit 3, say so,
+run no row and close nothing. The shell script took any output as the id.
+
 Prints one line per case and "COMPARE PASS cases=N" (exit 0) or "COMPARE FAIL ..." (exit 1).
 """
 import hashlib
@@ -37,7 +52,8 @@ case $cmd in
   open)
     echo "open $*" >> "$FAKE_LOG"
     [ "${FAKE_OPEN_FAIL:-0}" = 1 ] && { echo "fake open refused" >&2; exit 4; }
-    printf 'FAKEWID-%s\n\n' "$3"
+    [ -n "${FAKE_WID_BIG:-}" ] && { head -c 70000 /dev/zero | tr '\0' w; echo; exit 0; }
+    printf '%s\n\n' "${FAKE_WID-FAKEWID-$3}"
     ;;
   run) exec "$@" ;;
   close) echo "close $*" >> "$FAKE_LOG"; echo "closed $1" ;;
@@ -48,7 +64,11 @@ FAKE_PROBE = r"""#!/bin/sh
 echo "probe $*"
 echo "probe-stderr" >&2
 case $1 in --load-only) exit "${FAKE_LOAD_RC:-0}" ;; esac
-[ -n "${FAKE_SLEEP:-}" ] && sleep "$FAKE_SLEEP"
+if [ -n "${FAKE_SLEEP:-}" ]; then
+  echo "row-start" >> "$FAKE_LOG"
+  sleep "$FAKE_SLEEP"
+  echo "row-exit" >> "$FAKE_LOG"
+fi
 exit 0
 """
 FAKE_RUN = r"""#!/bin/sh
@@ -58,6 +78,7 @@ n=$(cat "$d/.n" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$d/.n"
 echo "row $n $*" > "$d/omega-gpu-row$n.json"
 printf 'bin%s' "$n" > "$d/max-gpu-row$n.bin"
 echo hidden > "$d/.omega-hidden"
+[ "$n" = 2 ] && head -c 70000 /dev/zero | tr '\0' x > "$d/omega-gpu-row$n.json"
 echo "conformance row $n"
 """
 FAKE_TORCH = "#!/bin/sh\necho \"torch test $*\"\nexit 0\n"
@@ -105,9 +126,13 @@ def build_tree(root, prog, is_sh):
     genv = dict(os.environ, GIT_AUTHOR_NAME="c", GIT_AUTHOR_EMAIL="c@c", GIT_COMMITTER_NAME="c",
                 GIT_COMMITTER_EMAIL="c@c", GIT_AUTHOR_DATE="2026-01-01T00:00:00Z",
                 GIT_COMMITTER_DATE="2026-01-01T00:00:00Z")
+    put(os.path.join(root, "README"), "fixed\n")
     put(os.path.join(c, "README"), "fixed\n")
     for args in (["init", "-q", "-b", "main"], ["add", "README"], ["commit", "-q", "-m", "fixed"]):
         subprocess.run(["git", "-C", c] + args, check=True, env=genv)
+    for args in (["init", "-q", "-b", "main"], ["add", "README"], ["commit", "-q", "-m", "fixed"]):
+        subprocess.run(["git", "-C", root] + args, check=True, env=genv)
+    put(os.path.join(root, "README"), "fixed\nmodified\n")
     return dst
 
 
@@ -212,14 +237,64 @@ def run_case(name, args, extra, roots, progs, mode, pre=None):
             closed = open(log).read() if os.path.exists(log) else ""
             results.append((rc, "close FAKEWID-" + args[1] in closed, ""))
             continue
+        if mode in ("parent-term", "parent-kill"):
+            p = subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            log = os.path.join(root, "fake-spark-window.log")
+
+            def logtext():
+                return open(log).read() if os.path.exists(log) else ""
+
+            deadline = time.time() + 30
+            while time.time() < deadline and "row-start" not in logtext():
+                time.sleep(0.05)
+            os.kill(p.pid, signal.SIGTERM if mode == "parent-term" else signal.SIGKILL)
+            p.communicate(timeout=60)
+            deadline = time.time() + 30
+            while time.time() < deadline and "row-exit" not in logtext():
+                time.sleep(0.05)
+            time.sleep(1.5)
+            text = logtext()
+            if p.returncode in (130, -15):
+                rc = "signalled"
+            elif p.returncode == -9:
+                rc = "killed"
+            else:
+                rc = "rc=%d" % p.returncode
+            key = "close FAKEWID-" + args[1]
+            closed = key in text
+            after = closed and "row-exit" in text and text.index("row-exit") < text.index(key)
+            results.append((rc, closed, after))
+            continue
+        if mode == "om-badwid":
+            if is_sh:
+                results.append(None)
+                continue
+            cp = subprocess.run(argv, env=env, capture_output=True, timeout=120)
+            log = os.path.join(root, "fake-spark-window.log")
+            text = open(log).read() if os.path.exists(log) else ""
+            ev = os.path.join(root, "evidence/device-window", args[1])
+            rows = sorted(f for f in os.listdir(ev) if re.match(r"\d\d-", f)) if os.path.isdir(ev) else []
+            results.append((cp.returncode, "printed no usable window id" in cp.stderr.decode(),
+                            "close" in text, rows))
+            continue
         cp = subprocess.run(argv, env=env, capture_output=True, timeout=120)
         so = norm(cp.stdout.decode(), root, is_sh)
         se = norm(cp.stderr.decode(), root, is_sh)
         snap = snapshot(root, args[1] if len(args) > 1 else "", prog) if mode == "device" else {}
         results.append((cp.returncode, so, se, snap))
     a, b = results
+    if mode == "om-badwid":
+        # the shell script took any output of `spark-window open` as the id; the successor
+        # refuses (exit 3), runs no row and closes nothing
+        return b == (3, True, False, []), "om=%s" % (b,)
     if mode == "signal":
         ok = a == b and a[1]
+        return ok, "sh=%s om=%s" % (a, b)
+    if mode == "parent-term":
+        ok = a == b == ("signalled", True, True)
+        return ok, "sh=%s om=%s" % (a, b)
+    if mode == "parent-kill":
+        ok = a == ("killed", False, False) and b == ("killed", True, True)
         return ok, "sh=%s om=%s" % (a, b)
     if name in RC_ONLY:
         ok = a[0] == b[0] and a[1] == b[1] and a[3] == b[3]
@@ -303,6 +378,13 @@ def main():
         ("device-python-missing", ["--ledger", "D7"], dict(dev, PYTHON="no-such-python-x"), "device", rm_conf_build),
         ("device-no-cudapp-git", ["--ledger", "D8"], dict(dev, CUDAPP="@T/nocudapp", CUBIN_DIR="@T/cudapp/build/window-cubins"), "device", rm_conf_build),
         ("device-signal-closes", ["--ledger", "D9"], dict(dev, FAKE_SLEEP="30"), "signal", rm_conf_build),
+        ("device-parent-term", ["--ledger", "D10"], dict(dev, FAKE_SLEEP="3"), "parent-term", rm_conf_build),
+        ("device-parent-kill", ["--ledger", "D11"], dict(dev, FAKE_SLEEP="3"), "parent-kill", rm_conf_build),
+        ("refuse-unknown-arg-huge", ["--ledger", "X", "u" * 70000], {}, "plain", None),
+        ("om-refuse-wid-chars", ["--ledger", "D12"], dict(dev, FAKE_WID="a/b"), "om-badwid", rm_conf_build),
+        ("om-refuse-wid-empty", ["--ledger", "D13"], dict(dev, FAKE_WID=""), "om-badwid", rm_conf_build),
+        ("om-refuse-wid-long", ["--ledger", "D14"], dict(dev, FAKE_WID="w" * 5000), "om-badwid", rm_conf_build),
+        ("om-refuse-wid-huge", ["--ledger", "D15"], dict(dev, FAKE_WID_BIG="1"), "om-badwid", rm_conf_build),
     ]
     fails = 0
     for name, args, extra, mode, pre in cases:
