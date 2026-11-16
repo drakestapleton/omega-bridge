@@ -10,7 +10,7 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 
 - Applies to the whole repository.
 - `src/`: all conversion logic and both runtime emitters (`toc.om`), the native binding generator (`native.om`) and the GPU adapter (`gpu_adapter.om`). These are Omega source; keep them Omega.
-- `tools/`: shell entry points (`bootstrap.sh`, `build.sh`, `test.sh`, `bridge`, `native`, `build-gpu-adapter.sh`, `run-device-window.sh`).
+- `tools/`: shell entry points (`bootstrap.sh`, `build.sh`, `test.sh`, `bridge`, `native`, `build-gpu-adapter.sh`, `run-device-window.sh`) and `run-device-window.om`, the Omega successor of `run-device-window.sh` (build and CPU controls: `tests/device-window/README.md`).
 - `tests/`: Python test harness (infrastructure only), fixtures, refusal cases, native callers in six languages, GPU adapter protocol tests.
 - `conformance/`: separate-process Omega versus Modular MAX harness. `evidence/`: raw logs and result manifests.
 - `pytorch/`: `torch.compile` backend `"omega"` (docs/OMEGA-TORCH.md). Kernels are `.om` (`pytorch/kernels/`); `pytorch/omega_torch/` is interim Python glue that registers the backend, walks the FX graph and calls units through the native ABI. It must never compute a tensor value; an unsupported op raises, and eager fallback only happens for ops the caller names, counted.
@@ -78,7 +78,7 @@ python3 tests/gpu/test_gpu_adapter.py
 
 `tools/test.sh` ends with `ALL SUITES RC=0`. `tests/native/run.sh` emits `NATIVE-CALL PASS` only after all seven required callers (including C with BTI) have built and executed successfully. Missing language toolchains emit NOT_RUN and exit nonzero; present toolchains whose builds fail emit FAIL and exit nonzero. `tests/native/test_build_failures.sh` exercises both refusal paths with failing-toolchain controls, then runs the real Zig and Go callers. `tools/bridge` writes to stdout only after the whole conversion succeeds and refuses to run if `build/compiler.sha256` no longer matches (rebuild with `tools/build.sh`).
 
-`conformance/run.sh` needs `MAXPY` (a Modular MAX 26.7 venv); without `--device` it runs on CPU only. `conformance/run.sh --device` and `tools/run-device-window.sh --ledger <ID>` need the NVIDIA GB10 on a DGX Spark inside an authorized `spark-window`, plus a sibling CUDApp build. Do not run them anywhere else.
+`conformance/run.sh` needs `MAXPY` (a Modular MAX 26.7 venv); without `--device` it runs on CPU only. `conformance/run.sh --device`, `tools/run-device-window.sh --ledger <ID>` and `build/run-device-window --ledger <ID>` need the NVIDIA GB10 on a DGX Spark inside an authorized `spark-window`, plus a sibling CUDApp build. Do not run them anywhere else.
 
 ## Conventions
 
@@ -95,7 +95,7 @@ python3 tests/gpu/test_gpu_adapter.py
 
 - Conversion creates isolated temporary build files and never installs or replaces an application. Keep it that way; do not add install steps.
 - The GPU adapter is disabled by default: no daemon, no environment hook, no automatic attachment. A caller proceeds only on `ACCEPT`; `REFUSE` is final. Ask before changing that contract or the wire format in `docs/GPU-ADAPTER.md`.
-- Device runs happen only in an authorized GB10 window. `tools/run-device-window.sh` never resets the GPU, changes the driver or touches a serving process; keep it that way.
+- Device runs happen only in an authorized GB10 window. `tools/run-device-window.sh` and `tools/run-device-window.om` never reset the GPU, change the driver or touch a serving process; keep it that way.
 - Ask before changing any pinned commit or fingerprint (`tools/bootstrap.sh`, `tools/build.sh`, `tools/bridge`, `tests/native/run.sh`).
 
 ## Further reading

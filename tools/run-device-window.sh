@@ -135,7 +135,8 @@ fi
 # mkdir (no -p) is the check: it creates the directory or fails, in one step, so of two
 # concurrent runs with the same new ledger id exactly one gets past this line
 # (control: tests/device-window/race.om). This file is existing shell kept as a
-# migration; its .om successor is tracked in Linear DRA-441.
+# migration; its Omega successor is tools/run-device-window.om (Linear DRA-441), and
+# this file is removed once a leased window run by the successor matches its rows.
 mkdir -p "$here/evidence/device-window"
 if ! mkdir "$out" 2>/dev/null; then
   if [ -e "$out" ]; then

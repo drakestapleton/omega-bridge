@@ -1,6 +1,7 @@
 # GB10 device windows for MISSION-REPORT §3 (DRA-105, omega-bridge #5)
 
-Script: `tools/run-device-window.sh`. Each `L939*` directory is one exclusive
+Script: `tools/run-device-window.sh` (its Omega successor, `tools/run-device-window.om`,
+runs the same rows; see `tests/device-window/README.md`). Each `L939*` directory is one exclusive
 `spark-window` lease (`--gb10 exclusive --quiet none --lease 20 --wait`),
 opened and closed by id by the script. Every directory holds `window.txt`
 (window id, host, bridge and CUDApp heads, script and input sha256), `rc.txt`,
