@@ -297,6 +297,37 @@ def run_case(name, args, extra, roots, progs, mode, pre=None):
             rc = "killed" if p.returncode == -9 else "rc=%d" % p.returncode
             results.append((rc, key in text, "row-start" in text))
             continue
+        if mode == "om-closer-gone":
+            # the closer (a child that made itself a session leader) is killed during a row:
+            # nothing can close the window, and the successor must say so (review N2)
+            if is_sh:
+                results.append(None)
+                continue
+            p = subprocess.Popen(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            log = os.path.join(root, "fake-spark-window.log")
+            deadline = time.time() + 30
+            while time.time() < deadline and "row-start" not in (open(log).read() if os.path.exists(log) else ""):
+                time.sleep(0.05)
+            closer = []
+            for d in os.listdir("/proc"):
+                if not d.isdigit():
+                    continue
+                try:
+                    st = open("/proc/%s/stat" % d).read()
+                except OSError:
+                    continue
+                f = st[st.rindex(")") + 2:].split()
+                if int(f[1]) == p.pid and int(f[3]) == int(d):
+                    closer.append(int(d))
+            for c in closer:
+                os.kill(c, signal.SIGKILL)
+            so, se = p.communicate(timeout=120)
+            text = open(log).read() if os.path.exists(log) else ""
+            wt = os.path.join(root, "evidence/device-window", args[1], "window.txt")
+            said = "closer is gone; window FAKEWID-%s was not closed" % args[1]
+            results.append((len(closer), said in se.decode(),
+                            os.path.exists(wt) and said in open(wt).read(), "close " in text))
+            continue
         if mode == "om-refuse-env":
             if is_sh:
                 results.append(None)
@@ -326,6 +357,8 @@ def run_case(name, args, extra, roots, progs, mode, pre=None):
         snap = snapshot(root, args[1] if len(args) > 1 else "", prog) if mode == "device" else {}
         results.append((cp.returncode, so, se, snap))
     a, b = results
+    if mode == "om-closer-gone":
+        return b == (1, True, True, False), "om=%s" % (b,)
     if mode == "om-badwid":
         # the shell script took any output of `spark-window open` as the id; the successor
         # refuses (exit 3), runs no row and closes nothing
@@ -434,6 +467,7 @@ def main():
         ("device-signal-closes", ["--ledger", "D9"], dict(dev, FAKE_SLEEP="30"), "signal", rm_conf_build),
         ("device-parent-term", ["--ledger", "D10"], dict(dev, FAKE_SLEEP="3"), "parent-term", rm_conf_build),
         ("device-parent-kill", ["--ledger", "D11"], dict(dev, FAKE_SLEEP="3"), "parent-kill", rm_conf_build),
+        ("om-closer-gone", ["--ledger", "D40"], dict(dev, FAKE_SLEEP="3"), "om-closer-gone", rm_conf_build),
         ("refuse-unknown-arg-huge", ["--ledger", "X", "u" * 70000], {}, "plain", None),
         ("om-refuse-wid-chars", ["--ledger", "D12"], dict(dev, FAKE_WID="a/b"), "om-badwid", rm_conf_build),
         ("om-refuse-wid-empty", ["--ledger", "D13"], dict(dev, FAKE_WID=""), "om-badwid", rm_conf_build),

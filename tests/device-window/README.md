@@ -57,6 +57,9 @@ and the successor closes after the row. `device-kill-in-open` kills only the
 driver (kill -9) while `spark-window open` is still running: the shell script
 never closes that window; the successor's closer reads the id from the open
 itself and closes the window after the open exits, and no row runs.
+`om-closer-gone` runs the successor only and kills its closer (kill -9) while
+a row runs: nothing can close the window then, and the successor must say so,
+naming the window, on stderr and in `window.txt`, and close nothing.
 
 `refuse-dry-cvd-huge` and `refuse-dry-in-window-huge` give the dry-run
 refusals a 5000-byte value, which both programs quote whole. `om-refuse-env-*`
