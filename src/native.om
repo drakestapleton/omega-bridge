@@ -26,8 +26,8 @@ global pl ulong 6
 global ps ulong 6
 global pe ulong 6
 global dg uchar 24
-global us ulong 256
-global ue ulong 256
+global us ulong 1024
+global ue ulong 1024
 text hx "0123456789abcdef"
 global xt ulong 1
 text xtname "x86linux"
